@@ -37,7 +37,7 @@
 | Un geste, un choix, c'est converti. Mandarine reste discrète dans la zone de notification et ne consomme presque rien au repos. | Tout se passe sur votre PC. Aucun fichier n'est envoyé en ligne, pas de compte, pas de publicité. | Open source (licence MIT), sans limite d'usage ni abonnement. |
 
 **Ce que vous pouvez faire sans installer d'autre logiciel :**
-convertir des images, des PDF, des données et des archives · signer, caviarder, filigraner et réorganiser un PDF · recadrer, annoter, flouter et retoucher une photo · renommer en masse, trier un dossier et trouver les doublons · lire le texte d'une image (OCR) et rendre un PDF scanné cherchable.
+convertir des images, des PDF, des données et des archives · signer, flouter / masquer, filigraner et réorganiser un PDF · recadrer, annoter, flouter et retoucher une photo · renommer en masse, trier un dossier et trouver les doublons · lire le texte d'une image (OCR) et rendre un PDF scanné cherchable.
 
 ## Sommaire
 
@@ -130,11 +130,11 @@ Convertissez entre **PNG, JPG, WebP, AVIF, GIF, BMP, TIFF, ICO, JXL, PDF**, et l
   </tr>
 </table>
 
-#### 🛡️ Caviarder : vraiment
+#### 🛡️ Flouter / masquer : vraiment
 
-<p align="center"><img src="docs/images/redact.png" alt="Fenêtre de caviardage : des rectangles noirs sur trois passages d'un contrat" width="80%"></p>
+<p align="center"><img src="docs/images/redact.png" alt="Fenêtre Flouter / masquer : des rectangles noirs sur trois passages d'un contrat" width="80%"></p>
 
-Tracez des rectangles sur ce qui doit disparaître (nom, adresse, montant…). Mandarine reconstruit les pages concernées **à partir d'une image où le noir est déjà peint** : le texte caché n'existe plus dans le fichier, on ne peut ni le copier ni le retrouver. Les autres pages restent intactes. Une pièce d'identité à envoyer ? Caviardez, puis ajoutez un **filigrane**.
+Tracez des rectangles sur ce qui doit disparaître (nom, adresse, montant…). Mandarine reconstruit les pages concernées **à partir d'une image où le noir est déjà peint** : le texte caché n'existe plus dans le fichier, on ne peut ni le copier ni le retrouver. Les autres pages restent intactes. Une pièce d'identité à envoyer ? Masquez (ou cliquez sur **Détecter**), puis ajoutez un **filigrane**.
 
 #### 🔍 PDF cherchable
 
@@ -207,7 +207,7 @@ Convertissez **JSON ↔ YAML ↔ XML ↔ CSV/TSV** et **Markdown ↔ HTML**. Un 
 | Fichier | Convertir en | Outils |
 | --- | --- | --- |
 | **Image** (PNG, JPG, HEIC, WebP, AVIF, GIF, BMP, TIFF, PSD, SVG, JXL, RAW…) | PNG, JPG, PDF, WEBP, AVIF, GIF, BMP, TIFF, ICO, JXL | Réduire, Compresser, Sans métadonnées, Pivoter, Miroir, Noir et blanc, Rogner automatiquement, Recadrer, Annoter, Flouter / masquer, Ajuster / redresser, Copier en Base64 |
-| **PDF** | PNG, JPG (une image par page), TXT | Une page par fichier, Pivoter, Modifier le texte, Signer, Supprimer / extraire / réorganiser des pages, Numéroter, Filigrane, Recadrer, Extraire les images, Caviarder, Résumer, Comparer, Métadonnées, Protéger / déverrouiller, PDF cherchable, Réparer |
+| **PDF** | PNG, JPG (une image par page), TXT | Une page par fichier, Pivoter, Modifier le texte, Signer, Supprimer / extraire / réorganiser des pages, Numéroter, Filigrane, Recadrer, Extraire les images, Flouter / masquer, Résumer, Comparer, Métadonnées, Protéger / déverrouiller, PDF cherchable, Réparer |
 | Markdown / HTML | HTML / Markdown | |
 | JSON | YAML, CSV, XML | |
 | YAML, XML | JSON | |
@@ -251,7 +251,7 @@ Menu de l'icône › **Conversions récentes** : les 40 derniers fichiers créé
 
 ## Vos fichiers restent chez vous
 
-- Les conversions, les retouches, le caviardage, le résumé et l'OCR se font **sur votre PC**. Aucun fichier n'est envoyé.
+- Les conversions, les retouches, le masquage, le résumé et l'OCR se font **sur votre PC**. Aucun fichier n'est envoyé.
 - Pas de compte, pas de télémétrie, pas de publicité.
 - Mandarine ne se connecte à Internet que pour **chercher une mise à jour** et pour la page « Nouveautés » (les deux interrogent GitHub), et pour installer FFmpeg ou LibreOffice **si vous le demandez**.
 - Le raccourci et le geste lisent des **codes de touches**, jamais le texte que vous tapez, et ne bloquent aucune touche.
@@ -262,7 +262,7 @@ Menu de l'icône › **Conversions récentes** : les 40 derniers fichiers créé
 <details>
 <summary><b>Mes fichiers d'origine sont-ils modifiés ?</b></summary>
 
-Non. Chaque résultat est un **nouveau fichier** à côté de l'original, avec un nom qui dit ce qu'il est (`photo - recadrée.jpg`, `contrat - caviardé.pdf`). Deux exceptions que vous déclenchez vous-même : l'éditeur de PDF qui enregistre dans le fichier ouvert, et « Renommer en masse » (annulable).
+Non. Chaque résultat est un **nouveau fichier** à côté de l'original, avec un nom qui dit ce qu'il est (`photo - recadrée.jpg`, `contrat - masqué.pdf`). Deux exceptions que vous déclenchez vous-même : l'éditeur de PDF qui enregistre dans le fichier ouvert, et « Renommer en masse » (annulable).
 </details>
 
 <details>
@@ -290,9 +290,9 @@ La lecture HEIC fonctionne, mais l'écriture est soumise à des brevets (encodeu
 </details>
 
 <details>
-<summary><b>Le caviardage est-il vraiment sûr ?</b></summary>
+<summary><b>Le masquage est-il vraiment sûr ?</b></summary>
 
-Oui pour ce qu'il promet : les pages caviardées sont **recréées à partir d'une image** où le noir est peint, donc le texte dessous n'existe plus (un test automatique le vérifie). Contrepartie : ces pages deviennent des images, leur texte n'est plus sélectionnable. Les pages sans zone noire ne changent pas.
+Oui pour ce qu'il promet : les pages touchées sont **recréées à partir d'une image** où le noir est peint, donc le texte dessous n'existe plus (un test automatique le vérifie). Contrepartie : ces pages deviennent des images, leur texte n'est plus sélectionnable. Les pages sans zone noire ne changent pas.
 </details>
 
 <details>
@@ -362,7 +362,7 @@ Au repos, Mandarine occupe une dizaine de Mo de mémoire de travail et 0 % de pr
 
 ## Feuille de route
 
-Version 0.7. Le moteur est couvert par plus de 90 tests automatisés (certains sont ignorés si FFmpeg ou LibreOffice sont absents). L'interface Windows est compilée et empaquetée par la CI, mais doit encore être éprouvée sur davantage de configurations (multi-écrans à échelles différentes, Windows 10, ARM).
+Version 0.8. Le moteur est couvert par plus de 90 tests automatisés (certains sont ignorés si FFmpeg ou LibreOffice sont absents). L'interface Windows est compilée et empaquetée par la CI, mais doit encore être éprouvée sur davantage de configurations (multi-écrans à échelles différentes, Windows 10, ARM).
 
 Pistes :
 

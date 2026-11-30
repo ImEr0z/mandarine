@@ -38,7 +38,6 @@ internal static class WindowsActions
         yield return new PdfCompareAction();
         yield return new PdfSummaryAction();
         yield return new ImageCropAction();
-        yield return new PdfRedactAction();
         yield return new PdfPreviewAction("pdf.watermark", "Filigrane", "\uE7B8");
         yield return new PdfPreviewAction("pdf.crop", "Recadrer", "\uE7A8");
         yield return new BulkRenameAction();
@@ -481,31 +480,6 @@ internal sealed class ImageCropAction : FileAction
     }
 }
 
-/// <summary>Black boxes over sensitive text or images; the covered content is removed from the copy, not just hidden.</summary>
-internal sealed class PdfRedactAction : FileAction
-{
-    public override string Id => "pdf.redact";
-
-    public override string Title => "Caviarder";
-
-    public override string Glyph => "";
-
-    public override ActionGroup Group => ActionGroup.Tools;
-
-    public override bool InProcess => true;
-
-    public override bool IsAvailableFor(IReadOnlyList<string> inputs) => inputs.Count == 1 && Accepts(inputs[0]);
-
-    public override bool Accepts(string path) => Raster.IsPdf(path);
-
-    public override Task<ActionResult> RunAsync(
-        IReadOnlyList<string> inputs, ActionContext context, IProgress<ActionProgress>? progress, CancellationToken cancellationToken)
-    {
-        PdfWindowLauncher.Start(Services.CommandLine.RedactPdfArgument, inputs);
-        return Task.FromResult(new ActionResult([], []));
-    }
-}
-
 /// <summary>Watermark and crop of a PDF with a live preview of the first page, before anything is written.</summary>
 internal sealed class PdfPreviewAction(string id, string title, string glyph) : FileAction
 {
@@ -556,7 +530,7 @@ internal sealed class BulkRenameAction : FileAction
     }
 }
 
-/// <summary>Arrows, boxes and text on a picture, or blur / hide a zone, in one editing window.</summary>
+/// <summary>Arrows, boxes and text on a picture, or blur / hide a zone of a picture or a PDF, in one editing window.</summary>
 internal sealed class ImageMarkupAction(bool blur) : FileAction
 {
     public override string Id => blur ? "image.blur" : "image.annotate";
@@ -572,7 +546,8 @@ internal sealed class ImageMarkupAction(bool blur) : FileAction
     public override bool IsAvailableFor(IReadOnlyList<string> inputs) => inputs.Count == 1 && Accepts(inputs[0]);
 
     public override bool Accepts(string path) =>
-        Array.IndexOf(Views.ImageCropWindow.Extensions, Path.GetExtension(path).TrimStart('.').ToLowerInvariant()) >= 0;
+        (blur && Raster.IsPdf(path))
+        || Array.IndexOf(Views.ImageCropWindow.Extensions, Path.GetExtension(path).TrimStart('.').ToLowerInvariant()) >= 0;
 
     public override Task<ActionResult> RunAsync(
         IReadOnlyList<string> inputs, ActionContext context, IProgress<ActionProgress>? progress, CancellationToken cancellationToken)

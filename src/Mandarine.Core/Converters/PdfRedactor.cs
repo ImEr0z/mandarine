@@ -6,8 +6,8 @@ using PdfSharp.Pdf.IO;
 
 namespace Mandarine.Core;
 
-/// <summary>A black box on a page. X, Y, Width and Height are fractions (0 to 1) of the page, measured from its top-left corner.</summary>
-public sealed record PdfRedaction(int Page, double X, double Y, double Width, double Height);
+/// <summary>A black box (or, with <paramref name="Blur"/>, a pixelated zone) on a page. X, Y, Width and Height are fractions (0 to 1) of the page, measured from its top-left corner.</summary>
+public sealed record PdfRedaction(int Page, double X, double Y, double Width, double Height, bool Blur = false);
 
 /// <summary>
 /// Redaction that really removes what is under the boxes. A page with boxes is drawn to an image, the boxes are painted
@@ -33,14 +33,23 @@ public static class PdfRedactor
             }
 
             using var image = new MagickImage(Raster.PdfPageToPng(input, i, Dpi));
-            image.ColorAlpha(MagickColors.White);
+            // Not ColorAlpha: it builds an "xc:" canvas, a coder the hardened ImageMagick policy refuses.
+            // The page is already drawn on white, so dropping the alpha channel is enough.
+            image.HasAlpha = false;
             foreach (var box in boxes)
             {
                 var left = Math.Clamp(box.X, 0, 1) * image.Width;
                 var top = Math.Clamp(box.Y, 0, 1) * image.Height;
                 var right = Math.Clamp(box.X + box.Width, 0, 1) * image.Width;
                 var bottom = Math.Clamp(box.Y + box.Height, 0, 1) * image.Height;
-                image.Draw(new DrawableFillColor(MagickColors.Black), new DrawableRectangle(left, top, right, bottom));
+                if (box.Blur)
+                {
+                    Pixelate(image, left, top, right, bottom);
+                }
+                else
+                {
+                    image.Draw(new DrawableFillColor(MagickColors.Black), new DrawableRectangle(left, top, right, bottom));
+                }
             }
 
             // JPEG: the format PDFsharp embeds reliably (the merge fallback does the same).
@@ -56,5 +65,24 @@ public static class PdfRedactor
 
         result.Save(output);
         return byPage.Count;
+    }
+
+    /// <summary>Side of a block for a zone of this size in pixels: a third of its short side, so a line of text is a few blocks high.</summary>
+    public static double BlockSize(double width, double height) => Math.Max(6, Math.Min(width, height) / 3);
+
+    /// <summary>Redraws the zone as large blocks: unreadable, and no blur to undo.</summary>
+    private static void Pixelate(MagickImage image, double left, double top, double right, double bottom)
+    {
+        var x = (int)Math.Clamp(left, 0, image.Width - 1);
+        var y = (int)Math.Clamp(top, 0, image.Height - 1);
+        var width = (uint)Math.Clamp(right - x, 1, image.Width - x);
+        var height = (uint)Math.Clamp(bottom - y, 1, image.Height - y);
+        var block = BlockSize(width, height);
+        using var piece = (MagickImage)image.Clone();
+        piece.Crop(new MagickGeometry(x, y, width, height));
+        piece.ResetPage();
+        piece.Scale(new MagickGeometry((uint)Math.Max(1, width / block), (uint)Math.Max(1, height / block)) { IgnoreAspectRatio = true });
+        piece.Sample(new MagickGeometry(width, height) { IgnoreAspectRatio = true });
+        image.Composite(piece, x, y, CompositeOperator.Over);
     }
 }

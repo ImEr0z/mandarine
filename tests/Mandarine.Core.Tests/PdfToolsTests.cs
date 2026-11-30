@@ -129,7 +129,7 @@ public class PdfToolsTests : IDisposable
     public void Redaction_removes_the_text_under_the_box_and_keeps_other_pages()
     {
         var pdf = _dir.CreateTextPdf("a.pdf", "Numero secret 1234", "Page publique");
-        var output = _dir.File("a - caviardé.pdf");
+        var output = _dir.File("a - masqué.pdf");
 
         // The whole first page is covered: the text must be gone from the file, not just hidden.
         var changed = PdfRedactor.Save(pdf, output, [new PdfRedaction(0, 0, 0, 1, 1)]);
@@ -139,6 +139,19 @@ public class PdfToolsTests : IDisposable
         using var document = UglyToad.PdfPig.PdfDocument.Open(output);
         Assert.DoesNotContain("secret", document.GetPage(1).Text);
         Assert.Contains("publique", document.GetPage(2).Text);
+    }
+
+    [Fact]
+    public void Blurred_zone_is_pixelated_and_the_text_under_it_is_gone()
+    {
+        var pdf = _dir.CreateTextPdf("a.pdf", "Numero secret 1234");
+        var output = _dir.File("a - flou.pdf");
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Mandarine.Core.Converters.ImageFormats).TypeHandle); // hardened ImageMagick policy, as in the app
+
+        Assert.Equal(1, PdfRedactor.Save(pdf, output, [new PdfRedaction(0, 0, 0, 1, 1, Blur: true)]));
+
+        using var document = UglyToad.PdfPig.PdfDocument.Open(output);
+        Assert.DoesNotContain("secret", document.GetPage(1).Text);
     }
 
     [Fact]

@@ -15,6 +15,13 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.0", "novembre 2026", "Flouter un PDF et repérer les données personnelles", [
+            new("🫥", "Flouter / masquer un PDF", "Comme sur une photo : flouter ou cacher en noir une zone d'un PDF. Le texte dessous est vraiment supprimé. L'ancien « Caviarder » porte maintenant ce nom."),
+            new("🪪", "Détection automatique", "Le bouton Détecter repère les infos personnelles (pièce d'identité, IBAN, téléphone, e-mail, dates…) dans un PDF ou une image et les floute. Tu vérifies avant d'enregistrer."),
+            new("🔍", "Zoom à la molette", "Dans la fenêtre du PDF, la molette zoome, et la page reste nette dès l'ouverture."),
+            new("↩️", "Annuler une zone avec la poubelle", "Dans Flouter / masquer (image ou PDF), survole une zone : une petite poubelle apparaît. Un clic dessus l'annule et la page revient comme avant."),
+            new("✋", "Texte déplaçable", "Quand tu annotes une image, glisse un texte pour le placer ailleurs."),
+        ]),
         new("0.7.0", "novembre 2026", "PDF cherchable et réglages par type", [
             new("🔍", "PDF cherchable", "Un PDF scanné ou une photo de page devient un PDF dont on peut chercher et copier le texte. Le texte est lu sur ton PC, avec Windows."),
             new("🩹", "Réparer un PDF", "Un PDF abîmé est réécrit en copie propre, prête à s'ouvrir."),

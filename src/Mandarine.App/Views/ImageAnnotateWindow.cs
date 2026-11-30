@@ -51,6 +51,8 @@ internal sealed class ImageAnnotateWindow : Window
     private readonly List<Border> _swatches = [];
     private readonly List<Border> _pills = [];
     private readonly Button _undo;
+    private readonly HashSet<Mark> _auto = [];
+    private readonly ZoneTrash _trash;
     private Tool _tool;
     private Color _color = Palette[0];
     private int _width = 1;
@@ -128,7 +130,9 @@ internal sealed class ImageAnnotateWindow : Window
         var save = (Button)PdfEditorWindow.Tool("", "Enregistrer une copie", "Crée une copie à côté de l'original (Ctrl+S)", accent: true);
         save.Click += (_, _) => Save();
 
-        var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undo, save } };
+        var detect = (Button)PdfEditorWindow.Tool("", "Détecter", "Repère les données personnelles (pièce d'identité, IBAN, téléphone, e-mail…) et les floute : à vérifier avant d'enregistrer");
+        detect.Click += async (_, _) => await DetectAsync();
+        var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { detect, _undo, save } };
         var row1 = new DockPanel();
         DockPanel.SetDock(right, Dock.Right);
         row1.Children.Add(right);
@@ -156,6 +160,7 @@ internal sealed class ImageAnnotateWindow : Window
         RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
         _canvas.Children.Add(_image);
         _canvas.MouseLeftButtonDown += OnDown;
+        _trash = new ZoneTrash(_canvas);
         _canvas.MouseMove += OnMove;
         _canvas.MouseLeftButtonUp += OnUp;
         _stage.Child = _canvas;
@@ -211,9 +216,9 @@ internal sealed class ImageAnnotateWindow : Window
 
         _hint.Text = tool switch
         {
-            Tool.Arrow => "Flèche : glissez de la queue vers la pointe. Clic droit sur une marque pour la retirer.",
+            Tool.Arrow => "Flèche : glissez de la queue vers la pointe. Survolez une zone et cliquez sur la poubelle pour l'annuler.",
             Tool.Box => "Cadre : glissez pour encadrer. Clic droit sur une marque pour la retirer.",
-            Tool.Text => "Texte : cliquez à l'endroit voulu, puis tapez. Clic droit sur une marque pour la retirer.",
+            Tool.Text => "Texte : cliquez à l'endroit voulu, puis tapez. Glissez un texte pour le déplacer. Clic droit sur une marque pour la retirer.",
             Tool.Blur => "Flou : glissez sur la zone à rendre illisible (pixellisation, définitive dans la copie).",
             _ => "Masquer : glissez sur la zone à cacher en noir.",
         };
@@ -265,6 +270,7 @@ internal sealed class ImageAnnotateWindow : Window
 
     private void Rebuild()
     {
+        _trash.Hide();
         for (var i = _canvas.Children.Count - 1; i >= 0; i--)
         {
             if (_canvas.Children[i] is FrameworkElement { Tag: Mark })
@@ -276,7 +282,7 @@ internal sealed class ImageAnnotateWindow : Window
         foreach (var mark in _marks)
         {
             var element = Element(mark);
-            var remove = new MenuItem { Header = "Retirer cette marque" };
+            var remove = new MenuItem { Header = "Annuler cette modification" };
             var captured = mark;
             remove.Click += (_, _) =>
             {
@@ -284,10 +290,103 @@ internal sealed class ImageAnnotateWindow : Window
                 Rebuild();
             };
             element.ContextMenu = new ContextMenu { Items = { remove } };
+            if (mark is NoteMark note)
+            {
+                MakeDraggable(element, note);
+            }
+
             _canvas.Children.Add(element);
         }
 
         _undo.IsEnabled = _marks.Count > 0;
+    }
+
+    /// <summary>Lets a text be grabbed and moved; the mark is replaced by its moved copy on release.</summary>
+    private void MakeDraggable(FrameworkElement element, NoteMark note)
+    {
+        element.Cursor = Cursors.SizeAll;
+        Vector? grab = null;
+        var moved = false;
+        element.MouseLeftButtonDown += (_, e) =>
+        {
+            e.Handled = true;
+            grab = e.GetPosition(_canvas) - new Point(Canvas.GetLeft(element), Canvas.GetTop(element));
+            moved = false;
+            element.CaptureMouse();
+        };
+        element.MouseMove += (_, e) =>
+        {
+            if (grab is not { } offset)
+            {
+                return;
+            }
+
+            var at = e.GetPosition(_canvas) - offset;
+            Canvas.SetLeft(element, Math.Clamp(at.X, 0, Math.Max(0, _canvas.Width - element.ActualWidth)));
+            Canvas.SetTop(element, Math.Clamp(at.Y, 0, Math.Max(0, _canvas.Height - element.ActualHeight)));
+            moved = true;
+        };
+        element.MouseLeftButtonUp += (_, _) =>
+        {
+            if (grab is null)
+            {
+                return;
+            }
+
+            grab = null;
+            element.ReleaseMouseCapture();
+            var index = _marks.IndexOf(note);
+            if (moved && index >= 0)
+            {
+                _marks[index] = note with { At = new Point(Canvas.GetLeft(element) / _scale, Canvas.GetTop(element) / _scale) };
+                Rebuild();
+            }
+        };
+    }
+
+    /// <summary>OCR the picture and blur each piece of personal data found (replacing the previous automatic zones).</summary>
+    private async Task DetectAsync()
+    {
+        IsEnabled = false;
+        _hint.Text = "Analyse de l'image…";
+        try
+        {
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(_source));
+            using var stream = new MemoryStream();
+            encoder.Save(stream);
+            var zones = await PersonalDataScan.FindAsync(stream.ToArray());
+            _marks.RemoveAll(_auto.Contains);
+            _auto.Clear();
+            foreach (var zone in zones)
+            {
+                var mark = new BlurMark(new Rect(zone.X * _source.PixelWidth, zone.Y * _source.PixelHeight, zone.Width * _source.PixelWidth, zone.Height * _source.PixelHeight));
+                _marks.Add(mark);
+                _auto.Add(mark);
+            }
+
+            _undone.Clear();
+            Rebuild();
+            Select(_tool);
+            if (zones.Count == 0)
+            {
+                _hint.Text = "Aucune donnée personnelle repérée. Tracez les zones à la main si besoin.";
+            }
+            else
+            {
+                _hint.Text = $"{zones.Count} zone{(zones.Count > 1 ? "s" : string.Empty)} repérée{(zones.Count > 1 ? "s" : string.Empty)} : vérifiez-les (clic droit pour retirer) avant d'enregistrer.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorLog.Write(ex);
+            Select(_tool);
+            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            IsEnabled = true;
+        }
     }
 
     /// <summary>The on-screen element of a mark, placed on the canvas at the current zoom.</summary>
@@ -325,6 +424,12 @@ internal sealed class ImageAnnotateWindow : Window
         Canvas.SetLeft(element, left);
         Canvas.SetTop(element, top);
         return element;
+    }
+
+    private Rect Area(Mark mark)
+    {
+        var area = mark switch { BlurMark b => b.Area, MaskMark m => m.Area, BoxMark x => x.Area, _ => Rect.Empty };
+        return new Rect(area.X * _scale, area.Y * _scale, area.Width * _scale, area.Height * _scale);
     }
 
     private Point Scale(Point point) => new(point.X * _scale, point.Y * _scale);
@@ -415,6 +520,10 @@ internal sealed class ImageAnnotateWindow : Window
     {
         if (_from is not { } from)
         {
+            var at = e.GetPosition(_canvas);
+            _trash.Update(at, _marks
+                .Where(m => m is BlurMark or MaskMark or BoxMark)
+                .Select(m => (Area(m), (Action)(() => { _marks.Remove(m); Rebuild(); }))));
             return;
         }
 

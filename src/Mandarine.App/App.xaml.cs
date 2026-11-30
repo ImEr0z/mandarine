@@ -79,7 +79,7 @@ public partial class App : Application, IPanelHost
                     : pdfWindow.AdjustImage ? new ImageAdjustWindow(pdfWindow.Files[0])
                     : pdfWindow.PreviewAction is { } previewed ? new PdfPreviewWindow(previewed, pdfWindow.Files[0])
                     : pdfWindow.AnnotateImage ? new ImageAnnotateWindow(pdfWindow.Files[0], blur: false)
-                    : pdfWindow.BlurImage ? new ImageAnnotateWindow(pdfWindow.Files[0], blur: true)
+                    : pdfWindow.BlurImage ? (Raster.IsPdf(pdfWindow.Files[0]) ? new PdfRedactWindow(pdfWindow.Files[0]) : new ImageAnnotateWindow(pdfWindow.Files[0], blur: true))
                     : pdfWindow.SummaryPdf ? new PdfSummaryWindow(pdfWindow.Files[0])
                     : pdfWindow.CropImage ? new ImageCropWindow(pdfWindow.Files[0])
                     : pdfWindow.ComparePdf && pdfWindow.Files.Count == 2 ? new PdfCompareWindow(pdfWindow.Files[0], pdfWindow.Files[1])
