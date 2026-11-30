@@ -34,6 +34,10 @@ internal static class AppUpdater
         Manager.DownloadUpdatesAsync(update, progress);
 
     /// <summary>Installs the downloaded version and starts it with <paramref name="arguments"/>; this process exits.</summary>
-    public static void ApplyAndRestart(UpdateInfo update, string[] arguments) =>
-        Manager.ApplyUpdatesAndRestart(update, arguments);
+    public static void ApplyAndRestart(UpdateInfo update, string[] arguments)
+    {
+        // silent: our own card already showed the progress; without it Velopack opens a second "Mise à jour de Mandarine" dialog.
+        Manager.WaitExitThenApplyUpdates(update, silent: true, restart: true, arguments);
+        Environment.Exit(0);
+    }
 }

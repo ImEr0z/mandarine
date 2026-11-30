@@ -217,8 +217,8 @@ internal sealed class NewsWindow : Window
         },
     };
 
-    /// <summary>The release shown on the first tab: 0.5.0 brought the most. Every other release is in the history tab.</summary>
-    private static readonly Release Featured = ReleaseNotes.All.First(r => r.Version == "0.5.0");
+    /// <summary>The newest release, shown on the first tab. Every other release is in the history tab.</summary>
+    private static readonly Release Featured = ReleaseNotes.All[0];
 
     /// <summary>Bento grid: the first note is a wide orange tile, the others fill three columns.</summary>
     private static Grid BuildLatest(Release release)

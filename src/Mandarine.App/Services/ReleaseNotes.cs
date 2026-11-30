@@ -15,6 +15,10 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.1", "novembre 2026", "Mise à jour plus propre", [
+            new("🪟", "Une seule fenêtre de mise à jour", "Plus de deuxième fenêtre Windows « Installation de la mise à jour » après l'animation orange."),
+            new("🆕", "Nouveautés à jour", "La page Nouveautés montre maintenant la dernière version, et non plus la 0.5."),
+        ]),
         new("0.8.0", "novembre 2026", "Flouter un PDF et repérer les données personnelles", [
             new("🫥", "Flouter / masquer un PDF", "Comme sur une photo : flouter ou cacher en noir une zone d'un PDF. Le texte dessous est vraiment supprimé. L'ancien « Caviarder » porte maintenant ce nom."),
             new("🪪", "Détection automatique", "Le bouton Détecter repère les infos personnelles (pièce d'identité, IBAN, téléphone, e-mail, dates…) dans un PDF ou une image et les floute. Tu vérifies avant d'enregistrer."),
