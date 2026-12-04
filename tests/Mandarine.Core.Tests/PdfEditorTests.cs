@@ -20,6 +20,26 @@ public class PdfEditorTests : IDisposable
         Assert.DoesNotContain(edited.Lines, l => l.Text.Contains("Bonjour"));
     }
 
+    [Fact]
+    public void New_text_is_drawn_visible_even_after_a_hidden_ocr_layer()
+    {
+        // Scans end their content on "3 Tr" (invisible text) and viewers keep it for what is drawn next.
+        var source = _dir.CreateTextPdf("c.pdf", "Quantite");
+        using (var document = PdfSharp.Pdf.IO.PdfReader.Open(source, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Modify))
+        {
+            document.Save(source);
+        }
+
+        var line = Assert.Single(PdfEditor.Read(source).Lines);
+        var output = _dir.File("d.pdf");
+        PdfEditor.Save(source, output, [new PdfEdit(line, line with { Text = "2.00" })]);
+
+        using var saved = PdfSharp.Pdf.IO.PdfReader.Open(output, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Import);
+        var streams = saved.Pages[0].Elements.GetArray("/Contents")!;
+        var drawn = (PdfSharp.Pdf.PdfDictionary)((PdfSharp.Pdf.Advanced.PdfReference)streams.Elements[^1]).Value;
+        Assert.Contains("0 Tr", System.Text.Encoding.Latin1.GetString(drawn.Stream!.UnfilteredValue));
+    }
+
     [Theory]
     [InlineData("ABCDEF+Arial-BoldMT", "Arial", true, false)]
     [InlineData("TimesNewRomanPS-ItalicMT", "Times New Roman", false, true)]

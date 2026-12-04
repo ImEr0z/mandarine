@@ -155,6 +155,18 @@ public class PdfToolsTests : IDisposable
     }
 
     [Fact]
+    public void Redacted_page_keeps_the_text_the_ocr_reads()
+    {
+        var pdf = _dir.CreateTextPdf("a.pdf", "Bonjour");
+        var output = _dir.File("a - masque.pdf");
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(Mandarine.Core.Converters.ImageFormats).TypeHandle);
+
+        PdfRedactor.Save(pdf, output, [new PdfRedaction(0, 0.9, 0.9, 0.1, 0.1)], _ => [new Mandarine.Core.Converters.OcrWord("Quantite", 100, 100, 200, 30)]);
+
+        Assert.Contains(PdfEditor.Read(output).Lines, l => l.Text.Contains("Quantite"));
+    }
+
+    [Fact]
     public async Task Watermark_can_tile_a_logo()
     {
         var pdf = _dir.CreateTextPdf("a.pdf", "Contrat");
@@ -295,6 +307,25 @@ public class PdfToolsTests : IDisposable
         var group = Assert.Single(DuplicateFinder.Find(_dir.Path, recursive: false));
 
         Assert.Equal(["a.bin", "same.bin"], group.Files.Select(Path.GetFileName).Order());
+    }
+
+    [Fact]
+    public void Scrub_blanks_tool_names()
+    {
+        var pdf = _dir.CreateTextPdf("tool.pdf", "Un");
+        using (var document = PdfReader.Open(pdf, PdfDocumentOpenMode.Modify))
+        {
+            document.Info.Author = "https://imagemagick.org";
+            document.Info.Creator = "https://imagemagick.org";
+            document.Save(pdf);
+        }
+
+        PdfMetadata.Scrub(pdf);
+
+        var info = PdfMetadata.Read(pdf);
+        Assert.Equal("", info.Author);
+        Assert.Equal("", info.Creator.Trim());
+        Assert.Equal("", info.Producer.Trim());
     }
 
     public void Dispose() => _dir.Dispose();

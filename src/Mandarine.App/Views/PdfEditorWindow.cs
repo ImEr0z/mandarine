@@ -86,6 +86,7 @@ internal sealed class PdfEditorWindow : Window
     private int _renderedDpi;
     private int _page;
     private double _scale;
+    private double _builtScale; // scale the boxes were last laid out at; the zoom stretches from it until it settles
     private bool _autoFit = true;
     private bool _fitting;
     private bool _syncing;
@@ -163,19 +164,43 @@ internal sealed class PdfEditorWindow : Window
                 _autoFit = false;
             }
 
-            Relayout();
-            // While the zoom moves the current bitmap is stretched; once it settles, render again at the right resolution.
+            // While the zoom moves, the page is only stretched (cheap); once it settles, it is redrawn sharp.
+            if (_fitting) { Relayout(); } else { StretchPage(); }
             _sharpen.Stop();
             _sharpen.Start();
         };
-        _sharpen.Tick += (_, _) =>
+        _sharpen.Tick += async (_, _) =>
         {
             _sharpen.Stop();
-            // Any difference: a bitmap stretched even by 2 % is visibly soft.
-            if (_bitmap is not null && Math.Abs(WantedDpi() - _renderedDpi) > 1 && Render())
+            if (_bitmap is null)
             {
-                Relayout();
+                return;
             }
+
+            // Any difference: a bitmap stretched even by 2 % is visibly soft.
+            var (page, dpi) = (_page, WantedDpi());
+            if (Math.Abs(dpi - _renderedDpi) > 1)
+            {
+                try
+                {
+                    var bitmap = await Task.Run(() => Decode(page, dpi));
+                    if (_page != page || WantedDpi() != dpi)
+                    {
+                        return; // the page or the zoom moved on: the next tick redraws
+                    }
+
+                    _bitmap = bitmap;
+                    _renderedDpi = dpi;
+                    _image.Source = bitmap;
+                }
+                catch (Exception ex)
+                {
+                    Services.ErrorLog.Write(ex);
+                    return;
+                }
+            }
+
+            Relayout();
         };
         RenderOptions.SetBitmapScalingMode(_image, BitmapScalingMode.HighQuality);
 
@@ -232,11 +257,23 @@ internal sealed class PdfEditorWindow : Window
         page.SetResourceReference(Border.BorderBrushProperty, "Panel.Border");
         _scroll.Content = page;
         _scroll.SetResourceReference(BackgroundProperty, "Tile.Background");
+        MiddlePan.Attach(_scroll, e => _addText.IsChecked != true && _pendingStamp is null && MiddlePan.OnPage(_canvas, e.OriginalSource));
         _scroll.PreviewMouseWheel += (_, e) =>
         {
             if (Keyboard.Modifiers == ModifierKeys.Control)
             {
+                // Zoom around the pointer: the point of the page under it stays under it.
+                var inCanvas = e.GetPosition(_canvas);
+                var inView = e.GetPosition(_scroll);
+                var (fx, fy) = (inCanvas.X / Math.Max(1, _canvas.Width), inCanvas.Y / Math.Max(1, _canvas.Height));
                 ZoomBy(e.Delta > 0 ? 1.1 : 1 / 1.1);
+                _scroll.UpdateLayout();
+                var page = (Border)_scroll.Content;
+                var margin = page.Margin.Left + page.BorderThickness.Left;
+                var shownWidth = page.ActualWidth - 2 * page.BorderThickness.Left;
+                var shownHeight = page.ActualHeight - 2 * page.BorderThickness.Top;
+                _scroll.ScrollToHorizontalOffset(margin + fx * shownWidth - inView.X);
+                _scroll.ScrollToVerticalOffset(margin + fy * shownHeight - inView.Y);
                 e.Handled = true;
             }
         };
@@ -489,22 +526,41 @@ internal sealed class PdfEditorWindow : Window
     }
 
     /// <summary>One bitmap pixel per screen pixel at the current zoom: sharp, never a stretched low-resolution picture.</summary>
-    private int WantedDpi() => (int)Math.Clamp(96 * _zoom.Value * VisualTreeHelper.GetDpi(this).DpiScaleX, 72, 400);
+    private int WantedDpi() => (int)Math.Clamp(96 * _zoom.Value * VisualTreeHelper.GetDpi(this).DpiScaleX, 72, 300);
+
+    private BitmapSource Decode(int page, int dpi)
+    {
+        using var stream = new MemoryStream(Raster.PdfPageToPng(_path, page, dpi));
+        var decoded = new BitmapImage();
+        decoded.BeginInit();
+        decoded.CacheOption = BitmapCacheOption.OnLoad;
+        decoded.StreamSource = stream;
+        decoded.EndInit();
+        decoded.Freeze();
+        var converted = new FormatConvertedBitmap(decoded, PixelFormats.Bgra32, null, 0);
+        converted.Freeze();
+        return converted;
+    }
+
+    /// <summary>While zooming: scales the whole page layer as it is, without rebuilding the boxes or reading the PDF again.</summary>
+    private void StretchPage()
+    {
+        if (_bitmap is null || _builtScale <= 0)
+        {
+            return;
+        }
+
+        var factor = PointsToDip * _zoom.Value / _builtScale;
+        _canvas.LayoutTransform = new ScaleTransform(factor, factor);
+        _zoomLabel.Text = _zoom.Value.ToString("P0");
+    }
 
     private bool Render()
     {
         try
         {
             var dpi = WantedDpi();
-            using var stream = new MemoryStream(Raster.PdfPageToPng(_path, _page, dpi));
-            var decoded = new BitmapImage();
-            decoded.BeginInit();
-            decoded.CacheOption = BitmapCacheOption.OnLoad;
-            decoded.StreamSource = stream;
-            decoded.EndInit();
-            decoded.Freeze();
-            _bitmap = new FormatConvertedBitmap(decoded, PixelFormats.Bgra32, null, 0);
-            _bitmap.Freeze();
+            _bitmap = (FormatConvertedBitmap)Decode(_page, dpi);
             _renderedDpi = dpi;
             _image.Source = _bitmap;
             return true;
@@ -550,6 +606,8 @@ internal sealed class PdfEditorWindow : Window
         }
 
         _zoomLabel.Text = _zoom.Value.ToString("P0");
+        _canvas.LayoutTransform = null;
+        _builtScale = _scale;
         _canvas.Width = width * _scale;
         _canvas.Height = height * _scale;
         _image.Width = _canvas.Width;

@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
+using PdfSharp.Pdf.Advanced;
 using PdfSharp.Pdf.Content;
 using PdfSharp.Pdf.Content.Objects;
 using PdfSharp.Pdf.IO;
@@ -202,6 +203,11 @@ public static class PdfEditor
                 }
             }
 
+            foreach (var pageIndex in edits.Select(e => e.Replacement.Page).Distinct())
+            {
+                ShowText(document.Pages[pageIndex]);
+            }
+
             try
             {
                 document.Save(temporary);
@@ -215,6 +221,23 @@ public static class PdfEditor
                 }
             }
         }
+    }
+
+    /// <summary>
+    /// Makes the text drawn by PDFsharp (the last content stream of the page) visible. A scan with a hidden OCR layer ends on
+    /// "3 Tr" (invisible text) and viewers keep that mode past q/Q: the new text would be drawn invisible, a blank gap.
+    /// </summary>
+    private static void ShowText(PdfPage page)
+    {
+        if (page.Elements.GetArray("/Contents") is not { } streams
+            || streams.Elements.Count == 0
+            || ((PdfReference)streams.Elements[^1]).Value is not PdfDictionary { Stream: { } stream } last)
+        {
+            return;
+        }
+
+        var text = System.Text.Encoding.Latin1.GetString(stream.UnfilteredValue);
+        last.Stream.Value = System.Text.Encoding.Latin1.GetBytes(text.Replace("BT\n", "BT\n0 Tr\n", StringComparison.Ordinal));
     }
 
     /// <summary>

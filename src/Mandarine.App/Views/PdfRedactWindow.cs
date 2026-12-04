@@ -35,6 +35,8 @@ internal sealed class PdfRedactWindow : Window
     private readonly Button _detect;
     private readonly ToggleButton _maskMode;
     private readonly ToggleButton _blurMode;
+    private readonly ToggleButton _handMode;
+    private bool _hand; // left button moves the page instead of drawing a zone
     private readonly ScrollViewer _scroll = new() { HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly DispatcherTimer _sharpen = new() { Interval = TimeSpan.FromMilliseconds(250) };
     private readonly Dictionary<Rect, BitmapSource> _pixelated = [];
@@ -90,12 +92,14 @@ internal sealed class PdfRedactWindow : Window
 
         _maskMode = (ToggleButton)PdfEditorWindow.Tool("", "Masquer", "Zone cachée en noir", toggle: true);
         _blurMode = (ToggleButton)PdfEditorWindow.Tool("", "Flouter", "Zone pixellisée, illisible", toggle: true);
+        _handMode = (ToggleButton)PdfEditorWindow.Tool("", "Déplacer", "Déplacer la page au clic gauche (ou clic molette)", toggle: true);
+        _handMode.Click += (_, _) => SetHand(_handMode.IsChecked == true);
         _maskMode.Click += (_, _) => SetMode(false);
         _blurMode.Click += (_, _) => SetMode(true);
         _detect = (Button)PdfEditorWindow.Tool("", "Détecter", "Repère les données personnelles (pièce d'identité, IBAN, téléphone, e-mail…) et les floute : à vérifier avant d'enregistrer");
         _detect.Click += async (_, _) => await DetectAsync();
         var left = new StackPanel { Orientation = Orientation.Horizontal, Children = { previous, _pageLabel, next } };
-        var middle = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Children = { _maskMode, _blurMode, _detect } };
+        var middle = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Children = { _maskMode, _blurMode, _handMode, _detect } };
         var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undo, _clear, save } };
         var hint = middle;
         var bar = new DockPanel { Margin = new Thickness(14, 10, 14, 10) };
@@ -127,6 +131,7 @@ internal sealed class PdfRedactWindow : Window
             _area = e.NewSize;
             Fit();
         };
+        MiddlePan.Attach(_scroll, e => _hand && MiddlePan.OnPage(_canvas, e.OriginalSource));
         _scroll.PreviewMouseWheel += OnWheel;
         _sharpen.Tick += async (_, _) =>
         {
@@ -166,8 +171,20 @@ internal sealed class PdfRedactWindow : Window
         Loaded += (_, _) => ShowPage(0);
     }
 
+    private void SetHand(bool hand)
+    {
+        _hand = hand;
+        _handMode.IsChecked = hand;
+        _maskMode.IsChecked = !hand && !_blur;
+        _blurMode.IsChecked = !hand && _blur;
+        _canvas.Cursor = hand ? Cursors.SizeAll : Cursors.Cross;
+    }
+
     private void SetMode(bool blur)
     {
+        _hand = false;
+        _handMode.IsChecked = false;
+        _canvas.Cursor = Cursors.Cross;
         _blur = blur;
         _maskMode.IsChecked = !blur;
         _blurMode.IsChecked = blur;
@@ -421,6 +438,11 @@ internal sealed class PdfRedactWindow : Window
 
     private void OnDown(object sender, MouseButtonEventArgs e)
     {
+        if (_hand)
+        {
+            return;
+        }
+
         _from = e.GetPosition(_canvas);
         _drawing = new Rectangle { Fill = new SolidColorBrush(Color.FromArgb(200, 0, 0, 0)), Stroke = new SolidColorBrush(Orange), StrokeThickness = 1.5, IsHitTestVisible = false };
         _canvas.Children.Add(_drawing);
@@ -491,7 +513,7 @@ internal sealed class PdfRedactWindow : Window
         var output = OutputPaths.ForFile(_path, "pdf", null, "masqué");
         try
         {
-            var pages = await Task.Run(() => PdfRedactor.Save(_path, output, marks));
+            var pages = await Task.Run(() => PdfRedactor.Save(_path, output, marks, PersonalDataScan.Words));
             TrayBridge.Notify("PDF masqué",
                 $"{marks.Count} zone{(marks.Count > 1 ? "s" : string.Empty)} sur {pages} page{(pages > 1 ? "s" : string.Empty)} : {Path.GetFileName(output)}", output);
             Close();

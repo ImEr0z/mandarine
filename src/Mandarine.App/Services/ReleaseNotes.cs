@@ -15,6 +15,14 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.2", "décembre 2026", "Zoom, déplacement et PDF plus propres", [
+            new("🧽", "Plus de mention d'outils dans tes PDF", "Les PDF créés par Mandarine (compression, fusion, images en PDF…) ne portent plus le nom d'ImageMagick ou d'un autre outil dans leurs infos cachées."),
+            new("✏️", "Modifier le texte d'un scan", "Sur un PDF scanné (Adobe Scan…), le texte que tu tapes à la place de l'ancien apparaît enfin : avant, on obtenait un trou blanc."),
+            new("🎯", "Zoom sous le curseur", "Dans la fenêtre de modification du texte, Ctrl + molette zoome là où se trouve la souris, au lieu de partir ailleurs."),
+            new("🖐️", "Déplacer la page à la main", "Quand tu as zoomé, glisse la page avec la molette de la souris, ou simplement avec le clic gauche sur un endroit vide. Dans Flouter / masquer, le bouton Déplacer donne le clic gauche à la main. Plus besoin des barres de défilement."),
+            new("📏", "Barres de défilement discrètes", "Elles sont fines, arrondies et n'apparaissent que quand tu défiles ou zoomes, puis s'effacent."),
+            new("📝", "Un PDF masqué reste modifiable", "Après Flouter / masquer, le texte qui reste est relu par Windows : tu peux le sélectionner et le modifier. Ce qui est caché n'y est pas."),
+        ]),
         new("0.8.1", "novembre 2026", "Mise à jour plus propre", [
             new("🪟", "Une seule fenêtre de mise à jour", "Plus de deuxième fenêtre Windows « Installation de la mise à jour » après l'animation orange."),
             new("🆕", "Nouveautés à jour", "La page Nouveautés montre maintenant la dernière version, et non plus la 0.5."),

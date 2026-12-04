@@ -2,6 +2,7 @@ using ImageMagick;
 using ImageMagick.Drawing;
 using PdfSharp.Drawing;
 using PdfSharp.Pdf;
+using Mandarine.Core.Converters;
 using PdfSharp.Pdf.IO;
 
 namespace Mandarine.Core;
@@ -18,8 +19,12 @@ public static class PdfRedactor
 {
     public const int Dpi = 200;
 
-    /// <summary>Writes the redacted copy to <paramref name="output"/> and returns how many pages were turned into images.</summary>
-    public static int Save(string input, string output, IReadOnlyList<PdfRedaction> marks)
+    /// <summary>
+    /// Writes the redacted copy to <paramref name="output"/> and returns how many pages were turned into images.
+    /// With <paramref name="recognize"/> (OCR of a PNG), those pages get an invisible text layer read from the redacted picture,
+    /// so the text that remains can still be selected and edited; what was covered is not in it.
+    /// </summary>
+    public static int Save(string input, string output, IReadOnlyList<PdfRedaction> marks, Func<byte[], IReadOnlyList<OcrWord>>? recognize = null)
     {
         var byPage = marks.GroupBy(m => m.Page).ToDictionary(g => g.Key, g => g.ToList());
         using var source = PdfReader.Open(input, PdfDocumentOpenMode.Import);
@@ -52,6 +57,7 @@ public static class PdfRedactor
                 }
             }
 
+            var words = recognize?.Invoke(image.ToByteArray(MagickFormat.Png));
             // JPEG: the format PDFsharp embeds reliably (the merge fallback does the same).
             image.Quality = 92;
             using var stream = new MemoryStream(image.ToByteArray(MagickFormat.Jpeg));
@@ -61,6 +67,10 @@ public static class PdfRedactor
             using var graphics = XGraphics.FromPdfPage(page);
             using var xImage = XImage.FromStream(stream);
             graphics.DrawImage(xImage, 0, 0, page.Width.Point, page.Height.Point);
+            if (words is not null)
+            {
+                SearchablePdf.DrawHiddenText(graphics, words, Dpi);
+            }
         }
 
         result.Save(output);

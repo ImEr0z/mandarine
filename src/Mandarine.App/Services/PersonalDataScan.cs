@@ -30,6 +30,24 @@ internal static class PersonalDataScan
             .ToList();
     }
 
+    /// <summary>The words Windows OCR reads on a picture, in pixels; empty when no OCR language is installed. Blocks: call from a worker thread.</summary>
+    public static IReadOnlyList<OcrWord> Words(byte[] png)
+    {
+        var engine = OcrEngine.TryCreateFromUserProfileLanguages();
+        if (engine is null)
+        {
+            return [];
+        }
+
+        using var stream = new MemoryStream(png).AsRandomAccessStream();
+        var decoder = BitmapDecoder.CreateAsync(stream).AsTask().GetAwaiter().GetResult();
+        using var bitmap = decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied).AsTask().GetAwaiter().GetResult();
+        var recognized = engine.RecognizeAsync(bitmap).AsTask().GetAwaiter().GetResult();
+        return recognized.Lines.SelectMany(l => l.Words)
+            .Select(w => new OcrWord(w.Text, w.BoundingRect.X, w.BoundingRect.Y, w.BoundingRect.Width, w.BoundingRect.Height))
+            .ToList();
+    }
+
     private static Rect Clamp(Rect r)
     {
         var x = Math.Clamp(r.X, 0, 1);

@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Mandarine.App.Interop;
 using Mandarine.Core;
 using Mandarine.Core.Actions;
+using Mandarine.Core.Converters;
 
 namespace Mandarine.App.Services;
 
@@ -177,6 +178,18 @@ internal static class ConversionWorker
             var files = request.Files;
             var progress = new SynchronousProgress(p => Send(new WorkerMessage(Progress: p)));
             var result = Task.Run(() => action.RunAsync(files, context, progress, CancellationToken.None)).GetAwaiter().GetResult();
+            foreach (var pdf in result.OutputFiles.Where(o => o.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase)))
+            {
+                try
+                {
+                    PdfMetadata.Scrub(pdf);
+                }
+                catch (Exception ex)
+                {
+                    ErrorLog.Write(ex); // keep the converted file even if it could not be cleaned
+                }
+            }
+
             Send(new WorkerMessage(Result: result));
             return 0;
         }

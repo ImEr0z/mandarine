@@ -45,6 +45,7 @@ public partial class App : Application, IPanelHost
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+        Views.ScrollBarFade.Register();
 
         // Explorer starts the context menu verb in the folder of the clicked file (often Downloads):
         // never load a DLL or run a program from there. Relative arguments are resolved first.

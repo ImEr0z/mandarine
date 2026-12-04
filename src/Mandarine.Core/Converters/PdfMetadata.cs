@@ -51,6 +51,39 @@ public static class PdfMetadata
         document.Save(output);
     }
 
+    private static readonly string[] ToolNames = ["imagemagick", "pdfsharp", "libreoffice", "ghostscript", "microsoft"];
+
+    /// <summary>Blanks the names of the tools that made a PDF (creator, producer, XMP, and an author that is just a tool name). Rewrites the file in place.</summary>
+    public static void Scrub(string path)
+    {
+        var temporary = path + ".scrub";
+        try
+        {
+            using (var document = PdfReader.Open(path, PdfDocumentOpenMode.Modify))
+            {
+                if (ToolNames.Any(t => document.Info.Author.Contains(t, StringComparison.OrdinalIgnoreCase)))
+                {
+                    document.Info.Author = "";
+                }
+
+                document.Internals.Catalog.Elements.Remove("/Metadata");
+                // PDFsharp writes its own name in empty fields when saving: a blank value keeps them empty.
+                document.Info.Creator = " ";
+                document.Info.Elements.SetString("/Producer", " ");
+                document.Save(temporary);
+            }
+
+            // PDFsharp signs the producer on every save and cannot be told otherwise: overwrite the text with spaces (same length, so the file stays valid).
+            var text = System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(temporary));
+            var blanked = System.Text.RegularExpressions.Regex.Replace(text, @"PDFsharp [^()]*\(Original:[^()]*\)", m => new string(' ', m.Length));
+            File.WriteAllBytes(path, System.Text.Encoding.Latin1.GetBytes(blanked));
+        }
+        finally
+        {
+            File.Delete(temporary);
+        }
+    }
+
     /// <summary>An XMP block is stored as a plain "xpacket" stream: looking for it in the file is enough to know if there is one.</summary>
     private static bool HasXmpPacket(string path) =>
         System.Text.Encoding.Latin1.GetString(File.ReadAllBytes(path)).Contains("<?xpacket", StringComparison.Ordinal);
