@@ -15,10 +15,7 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
-        new("0.8.5", "décembre 2026", "Mises à jour fiables", [
-            new("🔄", "Mise à jour au lancement", "Mandarine cherchait les mises à jour pendant 4 secondes seulement, puis abandonnait sans rien dire quand GitHub répondait un peu lentement. Il démarre maintenant tout de suite, cherche en arrière-plan jusqu'à 30 secondes, et affiche la carte de mise à jour s'il y en a une."),
-        ]),
-        new("0.8.4", "décembre 2026", "Réduire, scanner, capturer", [
+        new("0.8.6", "décembre 2026", "Réduire, scanner, capturer, et des mises à jour fiables", [
             new("⇧", "Maj seule, au choix", "Avec « Appuyer sur Maj », deux nouveaux réglages : n'ouvrir le panneau que si un seul fichier est sélectionné, et l'ouvrir sous le curseur de la souris au lieu de sur l'icône du fichier (plus rien à déplacer). Un fichier tenu ou porté à la souris, puis un tape sur Maj, ouvre aussi le panneau tout de suite : dépose le fichier sur une action, ou relâche ailleurs pour fermer."),
             new("📊", "Tableaux vers Excel", "Les tableaux du texte d'un PDF deviennent un classeur Excel, une feuille par tableau, nombres compris. Fiable sur du texte aligné (factures, relevés), approximatif sur un scan."),
             new("📝", "Remplir un formulaire PDF", "Les champs d'un PDF de formulaire (texte, cases, listes) s'affichent dans une fenêtre, avec un bouton « Date du jour ». Une copie « … - rempli.pdf » est créée."),
@@ -35,6 +32,7 @@ internal static class ReleaseNotes
             new("💬", "Erreurs plus claires", "Fichier utilisé par un autre programme, PDF protégé, accès refusé, disque plein : Mandarine le dit en clair et dit quoi faire."),
             new("🩺", "Journal d'erreurs", "Dans les paramètres, « Ouvrir le journal » ouvre le fichier des erreurs, utile pour comprendre ou signaler un problème."),
             new("♿", "Lecteurs d'écran", "Les boutons d'outils et la croix de fermeture ont maintenant un nom lu à voix haute."),
+            new("🔄", "Mise à jour au lancement", "Mandarine cherchait les mises à jour pendant 4 secondes seulement, puis abandonnait sans rien dire quand GitHub répondait un peu lentement. Il démarre maintenant tout de suite, cherche en arrière-plan jusqu'à 30 secondes, et affiche la carte de mise à jour s'il y en a une."),
         ]),
         new("0.8.3", "décembre 2026", "Scans, pivots et détection au choix", [
             new("👁️", "Scans lus à nouveau", "Dans Modifier le texte, une page scannée est relue par Windows : les lignes sont justes et le texte garde la vraie couleur de l'encre."),
