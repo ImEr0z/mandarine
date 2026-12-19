@@ -351,3 +351,14 @@ document.querySelectorAll('[data-dl]').forEach(a => a.addEventListener('click', 
 document.getElementById('warn-x').onclick = () => warn.close();
 document.getElementById('warn-go').onclick = () => setTimeout(() => warn.close(), 300);
 warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
+
+// Menu des petits écrans.
+(() => {
+  const b = document.querySelector('.burger'), m = document.getElementById('menu');
+  if (!b || !m) return;
+  const set = o => { m.classList.toggle('open', o); b.classList.toggle('on', o); b.setAttribute('aria-expanded', String(o)); };
+  b.addEventListener('click', () => set(!m.classList.contains('open')));
+  m.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  document.addEventListener('click', e => { if (!e.target.closest('header')) set(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
