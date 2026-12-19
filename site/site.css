@@ -592,3 +592,5 @@ footer .wrap.fbottom{display:flex;flex-wrap:wrap;justify-content:space-between;g
   .fbrand{grid-column:1/-1}
   footer .wrap.fbottom{flex-direction:row;align-items:center;margin-top:34px}
 }
+
+footer.foot{padding-bottom:48px}
