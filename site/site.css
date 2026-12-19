@@ -550,7 +550,6 @@ nav .links a.active::before{left:0;width:100%}
 
 /* FAQ repliée après cinq questions */
 .faq:not(.all) details.extra{display:none}
-.faq.all details.extra{animation:fadeDown .45s cubic-bezier(.2,.7,.2,1)}
 .faqmore{display:flex;justify-content:center;margin-top:26px}
 
 /* pied de page */

@@ -542,15 +542,36 @@ warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
   document.addEventListener('click', e => { if (!e.target.closest('.fams')) clear(); });
 })();
 
-// FAQ : cinq questions, puis « Voir plus ».
+// FAQ : cinq questions, puis « Voir plus » : la liste s'étire, les questions arrivent en cascade, et repartent de même.
 (() => {
   const list = document.getElementById('faqlist'), btn = document.getElementById('faqmore');
   if (!list || !btn) return;
+  const extras = [...list.querySelectorAll('details.extra')], calm = matchMedia('(prefers-reduced-motion:reduce)').matches, EASE = 'cubic-bezier(.2,.7,.2,1)';
+  let busy = false;
+  const label = open => { btn.setAttribute('aria-expanded', String(open)); btn.textContent = open ? 'Voir moins' : 'Voir plus de questions'; };
   btn.addEventListener('click', () => {
-    const all = list.classList.toggle('all');
-    btn.setAttribute('aria-expanded', String(all));
-    btn.textContent = all ? 'Voir moins' : 'Voir plus de questions';
-    if (!all) document.getElementById('faq').scrollIntoView({ block: 'start' });
+    const opening = !list.classList.contains('all');
+    if (calm) { list.classList.toggle('all', opening); label(opening); return; }
+    if (busy) return;
+    busy = true; label(opening);
+    const from = list.offsetHeight; let to;
+    if (opening) { list.classList.add('all'); to = list.offsetHeight; }
+    else { list.classList.remove('all'); to = list.offsetHeight; list.classList.add('all'); }
+    list.style.overflow = 'hidden';
+    extras.forEach((d, i) => {
+      if (opening) d.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 450, delay: 80 + i * 50, easing: EASE, fill: 'backwards' });
+      else d.animate([{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 10px' }], { duration: 240, delay: (extras.length - 1 - i) * 22, easing: 'ease-in', fill: 'forwards' });
+    });
+    const dur = opening ? 600 : 480;
+    const anim = list.animate({ height: [from + 'px', to + 'px'] }, { duration: dur, delay: opening ? 0 : 120, easing: EASE });
+    let over = false;
+    const done = () => {
+      if (over) return; over = true;
+      if (!opening) list.classList.remove('all');
+      list.style.overflow = ''; extras.forEach(d => d.getAnimations().forEach(a => a.cancel())); busy = false;
+      if (!opening) { const top = document.getElementById('faq').getBoundingClientRect().top; if (top < 0) document.getElementById('faq').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+    };
+    anim.finished.then(done, () => {}); setTimeout(done, dur + 200);
   });
 })();
 
