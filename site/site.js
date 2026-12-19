@@ -559,3 +559,27 @@ document.querySelectorAll('.priv>div').forEach(card => card.addEventListener('mo
   const ic = card.querySelector('.ic'); if (!ic) return;
   [ic, ...ic.querySelectorAll('*')].forEach(el => el.getAnimations().forEach(a => { a.currentTime = 0; a.play(); }));
 }));
+
+// FAQ : ouverture et fermeture en douceur (hauteur + fondu de la réponse).
+document.querySelectorAll('.faq details').forEach(d => {
+  const sum = d.querySelector('summary'), p = d.querySelector('p');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let anim = null;
+  sum.addEventListener('click', e => {
+    e.preventDefault();
+    if (calm) { d.open = !d.open; return; }
+    const opening = !d.open || d.dataset.s === 'closing';
+    const from = d.offsetHeight, borders = d.offsetHeight - d.clientHeight, closed = sum.offsetHeight + borders;
+    if (anim) anim.cancel();
+    let to;
+    if (opening) { d.open = true; d.dataset.s = 'open'; to = d.scrollHeight + borders; } else { d.dataset.s = 'closing'; to = closed; }
+    d.style.overflow = 'hidden';
+    const opts = { duration: opening ? 420 : 320, easing: 'cubic-bezier(.2,.7,.2,1)' };
+    anim = d.animate({ height: [from + 'px', to + 'px'] }, opts);
+    p.animate(opening ? [{ opacity: 0, translate: '0 -8px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 1 }, { opacity: 0 }], { ...opts, fill: 'both' });
+    const mine = anim; let over = false;
+    const done = () => { if (over || anim !== mine) return; over = true; if (!opening) d.open = false; d.dataset.s = opening ? 'open' : ''; d.style.overflow = ''; anim = null; p.getAnimations().forEach(x => x.cancel()); };
+    mine.finished.then(done, () => {});
+    setTimeout(done, opts.duration + 60);
+  });
+});

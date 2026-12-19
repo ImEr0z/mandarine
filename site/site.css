@@ -196,7 +196,6 @@ footer a:hover{color:var(--o-d)}
 .priv div:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
 details{transition:box-shadow .2s,border-color .2s}
 details:hover{border-color:#f3c9a0}
-details[open] p{animation:fadeDown .4s cubic-bezier(.2,.7,.2,1)}
 @keyframes fadeDown{from{opacity:0;translate:0 -8px}}
 .btn{position:relative;overflow:hidden}
 .btn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
@@ -572,3 +571,7 @@ footer .wrap.fbottom{display:flex;flex-wrap:wrap;justify-content:space-between;g
 }
 
 footer.foot{padding-bottom:48px}
+
+/* FAQ : fermeture fluide, la flèche repart tout de suite */
+details[data-s=closing] summary::after{rotate:45deg;margin-top:-5px}
+details{overflow:clip}
