@@ -46,6 +46,12 @@ public partial class App : Application, IPanelHost
     {
         base.OnStartup(e);
         Views.ScrollBarFade.Register();
+        if (AppInfo.IsTest)
+        {
+            // Every window of the test build says so in its title bar.
+            EventManager.RegisterClassHandler(typeof(Window), FrameworkElement.LoadedEvent,
+                new RoutedEventHandler((sender, _) => { if (sender is Window window) { window.Title = AppInfo.Mark(window.Title); } }));
+        }
 
         // Explorer starts the context menu verb in the folder of the clicked file (often Downloads):
         // never load a DLL or run a program from there. Relative arguments are resolved first.
@@ -84,9 +90,13 @@ public partial class App : Application, IPanelHost
                     : pdfWindow.SummaryPdf ? new PdfSummaryWindow(pdfWindow.Files[0])
                     : pdfWindow.CropImage ? new ImageCropWindow(pdfWindow.Files[0])
                     : pdfWindow.ComparePdf && pdfWindow.Files.Count == 2 ? new PdfCompareWindow(pdfWindow.Files[0], pdfWindow.Files[1])
-                    : new PdfEditorWindow(pdfWindow.Files[0]);
+                    : OpenEditor(pdfWindow.Files[0]);
                 window.Closed += (_, _) => Shutdown();
                 window.Show();
+            }
+            catch (OperationCanceledException)
+            {
+                Shutdown();
             }
             catch (Exception ex)
             {
@@ -121,6 +131,27 @@ public partial class App : Application, IPanelHost
         }
 
         Start(arguments);    }
+
+    /// <summary>The text editor works on upright pages: when some are rotated, offers to edit an upright copy instead.</summary>
+    private static Window OpenEditor(string path)
+    {
+        if (Mandarine.Core.PdfEditor.HasRotatedPages(path))
+        {
+            var answer = MessageBox.Show(
+                "Certaines pages de ce PDF sont pivotées. Mandarine peut en faire une copie remise droite (« … - redressé.pdf », à côté de l'original) et modifier cette copie.\n\nContinuer ?",
+                "Mandarine", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer != MessageBoxResult.Yes)
+            {
+                throw new OperationCanceledException();
+            }
+
+            var copy = Mandarine.Core.OutputPaths.ForFile(path, "pdf", null, "redressé");
+            Mandarine.Core.PdfEditor.Uprighten(path, copy);
+            path = copy;
+        }
+
+        return new PdfEditorWindow(path);
+    }
 
     private async Task UpdateThenStartAsync(string[] arguments)
     {
@@ -245,6 +276,7 @@ public partial class App : Application, IPanelHost
         _tray.SettingsRequested += () => Dispatcher.BeginInvoke(OpenSettings);
         _tray.NewsRequested += () => Dispatcher.BeginInvoke(OpenNews);
         _tray.HistoryRequested += () => Dispatcher.BeginInvoke(OpenHistory);
+        _tray.PasteRequested += () => Dispatcher.BeginInvoke(OpenFromClipboard);
         _tray.UndoRequested += () => Dispatcher.BeginInvoke(() =>
         {
             var removed = LastConversion.Undo();
@@ -501,7 +533,7 @@ public partial class App : Application, IPanelHost
 
     private void ApplyGestureSettings()
     {
-        _detector?.Configure(_settings.Trigger, _settings.ExplorerOnly);
+        _detector?.Configure(_settings.Trigger, _settings.ExplorerOnly, _settings.IgnoredApps);
         if (_hook is null)
         {
             return;
@@ -597,6 +629,39 @@ public partial class App : Application, IPanelHost
     }
 
     // ---- IPanelHost ----
+
+    public IReadOnlyList<string> Favorites => _settings.Favorites;
+
+    public IReadOnlyList<string> RecentActions => _settings.RecentActions;
+
+    public void ActionUsed(string id)
+    {
+        _settings.RecentActions.Remove(id);
+        _settings.RecentActions.Insert(0, id);
+        if (_settings.RecentActions.Count > 6)
+        {
+            _settings.RecentActions.RemoveRange(6, _settings.RecentActions.Count - 6);
+        }
+
+        _store.Save(_settings);
+    }
+
+    public void ToggleFavorite(string id)
+    {
+        if (!_settings.Favorites.Remove(id))
+        {
+            _settings.Favorites.Add(id);
+        }
+
+        _store.Save(_settings);
+    }
+
+    public void MoveFavoriteFirst(string id)
+    {
+        _settings.Favorites.Remove(id);
+        _settings.Favorites.Insert(0, id);
+        _store.Save(_settings);
+    }
 
     public ActionContext CreateContext(IReadOnlyList<string> files)
     {
@@ -777,6 +842,13 @@ public partial class App : Application, IPanelHost
         var files = ExplorerSelection.FromForegroundWindow();
         if (files.Count == 0)
         {
+            // Nothing selected: a picture or files waiting on the clipboard (a screenshot, say) are used instead.
+            if (ClipboardFiles.Read() is { Count: > 0 } pasted)
+            {
+                Track(new ConverterPanel(this, PanelMode.Picker)).ShowPicker(pasted, NativeMethods.CursorPosition());
+                return;
+            }
+
             _tray?.Notify("Aucun fichier sélectionné",
                 "Sélectionnez un ou plusieurs fichiers dans l'Explorateur ou sur le Bureau, puis appuyez sur "
                 + Hotkey.Describe(_settings.HotkeyModifiers, _settings.HotkeyKey) + ".");
@@ -784,6 +856,19 @@ public partial class App : Application, IPanelHost
         }
 
         OpenPickerOnSelection(files);
+    }
+
+    /// <summary>Tray menu: the picture or the files on the clipboard go to the panel (Blur, annotate, convert…).</summary>
+    private void OpenFromClipboard()
+    {
+        if (ClipboardFiles.Read() is { Count: > 0 } files)
+        {
+            Track(new ConverterPanel(this, PanelMode.Picker)).ShowPicker(files, NativeMethods.CursorPosition());
+        }
+        else
+        {
+            _tray?.Notify("Presse-papiers vide", "Copiez une image (une capture d'écran, par exemple) ou des fichiers, puis réessayez.");
+        }
     }
 
     // ---- Uninstall ----

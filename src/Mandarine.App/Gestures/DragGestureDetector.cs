@@ -17,6 +17,7 @@ internal sealed class DragGestureDetector
     private readonly ShakeTracker _shake = new();
     private volatile TriggerMode _mode = TriggerMode.Shift;
     private volatile bool _explorerOnly = true;
+    private volatile HashSet<string> _ignoredApps = [];
     private bool _buttonDown;
     private bool _eligible;
     private bool _triggered;
@@ -34,10 +35,13 @@ internal sealed class DragGestureDetector
     /// <summary>Raised when the mouse button is released after a recognized gesture.</summary>
     public event Action? Released;
 
-    public void Configure(TriggerMode mode, bool explorerOnly)
+    public void Configure(TriggerMode mode, bool explorerOnly, string ignoredApps)
     {
         _mode = mode;
         _explorerOnly = explorerOnly;
+        _ignoredApps = ignoredApps.Split([',', ';', ' '], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(name => name.EndsWith(".exe", StringComparison.OrdinalIgnoreCase) ? name[..^4] : name)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     public void OnButtonDown(POINT point)
@@ -149,7 +153,31 @@ internal sealed class DragGestureDetector
             return false;
         }
 
-        return !_explorerOnly || ExplorerWindowClasses.Contains(ClassNameOf(root));
+        if (ExplorerWindowClasses.Contains(ClassNameOf(root)))
+        {
+            return true;
+        }
+
+        return !_explorerOnly && !IsIgnoredApp((int)processId);
+    }
+
+    private bool IsIgnoredApp(int processId)
+    {
+        var ignored = _ignoredApps;
+        if (ignored.Count == 0)
+        {
+            return false;
+        }
+
+        try
+        {
+            using var process = System.Diagnostics.Process.GetProcessById(processId);
+            return ignored.Contains(process.ProcessName);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+        {
+            return false; // the program is gone, or off limits: let it through
+        }
     }
 
     /// <summary>Counts quick horizontal direction changes: three within 700 ms is a shake.</summary>

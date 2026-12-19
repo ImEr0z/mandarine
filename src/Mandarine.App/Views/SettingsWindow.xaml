@@ -127,6 +127,19 @@
                                       AutomationProperties.Name="Limiter à l'Explorateur et au Bureau" />
                         </Grid>
                         <Border Style="{StaticResource Divider}" />
+                        <Grid x:Name="IgnoredAppsRow" Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Applications ignorées" Style="{StaticResource Title}" />
+                                <TextBlock Text="Si la case ci-dessus est décochée : programmes où glisser ne fait rien (noms séparés par des virgules)." Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <TextBox x:Name="IgnoredAppsBox" Grid.Column="1" Width="230" TextChanged="OnFolderTextChanged"
+                                     AutomationProperties.Name="Applications ignorées" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" />
                         <Grid Style="{StaticResource Row}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />

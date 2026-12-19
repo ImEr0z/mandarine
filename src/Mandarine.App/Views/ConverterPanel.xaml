@@ -62,9 +62,9 @@
 
         <DataTemplate x:Key="ConvertTileTemplate" DataType="{x:Type views:ActionItem}">
             <Button Style="{StaticResource ConvertTile}"
-                    ToolTip="{Binding Description}"
+                    ToolTip="{Binding Tip}"
                     AutomationProperties.Name="{Binding Description}"
-                    Click="OnTileClick" DragEnter="OnTileDragEnter" DragOver="OnTileDragOver"
+                    Click="OnTileClick" PreviewMouseRightButtonUp="OnTileRightClick" DragEnter="OnTileDragEnter" DragOver="OnTileDragOver"
                     DragLeave="OnTileDragLeave" Drop="OnTileDrop">
                 <Grid>
                     <StackPanel VerticalAlignment="Center">
@@ -82,9 +82,9 @@
 
         <DataTemplate x:Key="ToolRowTemplate" DataType="{x:Type views:ActionItem}">
             <Button Style="{StaticResource ToolRow}"
-                    ToolTip="{Binding Description}"
+                    ToolTip="{Binding Tip}"
                     AutomationProperties.Name="{Binding Description}"
-                    Click="OnTileClick" DragEnter="OnTileDragEnter" DragOver="OnTileDragOver"
+                    Click="OnTileClick" PreviewMouseRightButtonUp="OnTileRightClick" DragEnter="OnTileDragEnter" DragOver="OnTileDragOver"
                     DragLeave="OnTileDragLeave" Drop="OnTileDrop">
                 <Grid Margin="10,0,8,0" VerticalAlignment="Center">
                     <Grid.ColumnDefinitions>

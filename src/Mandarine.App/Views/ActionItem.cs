@@ -22,6 +22,14 @@ public sealed class ActionItem(FileAction action, bool needsInstall) : INotifyPr
     /// <summary>The action relies on FFmpeg or LibreOffice, which is not installed yet.</summary>
     public bool NeedsInstall { get; } = needsInstall;
 
+    /// <summary>Key that runs this action in the panel ("1".."9"), set while it is shown.</summary>
+    public string? Shortcut { get; set; }
+
+    public bool IsFavorite { get; set; }
+
+    /// <summary>Tooltip: what it does, its key, and its pin.</summary>
+    public string Tip => Description + (IsFavorite ? " ★" : string.Empty) + (Shortcut is null ? string.Empty : $" · touche {Shortcut}");
+
     public string Description
     {
         get

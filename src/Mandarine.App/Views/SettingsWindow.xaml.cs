@@ -32,6 +32,7 @@ public partial class SettingsWindow : Window
         TriggerBox.SelectedItem = TriggerBox.Items.Cast<ComboBoxItem>()
             .First(i => (string)i.Tag == _settings.Trigger.ToString());
         ExplorerOnlyBox.IsChecked = _settings.ExplorerOnly;
+        IgnoredAppsBox.Text = _settings.IgnoredApps;
         NextToSourceRadio.IsChecked = string.IsNullOrWhiteSpace(_settings.OutputDirectory);
         FolderRadio.IsChecked = !NextToSourceRadio.IsChecked;
         FolderBox.Text = _settings.OutputDirectory ?? string.Empty;
@@ -70,6 +71,7 @@ public partial class SettingsWindow : Window
             _ => "Le menu reste accessible par clic droit, « Envoyer vers » et l'icône de notification.",
         };
         ExplorerOnlyRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled;
+        IgnoredAppsRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled && ExplorerOnlyBox.IsChecked != true;
     }
 
     // ---- Settings per type of file (edits go straight into the selected KindSettings) ----
@@ -327,7 +329,11 @@ public partial class SettingsWindow : Window
 
     // ---- Automatic saving: every change is applied after a short pause ----
 
-    private void OnChanged(object sender, RoutedEventArgs e) => QueueSave();
+    private void OnChanged(object sender, RoutedEventArgs e)
+    {
+        IgnoredAppsRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled && ExplorerOnlyBox.IsChecked != true;
+        QueueSave();
+    }
 
     private void OnQualityChanged(object sender, RoutedPropertyChangedEventArgs<double> e) => QueueSave();
 
@@ -392,6 +398,7 @@ public partial class SettingsWindow : Window
 
         _settings.Trigger = SelectedTrigger;
         _settings.ExplorerOnly = ExplorerOnlyBox.IsChecked == true;
+        _settings.IgnoredApps = IgnoredAppsBox.Text;
         _settings.Quality = (int)QualitySlider.Value;
         _settings.LaunchAtStartup = StartupBox.IsChecked == true;
         _settings.StartMinimized = StartMinimizedBox.IsChecked == true;

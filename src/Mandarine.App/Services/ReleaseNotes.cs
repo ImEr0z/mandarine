@@ -15,6 +15,19 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.3", "décembre 2026", "Scans, pivots et détection au choix", [
+            new("👁️", "Scans lus à nouveau", "Dans Modifier le texte, une page scannée est relue par Windows : les lignes sont justes et le texte garde la vraie couleur de l'encre."),
+            new("🙈", "Applications ignorées", "Dans les paramètres, une liste de programmes (Figma, navigateurs…) où Maj ne fait jamais apparaître Mandarine. Elle sert quand la limite à l'Explorateur est décochée."),
+            new("🔄", "Page pivotée", "Modifier le texte propose de remettre droites les pages pivotées dans une copie « … - redressé.pdf » au lieu de refuser."),
+            new("🎯", "Choisir ce que Détecter repère", "Le bouton Détecter ouvre une liste : pièces d'identité, e-mails, numéros, dates, adresses et codes postaux, noms. Les dates de naissance en toutes lettres sont maintenant trouvées."),
+            new("↩️", "Annuler et rétablir partout", "Ctrl+Z et Ctrl+Y dans Modifier le texte, Flouter / masquer et l'annotation d'image. Même un texte tapé, une zone retirée ou une signature déplacée s'annule."),
+            new("🔎", "Zoom dans les images", "L'annotation et le recadrage d'image zooment à la molette (ou au pincement du pavé tactile). Déplace l'image avec la molette enfoncée, ou Espace + glisser, ou les flèches. Ctrl+0 pour tout revoir."),
+            new("⌨️", "Panneau au clavier", "Flèches pour parcourir les actions, Entrée pour lancer, 1 à 9 pour choisir (le numéro est dans l'info-bulle), 0 pour refaire la dernière action, Échap pour fermer."),
+            new("🔍", "Recherche et favoris dans le panneau", "Tape quelques lettres pour filtrer les actions. Clic droit sur une action : mise en favori ou placement en premier. Les favoris, puis les dernières actions utilisées, passent devant."),
+            new("📋", "Utiliser le presse-papiers", "Menu de l'icône : « Utiliser le presse-papiers… » ouvre le panneau sur l'image copiée (une capture d'écran) ou sur les fichiers copiés. Le raccourci global le fait aussi quand rien n'est sélectionné, et Ctrl+V dans le panneau change de fichier."),
+            new("✏️", "Double-clic sur une ligne", "Dans Modifier le texte, un double-clic sélectionne toute la ligne, prête à être remplacée."),
+            new("🧽", "Pas de trace d'outil non plus à l'enregistrement", "Un PDF enregistré depuis Modifier le texte ou Flouter / masquer ne garde plus le nom des outils dans ses infos cachées."),
+        ]),
         new("0.8.2", "décembre 2026", "Zoom, déplacement et PDF plus propres", [
             new("🧽", "Plus de mention d'outils dans tes PDF", "Les PDF créés par Mandarine (compression, fusion, images en PDF…) ne portent plus le nom d'ImageMagick ou d'un autre outil dans leurs infos cachées."),
             new("✏️", "Modifier le texte d'un scan", "Sur un PDF scanné (Adobe Scan…), le texte que tu tapes à la place de l'ancien apparaît enfin : avant, on obtenait un trou blanc."),

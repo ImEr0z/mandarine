@@ -1,3 +1,5 @@
+using Mandarine.Core.Converters;
+
 namespace Mandarine.Core.Tests;
 
 public class PdfEditorTests : IDisposable
@@ -38,6 +40,58 @@ public class PdfEditorTests : IDisposable
         var streams = saved.Pages[0].Elements.GetArray("/Contents")!;
         var drawn = (PdfSharp.Pdf.PdfDictionary)((PdfSharp.Pdf.Advanced.PdfReference)streams.Elements[^1]).Value;
         Assert.Contains("0 Tr", System.Text.Encoding.Latin1.GetString(drawn.Stream!.UnfilteredValue));
+    }
+
+    [Fact]
+    public void Saved_copy_carries_no_tool_names()
+    {
+        var source = _dir.CreateTextPdf("e.pdf", "Bonjour");
+        var line = Assert.Single(PdfEditor.Read(source).Lines);
+        var output = _dir.File("f.pdf");
+
+        PdfEditor.Save(source, output, [new PdfEdit(line, line with { Text = "Salut" })]);
+
+        var info = PdfMetadata.Read(output);
+        Assert.Equal("", info.Producer.Trim());
+        Assert.Equal("", info.Creator.Trim());
+    }
+
+    [Fact]
+    public void Ocr_words_become_lines_with_their_place_on_the_page()
+    {
+        OcrWord[] words =
+        [
+            new("Quantité", 100, 100, 160, 30), new("TRSS", 400, 102, 90, 30),
+            new("1.00", 110, 200, 80, 28),
+        ];
+
+        var lines = PdfEditor.LinesFromWords(0, words, 200, 842, (_, _, _, _) => 0x112233);
+
+        Assert.Equal(["Quantité", "TRSS", "1.00"], lines.Select(l => l.Text)); // a wide gap splits a row into columns
+        var quantity = lines.Single(l => l.Text == "1.00");
+        Assert.Equal(110 * 72 / 200.0, quantity.X, 1);
+        Assert.True(quantity.Baseline >= quantity.Y && quantity.Baseline < quantity.Y + quantity.Height + 1);
+        Assert.Equal(0x112233, quantity.Color);
+    }
+
+    [Fact]
+    public void Rotated_pages_are_turned_upright_for_editing()
+    {
+        var source = _dir.CreateTextPdf("g.pdf", "Bonjour");
+        using (var document = PdfSharp.Pdf.IO.PdfReader.Open(source, PdfSharp.Pdf.IO.PdfDocumentOpenMode.Modify))
+        {
+            document.Pages[0].Rotate = 90;
+            document.Save(source);
+        }
+
+        Assert.True(PdfEditor.HasRotatedPages(source));
+        var upright = _dir.File("h.pdf");
+        PdfEditor.Uprighten(source, upright);
+
+        Assert.False(PdfEditor.HasRotatedPages(upright));
+        // The page looks the same as before (its text now runs sideways on an upright page); it is still readable text.
+        Assert.Equal("Bonjour".Order(), string.Concat(PdfEditor.Read(upright).Lines.Select(l => l.Text.Replace(" ", ""))).Order());
+
     }
 
     [Theory]

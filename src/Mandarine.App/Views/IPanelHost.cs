@@ -21,6 +21,17 @@ internal interface IPanelHost
 
     void OpenSettings();
 
+    /// <summary>Pinned actions (in order) and recently used ones (most recent first), by action id.</summary>
+    IReadOnlyList<string> Favorites { get; }
+
+    IReadOnlyList<string> RecentActions { get; }
+
+    void ActionUsed(string id);
+
+    void ToggleFavorite(string id);
+
+    void MoveFavoriteFirst(string id);
+
     /// <summary>Windows notification; clicking it opens <paramref name="openPath"/> when given.</summary>
     void Notify(string title, string text, string? openPath = null, bool canUndo = false);
 }

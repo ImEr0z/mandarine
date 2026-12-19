@@ -11,7 +11,7 @@ namespace Mandarine.App.Services;
 /// <summary>Reads a picture with the OCR built into Windows and returns the personal data it finds, as fractions (0 to 1) of the picture.</summary>
 internal static class PersonalDataScan
 {
-    public static async Task<IReadOnlyList<Rect>> FindAsync(byte[] png)
+    public static async Task<IReadOnlyList<Rect>> FindAsync(byte[] png, PersonalKind kinds = PersonalKind.All)
     {
         var engine = OcrEngine.TryCreateFromUserProfileLanguages()
             ?? throw new InvalidOperationException("Aucune langue de reconnaissance de texte n'est installée dans Windows "
@@ -25,7 +25,7 @@ internal static class PersonalDataScan
             .Select(l => new OcrLine(l.Words.Select(w => new OcrWord(w.Text, w.BoundingRect.X, w.BoundingRect.Y, w.BoundingRect.Width, w.BoundingRect.Height)).ToList()))
             .ToList();
         double width = bitmap.PixelWidth, height = bitmap.PixelHeight;
-        return PersonalData.Find(lines)
+        return PersonalData.Find(lines, kinds)
             .Select(z => Clamp(new Rect(z.X / width, z.Y / height, z.Width / width, z.Height / height)))
             .ToList();
     }

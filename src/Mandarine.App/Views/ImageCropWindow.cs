@@ -32,6 +32,8 @@ internal sealed class ImageCropWindow : Window
     private readonly TextBlock _size = new() { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 14, 0) };
     private Rect _selection;
     private double _scale = 1;
+    private Size _available;
+    private ZoomPan _zoomPan = null!;
     private Grip _grip;
     private double? _ratio;
     private readonly List<(Border Pill, double? Ratio)> _ratios = [];
@@ -110,9 +112,21 @@ internal sealed class ImageCropWindow : Window
         };
         _canvas.Background = Brushes.Transparent;
         _stage.Child = _canvas;
-        var area = new Grid { Children = { _stage } };
+        var area = new ScrollViewer { Content = _stage, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         area.SetResourceReference(BackgroundProperty, "Tile.Background");
-        area.SizeChanged += (_, e) => Fit(e.NewSize);
+        _zoomPan = new ZoomPan(area, _stage, _canvas, () => Fit(_available));
+        PreviewKeyDown += (_, e) =>
+        {
+            if (Keyboard.FocusedElement is not TextBox && _zoomPan.OnKey(e))
+            {
+                e.Handled = true;
+            }
+        };
+        area.SizeChanged += (_, e) =>
+        {
+            _available = e.NewSize;
+            Fit(e.NewSize);
+        };
 
         var root = new DockPanel();
         DockPanel.SetDock(bar, Dock.Bottom);
@@ -163,7 +177,7 @@ internal sealed class ImageCropWindow : Window
     {
         var width = Math.Max(50, available.Width - 40);
         var height = Math.Max(50, available.Height - 40);
-        _scale = Math.Min(width / _source.PixelWidth, height / _source.PixelHeight);
+        _scale = Math.Min(width / _source.PixelWidth, height / _source.PixelHeight) * _zoomPan.Zoom;
         _canvas.Width = _image.Width = _source.PixelWidth * _scale;
         _canvas.Height = _image.Height = _source.PixelHeight * _scale;
         SetSelection(_selection);

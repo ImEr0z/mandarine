@@ -200,13 +200,8 @@ public partial class ConverterPanel : Window
         var items = _host.Catalog.For(files)
             .Select(a => new ActionItem(a, !_host.Tools.IsAvailable(a.Requires)))
             .ToList();
-        var conversions = items.Where(i => i.Action.Group == ActionGroup.Convert).ToList();
-        var tools = items.Where(i => i.Action.Group == ActionGroup.Tools).ToList();
-        ConvertList.ItemsSource = conversions;
-        ToolList.ItemsSource = tools;
-        ConvertHeader.Visibility = conversions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ToolsHeader.Visibility = tools.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
-        ToolsHeader.Margin = conversions.Count > 0 ? new Thickness(2, 14, 0, 6) : new Thickness(2, 10, 0, 6);
+        _items = items;
+        _search = string.Empty;
 
         FooterText.Inlines.Clear();
         if (items.Any(i => i.NeedsInstall))
@@ -224,11 +219,118 @@ public partial class ConverterPanel : Window
         SubtitleText.Text = description ?? string.Empty;
         ShowSizeAsync(files, description);
         KindGlyph.Text = GlyphFor(files);
-        _items = items;
         _sizeText = null;
+        Refill();
+        SetState(State.Actions);
+    }
+
+    // ---- Order, search, shortcuts ----
+
+    private string _search = string.Empty;
+    private List<ActionItem> _shown = [];
+
+    /// <summary>Favorites first (in the order the user gave), then the last used, then the usual order.</summary>
+    private IEnumerable<ActionItem> Ordered(IEnumerable<ActionItem> items)
+    {
+        var favorites = _host.Favorites;
+        var recent = _host.RecentActions;
+        var all = items.ToList();
+        foreach (var item in all)
+        {
+            item.IsFavorite = favorites.Contains(item.Action.Id);
+        }
+
+        int Rank(ActionItem item)
+        {
+            var f = favorites.ToList().IndexOf(item.Action.Id);
+            if (f >= 0)
+            {
+                return f;
+            }
+
+            var r = recent.ToList().IndexOf(item.Action.Id);
+            return r >= 0 ? 1000 + r : 100000;
+        }
+
+        return all.OrderBy(Rank); // stable: the rest keeps the catalog order
+    }
+
+    private bool Matches(ActionItem item) =>
+        _search.Length == 0
+        || System.Globalization.CultureInfo.CurrentCulture.CompareInfo.IndexOf(
+            $"{item.Title} {item.Subtitle} {item.Description}", _search,
+            System.Globalization.CompareOptions.IgnoreCase | System.Globalization.CompareOptions.IgnoreNonSpace) >= 0;
+
+    /// <summary>Rebuilds the list and the wheel from every action, the search and the user's order.</summary>
+    private void Refill()
+    {
+        _shown = Ordered(_items.Where(Matches)).ToList();
+        var conversions = _shown.Where(i => i.Action.Group == ActionGroup.Convert).ToList();
+        var tools = _shown.Where(i => i.Action.Group == ActionGroup.Tools).ToList();
+        var number = 0;
+        foreach (var item in conversions.Concat(tools))
+        {
+            item.Shortcut = !UseWheel && number < 9 ? (++number).ToString() : null;
+        }
+
+        ConvertList.ItemsSource = null;
+        ToolList.ItemsSource = null;
+        ConvertList.ItemsSource = conversions;
+        ToolList.ItemsSource = tools;
+        ConvertHeader.Visibility = conversions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ToolsHeader.Visibility = tools.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        ToolsHeader.Margin = conversions.Count > 0 ? new Thickness(2, 14, 0, 6) : new Thickness(2, 10, 0, 6);
+        if (_search.Length > 0)
+        {
+            SubtitleText.Text = $"Recherche : « {_search} » · Échap pour effacer";
+        }
+
         BuildPages();
         BuildWheel();
-        SetState(State.Actions);
+    }
+
+    protected override void OnTextInput(TextCompositionEventArgs e)
+    {
+        base.OnTextInput(e);
+        if (_state == State.Actions && e.Text.Length == 1 && char.IsLetter(e.Text[0]))
+        {
+            _search += e.Text;
+            Refill();
+            e.Handled = true;
+        }
+    }
+
+    private void ClearSearch(int keep = 0)
+    {
+        _search = keep > 0 && _search.Length > keep ? _search[..keep] : string.Empty;
+        SubtitleText.Text = _search.Length > 0 ? $"Recherche : « {_search} » · Échap pour effacer" : _files.Count == 1 ? FileKinds.Describe(_files) : string.Empty;
+        Refill();
+    }
+
+    private void OnTileRightClick(object sender, MouseButtonEventArgs e)
+    {
+        if (ItemOf(sender) is not { } item || _state != State.Actions)
+        {
+            return;
+        }
+
+        var menu = new ContextMenu();
+        var pin = new MenuItem { Header = item.IsFavorite ? "Retirer des favoris" : "Mettre en favori ★" };
+        pin.Click += (_, _) =>
+        {
+            _host.ToggleFavorite(item.Action.Id);
+            Refill();
+        };
+        menu.Items.Add(pin);
+        var first = new MenuItem { Header = "Placer en premier" };
+        first.Click += (_, _) =>
+        {
+            _host.MoveFavoriteFirst(item.Action.Id);
+            Refill();
+        };
+        menu.Items.Add(first);
+        menu.IsOpen = true;
+        e.Handled = true;
     }
 
     // ---- Wheel ----
@@ -255,7 +357,7 @@ public partial class ConverterPanel : Window
         _pages = [];
         foreach (var group in new[] { ActionGroup.Convert, ActionGroup.Tools })
         {
-            var items = _items.Where(i => i.Action.Group == group).ToList();
+            var items = _shown.Where(i => i.Action.Group == group).ToList();
             for (var i = 0; i < items.Count; i += WheelSlots)
             {
                 _pages.Add(items.Skip(i).Take(WheelSlots).ToList());
@@ -287,6 +389,16 @@ public partial class ConverterPanel : Window
         }
 
         var shown = _pages[_page];
+        foreach (var other in _shown)
+        {
+            other.Shortcut = null;
+        }
+
+        for (var n = 0; n < shown.Count; n++)
+        {
+            shown[n].Shortcut = (n + 1).ToString();
+        }
+
         var sweep = 360.0 / shown.Count;
         var center = new Point(WheelSize / 2, WheelSize / 2);
         for (var i = 0; i < shown.Count; i++)
@@ -296,11 +408,12 @@ public partial class ConverterPanel : Window
                 item.Action.Group == ActionGroup.Convert ? null : item.Glyph, item.Title, item.NeedsInstall)
             {
                 DataContext = item,
-                ToolTip = item.Description,
+                ToolTip = item.Tip,
             };
             AutomationProperties.SetName(segment, $"{i + 1}. {item.Description}");
             segment.SetBinding(WheelSegment.IsHotProperty, new System.Windows.Data.Binding(nameof(ActionItem.IsHot)));
             segment.Click += OnTileClick;
+            segment.PreviewMouseRightButtonUp += OnTileRightClick;
             segment.DragEnter += OnTileDragEnter;
             segment.DragOver += OnTileDragOver;
             segment.DragLeave += OnTileDragLeave;
@@ -329,6 +442,13 @@ public partial class ConverterPanel : Window
         }
 
         _hinted = item;
+        if (item is null && _search.Length > 0)
+        {
+            WheelCenterText.Text = _search;
+            WheelCaption.Text = _shown.Count == 0 ? "Rien ne correspond · Échap pour effacer" : "Recherche · Retour arrière pour corriger · Échap pour effacer";
+            return;
+        }
+
         if (item is not null)
         {
             WheelCenterText.Text = item.Title;
@@ -688,6 +808,7 @@ public partial class ConverterPanel : Window
             return;
         }
 
+        _host.ActionUsed(item.Action.Id);
         string? answer = null;
         if (item.Action.Prompt is { } prompt)
         {
@@ -1020,6 +1141,64 @@ public partial class ConverterPanel : Window
             return;
         }
 
+        // Ctrl+V: work on what the clipboard holds (a screenshot, copied files) instead.
+        if (e.Key == Key.V && Keyboard.Modifiers == ModifierKeys.Control && _state == State.Actions && _mode == PanelMode.Picker)
+        {
+            if (ClipboardFiles.Read() is { Count: > 0 } pasted)
+            {
+                LoadFiles(pasted, fromDrag: false);
+            }
+
+            e.Handled = true;
+            return;
+        }
+
+        if (_state == State.Actions && Keyboard.Modifiers == ModifierKeys.None)
+        {
+            switch (e.Key)
+            {
+                case Key.Back when _search.Length > 0:
+                    ClearSearch(_search.Length - 1);
+                    e.Handled = true;
+                    return;
+                case Key.Right or Key.Down:
+                    MoveFocus(new TraversalRequest(FocusNavigationDirection.Next));
+                    e.Handled = true;
+                    return;
+                case Key.Left or Key.Up:
+                    MoveFocus(new TraversalRequest(FocusNavigationDirection.Previous));
+                    e.Handled = true;
+                    return;
+                case Key.Enter when Keyboard.FocusedElement is System.Windows.Controls.Primitives.ButtonBase focused:
+                    focused.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, focused));
+                    e.Handled = true;
+                    return;
+                case Key.D0 or Key.NumPad0:
+                    // The last action used (when it applies to these files).
+                    if (_host.RecentActions.FirstOrDefault() is { } last && _items.FirstOrDefault(i => i.Action.Id == last) is { } again && _files.Count > 0)
+                    {
+                        ErrorLog.Forget(RunAsync(again, _files));
+                    }
+
+                    e.Handled = true;
+                    return;
+            }
+        }
+
+        // List shortcuts: 1-9 run the action with that number (the wheel has its own below).
+        if (_state == State.Actions && WheelHost.Visibility != Visibility.Visible && _files.Count > 0
+            && e.Key is >= Key.D1 and <= Key.D9 or >= Key.NumPad1 and <= Key.NumPad9)
+        {
+            var key = (e.Key >= Key.NumPad1 ? e.Key - Key.NumPad1 : e.Key - Key.D1) + 1;
+            if (_shown.FirstOrDefault(i => i.Shortcut == key.ToString()) is { } picked)
+            {
+                ErrorLog.Forget(RunAsync(picked, _files));
+            }
+
+            e.Handled = true;
+            return;
+        }
+
         // Wheel shortcuts: 1-8 pick a slice, Tab cycles, Enter confirms (standard buttons).
         if (WheelHost.Visibility == Visibility.Visible && _state == State.Actions
             && e.Key is >= Key.D1 and <= Key.D8 or >= Key.NumPad1 and <= Key.NumPad8)
@@ -1036,6 +1215,13 @@ public partial class ConverterPanel : Window
 
         if (e.Key != Key.Escape)
         {
+            return;
+        }
+
+        if (_state == State.Actions && _search.Length > 0)
+        {
+            ClearSearch();
+            e.Handled = true;
             return;
         }
 

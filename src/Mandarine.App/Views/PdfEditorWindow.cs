@@ -59,6 +59,16 @@ internal sealed class PdfEditorWindow : Window
     }
 
     private readonly List<Stamp> _stamps = [];
+
+    // ---- Undo / redo: snapshots, taken a moment after the last change so that typing is one step.
+    private sealed record EditorState(
+        Dictionary<int, List<(Item Item, string Text, PdfTextLine Line)>> Lines,
+        List<(Stamp Stamp, double X, double Y, double Width, double Height)> Stamps);
+
+    private readonly UndoHistory<EditorState> _history = new();
+    private readonly DispatcherTimer _commit = new() { Interval = TimeSpan.FromMilliseconds(600) };
+    private EditorState? _baseline; // the state after the last change: what an undo goes back to
+    private bool _restoring;
     private byte[]? _pendingStamp;
     private readonly string _path;
     private PdfContent _content;
@@ -169,6 +179,7 @@ internal sealed class PdfEditorWindow : Window
             _sharpen.Stop();
             _sharpen.Start();
         };
+        _commit.Tick += (_, _) => Commit();
         _sharpen.Tick += async (_, _) =>
         {
             _sharpen.Stop();
@@ -287,6 +298,23 @@ internal sealed class PdfEditorWindow : Window
         Content = root;
 
         AddKey(Key.S, ModifierKeys.Control, () => Save());
+        // Window level, before the text boxes: one undo for the whole page, typing included.
+        PreviewKeyDown += (_, e) =>
+        {
+            if (Keyboard.Modifiers == ModifierKeys.Control && e.Key is Key.Z or Key.Y)
+            {
+                if (e.Key == Key.Z)
+                {
+                    Undo();
+                }
+                else
+                {
+                    Redo();
+                }
+
+                e.Handled = true;
+            }
+        };
         AddKey(Key.D0, ModifierKeys.Control, FitToViewport);
         AddKey(Key.OemPlus, ModifierKeys.Control, () => ZoomBy(1.1));
         AddKey(Key.Add, ModifierKeys.Control, () => ZoomBy(1.1));
@@ -511,9 +539,19 @@ internal sealed class PdfEditorWindow : Window
 
         if (!_items.ContainsKey(page))
         {
-            _items[page] = _content.Lines.Where(l => l.Page == page).Select(l => new Item(l, false, SampleBackground(l))).ToList();
+            if (_content.Scanned?.Contains(page) == true)
+            {
+                // A scan: its hidden text layer is unreliable, so the page is read again with Windows OCR (below).
+                _items[page] = [];
+                _ = ReadScanAsync(page);
+            }
+            else
+            {
+                _items[page] = _content.Lines.Where(l => l.Page == page).Select(l => new Item(l, false, SampleBackground(l))).ToList();
+            }
         }
 
+        _baseline ??= Snapshot();
         _current = null;
         _currentBox = null;
         _pageLabel.Text = $"Page {page + 1} / {_content.Pages.Count}";
@@ -522,6 +560,35 @@ internal sealed class PdfEditorWindow : Window
         if (_autoFit)
         {
             FitToViewport();
+        }
+    }
+
+    private async Task ReadScanAsync(int page)
+    {
+        _status.Text = "Lecture du texte de la page…";
+        try
+        {
+            var height = _content.Pages[page].Height;
+            var lines = await Task.Run(() => Services.ScanText.Read(_path, page, height));
+            if (lines.Count == 0)
+            {
+                // No OCR language installed (or nothing read): fall back on the hidden layer.
+                lines = _content.Lines.Where(l => l.Page == page).ToList();
+            }
+
+            _items[page] = lines.Select(l => new Item(l, false, SampleBackground(l))).ToList();
+            if (_page == page)
+            {
+                Relayout();
+            }
+        }
+        catch (Exception ex)
+        {
+            Services.ErrorLog.Write(ex);
+        }
+        finally
+        {
+            _status.Text = string.Empty;
         }
     }
 
@@ -572,7 +639,7 @@ internal sealed class PdfEditorWindow : Window
         }
     }
 
-    /// <summary>Page color just left of the line, so that an edit hides the old text on colored backgrounds too.</summary>
+    /// <summary>Page color around the line (median of points just outside its box), so that an edit hides the old text on colored or noisy backgrounds too.</summary>
     private int SampleBackground(PdfTextLine line)
     {
         if (_bitmap is null)
@@ -581,11 +648,33 @@ internal sealed class PdfEditorWindow : Window
         }
 
         var pixelsPerPoint = _renderedDpi / 72.0;
-        var x = Math.Clamp((int)((line.X - 2) * pixelsPerPoint), 0, _bitmap.PixelWidth - 1);
-        var y = Math.Clamp((int)((_content.Pages[_page].Height - line.Y - line.Height / 2) * pixelsPerPoint), 0, _bitmap.PixelHeight - 1);
+        var pageHeight = _content.Pages[_page].Height;
+        double left = line.X * pixelsPerPoint, right = (line.X + line.Width) * pixelsPerPoint;
+        double top = (pageHeight - line.Y - line.Height) * pixelsPerPoint, bottom = (pageHeight - line.Y) * pixelsPerPoint;
+        var margin = 3 * pixelsPerPoint / 2;
+        var middleX = (left + right) / 2;
+        var middleY = (top + bottom) / 2;
+        (double X, double Y)[] points =
+        [
+            (left - margin, middleY), (right + margin, middleY), (middleX, top - margin), (middleX, bottom + margin),
+            (left - margin, top - margin), (right + margin, top - margin), (left - margin, bottom + margin), (right + margin, bottom + margin),
+        ];
+        var reds = new List<int>();
+        var greens = new List<int>();
+        var blues = new List<int>();
         var pixel = new byte[4];
-        _bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
-        return (pixel[2] << 16) | (pixel[1] << 8) | pixel[0];
+        foreach (var (px, py) in points)
+        {
+            var x = Math.Clamp((int)px, 0, _bitmap.PixelWidth - 1);
+            var y = Math.Clamp((int)py, 0, _bitmap.PixelHeight - 1);
+            _bitmap.CopyPixels(new Int32Rect(x, y, 1, 1), pixel, 4, 0);
+            reds.Add(pixel[2]);
+            greens.Add(pixel[1]);
+            blues.Add(pixel[0]);
+        }
+
+        static int Median(List<int> values) => values.Order().ElementAt(values.Count / 2);
+        return (Median(reds) << 16) | (Median(greens) << 8) | Median(blues);
     }
 
     /// <summary>Draws the current page and its boxes again at the current zoom.</summary>
@@ -838,6 +927,7 @@ internal sealed class PdfEditorWindow : Window
             MarkDirty();
             ApplyLook(box, item);
         };
+        box.MouseDoubleClick += (_, _) => box.SelectAll(); // double-click: the whole line, ready to be replaced
         box.GotKeyboardFocus += (_, _) => SelectItem(item, box);
         box.LostKeyboardFocus += (_, _) =>
         {
@@ -973,8 +1063,94 @@ internal sealed class PdfEditorWindow : Window
 
     // ---- Selection and format ----
 
+    private EditorState Snapshot() => new(
+        _items.ToDictionary(pair => pair.Key, pair => pair.Value.Select(i => (i, i.Text, i.Line)).ToList()),
+        _stamps.Select(s => (s, s.X, s.Y, s.Width, s.Height)).ToList());
+
+    /// <summary>Closes the current burst of changes: the state before it becomes one undo step.</summary>
+    private void Commit()
+    {
+        _commit.Stop();
+        if (_baseline is not null)
+        {
+            _history.Remember(_baseline);
+        }
+
+        _baseline = Snapshot();
+    }
+
+    private void Restore(EditorState state)
+    {
+        _restoring = true;
+        foreach (var page in _items.Keys.ToList())
+        {
+            var kept = state.Lines.GetValueOrDefault(page) ?? [];
+            var result = new List<Item>();
+            foreach (var (item, text, line) in kept)
+            {
+                item.Text = text;
+                item.Line = line;
+                result.Add(item);
+            }
+
+            // Lines the snapshot does not know (a page opened since): back to what the PDF has. Added texts it does not know are gone.
+            foreach (var item in _items[page].Where(i => !i.IsNew && !kept.Any(k => k.Item == i)))
+            {
+                item.Text = item.Original.Text;
+                item.Line = item.Original;
+                result.Add(item);
+            }
+
+            _items[page] = result;
+        }
+
+        _stamps.Clear();
+        foreach (var (stamp, x, y, width, height) in state.Stamps)
+        {
+            (stamp.X, stamp.Y, stamp.Width, stamp.Height) = (x, y, width, height);
+            _stamps.Add(stamp);
+        }
+
+        _current = null;
+        _currentBox = null;
+        _baseline = Snapshot();
+        _restoring = false;
+        _dirty = true;
+        Relayout();
+        UpdateTitle();
+        UpdateFooter();
+    }
+
+    private void Undo()
+    {
+        if (_commit.IsEnabled)
+        {
+            Commit(); // the change still in progress becomes a step of its own
+        }
+
+        if (_history.TryUndo(Snapshot(), out var previous))
+        {
+            Restore(previous);
+        }
+    }
+
+    private void Redo()
+    {
+        if (_history.TryRedo(Snapshot(), out var next))
+        {
+            Restore(next);
+        }
+    }
+
     private void MarkDirty()
     {
+        if (!_restoring)
+        {
+            _baseline ??= Snapshot();
+            _commit.Stop();
+            _commit.Start();
+        }
+
         _dirty = true;
         _status.Text = string.Empty;
         UpdateTitle();

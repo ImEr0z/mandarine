@@ -41,7 +41,7 @@ internal sealed class ImageAnnotateWindow : Window
     private readonly string _path;
     private readonly BitmapSource _source;
     private readonly List<Mark> _marks = [];
-    private readonly Stack<Mark> _undone = new();
+    private readonly UndoHistory<List<Mark>> _history = new();
     private readonly Dictionary<Rect, BitmapSource> _pixelated = [];
     private readonly Image _image = new();
     private readonly Canvas _canvas = new() { Background = Brushes.Transparent, ClipToBounds = true, Cursor = Cursors.Cross };
@@ -57,6 +57,8 @@ internal sealed class ImageAnnotateWindow : Window
     private Color _color = Palette[0];
     private int _width = 1;
     private double _scale = 1;
+    private Size _available;
+    private ZoomPan _zoomPan = null!;
     private Point? _from;
     private FrameworkElement? _temporary;
 
@@ -125,13 +127,13 @@ internal sealed class ImageAnnotateWindow : Window
             pillRow.Children.Add(pill);
         }
 
-        _undo = (Button)PdfEditorWindow.Tool("", "Annuler", "Retirer la dernière marque (Ctrl+Z)");
+        _undo = (Button)PdfEditorWindow.Tool("", "Annuler", "Annuler la dernière modification (Ctrl+Z, rétablir : Ctrl+Y)");
         _undo.Click += (_, _) => Undo();
         var save = (Button)PdfEditorWindow.Tool("", "Enregistrer une copie", "Crée une copie à côté de l'original (Ctrl+S)", accent: true);
         save.Click += (_, _) => Save();
 
         var detect = (Button)PdfEditorWindow.Tool("", "Détecter", "Repère les données personnelles (pièce d'identité, IBAN, téléphone, e-mail…) et les floute : à vérifier avant d'enregistrer");
-        detect.Click += async (_, _) => await DetectAsync();
+        detect.Click += (_, _) => DetectMenu.Show(detect, async () => await DetectAsync());
         var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { detect, _undo, save } };
         var row1 = new DockPanel();
         DockPanel.SetDock(right, Dock.Right);
@@ -164,9 +166,21 @@ internal sealed class ImageAnnotateWindow : Window
         _canvas.MouseMove += OnMove;
         _canvas.MouseLeftButtonUp += OnUp;
         _stage.Child = _canvas;
-        var area = new Grid { Children = { _stage } };
+        var area = new ScrollViewer { Content = _stage, HorizontalScrollBarVisibility = ScrollBarVisibility.Auto, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
         area.SetResourceReference(BackgroundProperty, "Tile.Background");
-        area.SizeChanged += (_, e) => Fit(e.NewSize);
+        _zoomPan = new ZoomPan(area, _stage, _canvas, () => Fit(_available));
+        PreviewKeyDown += (_, e) =>
+        {
+            if (Keyboard.FocusedElement is not TextBox && _zoomPan.OnKey(e))
+            {
+                e.Handled = true;
+            }
+        };
+        area.SizeChanged += (_, e) =>
+        {
+            _available = e.NewSize;
+            Fit(e.NewSize);
+        };
 
         var root = new DockPanel();
         DockPanel.SetDock(top, Dock.Top);
@@ -262,7 +276,7 @@ internal sealed class ImageAnnotateWindow : Window
     {
         var width = Math.Max(60, available.Width - 40);
         var height = Math.Max(60, available.Height - 40);
-        _scale = Math.Min(width / _source.PixelWidth, height / _source.PixelHeight);
+        _scale = Math.Min(width / _source.PixelWidth, height / _source.PixelHeight) * _zoomPan.Zoom;
         _canvas.Width = _image.Width = _source.PixelWidth * _scale;
         _canvas.Height = _image.Height = _source.PixelHeight * _scale;
         Rebuild();
@@ -286,6 +300,7 @@ internal sealed class ImageAnnotateWindow : Window
             var captured = mark;
             remove.Click += (_, _) =>
             {
+                Remember();
                 _marks.Remove(captured);
                 Rebuild();
             };
@@ -298,7 +313,7 @@ internal sealed class ImageAnnotateWindow : Window
             _canvas.Children.Add(element);
         }
 
-        _undo.IsEnabled = _marks.Count > 0;
+        _undo.IsEnabled = _history.CanUndo;
     }
 
     /// <summary>Lets a text be grabbed and moved; the mark is replaced by its moved copy on release.</summary>
@@ -338,6 +353,7 @@ internal sealed class ImageAnnotateWindow : Window
             var index = _marks.IndexOf(note);
             if (moved && index >= 0)
             {
+                Remember();
                 _marks[index] = note with { At = new Point(Canvas.GetLeft(element) / _scale, Canvas.GetTop(element) / _scale) };
                 Rebuild();
             }
@@ -355,7 +371,8 @@ internal sealed class ImageAnnotateWindow : Window
             encoder.Frames.Add(BitmapFrame.Create(_source));
             using var stream = new MemoryStream();
             encoder.Save(stream);
-            var zones = await PersonalDataScan.FindAsync(stream.ToArray());
+            var zones = await PersonalDataScan.FindAsync(stream.ToArray(), DetectMenu.Chosen);
+            Remember();
             _marks.RemoveAll(_auto.Contains);
             _auto.Clear();
             foreach (var zone in zones)
@@ -365,7 +382,6 @@ internal sealed class ImageAnnotateWindow : Window
                 _auto.Add(mark);
             }
 
-            _undone.Clear();
             Rebuild();
             Select(_tool);
             if (zones.Count == 0)
@@ -523,7 +539,7 @@ internal sealed class ImageAnnotateWindow : Window
             var at = e.GetPosition(_canvas);
             _trash.Update(at, _marks
                 .Where(m => m is BlurMark or MaskMark or BoxMark)
-                .Select(m => (Area(m), (Action)(() => { _marks.Remove(m); Rebuild(); }))));
+                .Select(m => (Area(m), (Action)(() => { Remember(); _marks.Remove(m); Rebuild(); }))));
             return;
         }
 
@@ -586,28 +602,35 @@ internal sealed class ImageAnnotateWindow : Window
 
     private void Add(Mark mark)
     {
+        Remember();
         _marks.Add(mark);
-        _undone.Clear();
         Rebuild();
     }
 
+    private void Remember() => _history.Remember([.. _marks]);
+
     private void Undo()
     {
-        if (_marks.Count > 0)
+        if (_history.TryUndo([.. _marks], out var previous))
         {
-            _undone.Push(_marks[^1]);
-            _marks.RemoveAt(_marks.Count - 1);
-            Rebuild();
+            Restore(previous);
         }
     }
 
     private void Redo()
     {
-        if (_undone.Count > 0)
+        if (_history.TryRedo([.. _marks], out var next))
         {
-            _marks.Add(_undone.Pop());
-            Rebuild();
+            Restore(next);
         }
+    }
+
+    private void Restore(List<Mark> state)
+    {
+        _marks.Clear();
+        _marks.AddRange(state);
+        _auto.RemoveWhere(m => !_marks.Contains(m));
+        Rebuild();
     }
 
     // ---- Saving

@@ -190,28 +190,23 @@ internal sealed class UpdateWindow : Window
         new IconBitmapDecoder(new Uri("pack://application:,,,/Assets/mandarine.ico"), BitmapCreateOptions.None, BitmapCacheOption.OnLoad)
             .Frames.OrderByDescending(f => f.PixelWidth).First();
 
-    /// <summary>Download done: shows the closing messages for a few seconds before the caller installs and restarts.</summary>
+    /// <summary>
+    /// Download done. The card stays up until the caller exits the process to install (it is not closed here), and only says
+    /// what is true: "installed" would come after the restart, when this card no longer exists.
+    /// </summary>
     public async Task FinishAsync()
     {
         _phraseTimer.Stop();
-        (string Status, string Eta)[] steps =
-        [
-            ("Téléchargement terminé ✓", "Tout est là"),
-            ("Installation en cours…", "Quelques secondes"),
-            ("Installée ✓", "Mandarine est à jour"),
-            ("Prêt à être utilisé !", "Redémarrage…"),
-        ];
-
         _percent.Text = "100 %";
         _fill.BeginAnimation(WidthProperty, new DoubleAnimation(BarWidth, TimeSpan.FromMilliseconds(300)));
-        foreach (var (status, eta) in steps)
-        {
-            _status.BeginAnimation(OpacityProperty, null);
-            _status.Opacity = .9;
-            _status.Text = status;
-            _eta.Text = eta;
-            await Task.Delay(1100);
-        }
+        _status.BeginAnimation(OpacityProperty, null);
+        _status.Opacity = .9;
+        _status.Text = "Téléchargement terminé ✓";
+        _eta.Text = "Tout est là";
+        await Task.Delay(800);
+        _status.Text = "Installation en cours…";
+        _eta.Text = "Mandarine redémarre toute seule";
+        await Task.Delay(300); // let the last message paint before the process exits
     }
 
     /// <summary>Called from the download thread.</summary>

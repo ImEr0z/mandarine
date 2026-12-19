@@ -19,10 +19,11 @@ Remove-Item (Join-Path $publish '*.pdb') -ErrorAction SilentlyContinue
 $programs = [Environment]::GetFolderPath('Programs')
 if ($programs) {
     $shell = New-Object -ComObject WScript.Shell
-    $link = $shell.CreateShortcut((Join-Path $programs 'Mandarine.lnk'))
+    # Own name: the installed Mandarine keeps its Start menu shortcut.
+    $link = $shell.CreateShortcut((Join-Path $programs 'Mandarine test.lnk'))
     $link.TargetPath = $exe
     $link.IconLocation = "$exe,0"
-    $link.Description = 'Convertisseur de fichiers'
+    $link.Description = 'Mandarine test (version de développement)'
     $link.Save()
 }
 

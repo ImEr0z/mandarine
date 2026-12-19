@@ -35,6 +35,25 @@ public class PersonalDataTests
     }
 
     [Fact]
+    public void Birth_dates_postal_codes_streets_and_names_are_found_and_can_be_chosen()
+    {
+        OcrLine[] page =
+        [
+            Line(0, "Né", "le", "14", "novembre", "1998"),
+            Line(20, "Adresse", "8", "RUE", "DU", "BELVEDERE"),
+            Line(40, "91100", "CORBEIL", "ESSONNES"),
+            Line(60, "Patient:", "PALAU", "Onur"),
+            Line(80, "Total", "60"),
+        ];
+
+        Assert.Equal(4, PersonalData.Find(page).Count);
+        Assert.Single(PersonalData.Find(page, PersonalKind.Dates));
+        Assert.Single(PersonalData.Find(page, PersonalKind.Names));
+        Assert.Equal(2, PersonalData.Find(page, PersonalKind.Address).Count);
+        Assert.Empty(PersonalData.Find(page, PersonalKind.Email));
+    }
+
+    [Fact]
     public void Plain_pages_without_personal_data_give_nothing()
     {
         Assert.Empty(PersonalData.Find([Line(0, "Nom", "du", "produit"), Line(20, "Page", "3")]));

@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mandarine : convertir, signer, retoucher, ranger vos fichiers sous Windows</title>
+<meta name="description" content="Mandarine est une petite application gratuite pour Windows. Sélectionnez un fichier, appuyez sur Maj, choisissez : convertir, signer un PDF, flouter, renommer. Tout reste sur votre PC.">
+<meta name="theme-color" content="#ff8a1f">
+<meta property="og:title" content="Mandarine : vos fichiers, d'un appui sur Maj">
+<meta property="og:description" content="Convertir, signer, flouter, retoucher, ranger. Gratuit, sans compte, 100 % sur votre PC.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="images/wheel.gif">
+<link rel="icon" href="images/icon.png">
+<style>
+:root{
+  --o:#ff8a1f; --o-d:#e26a00; --o-l:#fff3e6; --ink:#1d1712; --mute:#6b6058;
+  --bg:#fffaf5; --card:#fff; --line:#f0e4d6; --r:22px;
+  --shadow:0 18px 50px -18px rgba(150,70,0,.35);
+}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--o-d);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+kbd{font:600 .85em ui-monospace,Consolas,monospace;background:#fff;border:1px solid #e3d3c0;border-bottom-width:3px;border-radius:7px;padding:1px 8px}
+
+/* nav */
+header{position:sticky;top:0;z-index:20;background:rgba(255,250,245,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+nav{display:flex;align-items:center;gap:28px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.25rem;text-decoration:none;letter-spacing:-.02em}
+.brand img{width:34px;height:34px;border-radius:9px}
+nav .links{display:flex;gap:24px;margin-left:auto;font-size:.95rem;font-weight:500}
+nav .links a{text-decoration:none;color:var(--mute)}
+nav .links a:hover{color:var(--ink)}
+
+.btn{display:inline-flex;align-items:center;gap:10px;font:700 1rem/1 inherit;font-family:inherit;text-decoration:none;
+  padding:15px 26px;border-radius:999px;background:var(--o);color:#fff;border:0;cursor:pointer;
+  box-shadow:0 10px 24px -8px rgba(226,106,0,.7);transition:transform .15s,background .15s}
+.btn:hover{background:var(--o-d);transform:translateY(-2px)}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:none;border:1px solid #e3d3c0}
+.btn.ghost:hover{background:var(--o-l)}
+.btn.sm{padding:11px 20px;font-size:.92rem}
+.btn svg{width:20px;height:20px;fill:currentColor}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:84px 0 70px;
+  background:radial-gradient(900px 500px at 85% 10%,#ffd9ad 0,transparent 60%),radial-gradient(700px 400px at 0% 0%,#ffe9d0 0,transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.pill{display:inline-block;background:var(--o-l);color:var(--o-d);font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid #ffd9ad;margin-bottom:22px}
+h1{font-size:clamp(2.4rem,5.4vw,4.1rem);line-height:1.05;letter-spacing:-.035em;font-weight:850}
+h1 em{font-style:normal;color:var(--o-d)}
+.lead{font-size:1.2rem;color:var(--mute);margin:22px 0 32px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.fine{margin-top:18px;font-size:.9rem;color:var(--mute)}
+.fine b{color:var(--ink)}
+.stage{position:relative;display:grid;place-items:center}
+.stage::before{content:"";position:absolute;inset:6%;border-radius:50%;background:linear-gradient(135deg,#ffb255,#f26a0f);opacity:.9;filter:blur(2px)}
+.stage img{position:relative;width:min(100%,430px);border-radius:28px;box-shadow:var(--shadow);border:6px solid #fff}
+
+/* generic section */
+section{padding:92px 0}
+.eyebrow{color:var(--o-d);font-weight:800;font-size:.85rem;letter-spacing:.12em;text-transform:uppercase}
+h2{font-size:clamp(1.9rem,3.8vw,2.8rem);line-height:1.12;letter-spacing:-.03em;font-weight:830;margin:10px 0 14px}
+.sub{color:var(--mute);font-size:1.12rem;max-width:40em}
+.head{margin-bottom:48px}
+.head.c{text-align:center}.head.c .sub{margin:0 auto}
+
+/* trust strip */
+.strip{padding:0}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);transform:translateY(-34px)}
+.strip div{padding:26px 22px;text-align:center;border-right:1px solid var(--line)}
+.strip div:last-child{border:0}
+.strip b{display:block;font-size:1.15rem}
+.strip span{color:var(--mute);font-size:.92rem}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;counter-reset:s}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:30px;position:relative}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--o);color:#fff;font-weight:800;margin-bottom:18px}
+.step h3{font-size:1.2rem;margin-bottom:6px}
+.step p{color:var(--mute);font-size:.98rem}
+.after{display:flex;align-items:center;gap:30px;margin-top:30px;background:var(--o-l);border-radius:var(--r);padding:26px 32px;border:1px solid #ffd9ad}
+.after img{width:300px;flex:none;border-radius:14px;box-shadow:var(--shadow)}
+.after h3{font-size:1.2rem;margin-bottom:6px}
+
+/* features */
+.alt{background:#fff;border-block:1px solid var(--line)}
+.feat{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:84px}
+.feat:last-child{margin-bottom:0}
+.feat.rev .media{order:2}
+.media{background:linear-gradient(145deg,#fff3e6,#ffe2c2);border-radius:var(--r);padding:22px;border:1px solid #ffd9ad}
+.media img{border-radius:14px;box-shadow:0 10px 30px -12px rgba(80,40,0,.4);width:100%}
+.feat h3{font-size:1.75rem;letter-spacing:-.025em;line-height:1.2;margin:8px 0 12px}
+.feat p{color:var(--mute)}
+.feat ul{list-style:none;padding:0;margin-top:18px;display:grid;gap:9px}
+.feat li{padding-left:30px;position:relative;font-size:.98rem}
+.feat li::before{content:"";position:absolute;left:0;top:.42em;width:18px;height:18px;border-radius:50%;background:var(--o) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100%}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+
+/* gallery */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;transition:transform .2s,box-shadow .2s}
+.tile:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+.tile img{aspect-ratio:16/10;object-fit:cover;object-position:top;width:100%;background:#f6ede2}
+.tile div{padding:18px 22px 22px}
+.tile b{display:block;font-size:1.05rem}
+.tile span{color:var(--mute);font-size:.93rem}
+
+/* formats */
+.chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:860px;margin:0 auto}
+.chips span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-weight:600;font-size:.95rem}
+.chips span.o{background:var(--o-l);border-color:#ffd9ad;color:var(--o-d)}
+
+/* privacy */
+.dark{background:#1d1712;color:#fff;border-radius:34px;margin:0 20px}
+.dark .sub{color:#c9bcaf}
+.dark .eyebrow{color:#ffb255}
+.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+.priv div{background:#2a221b;border:1px solid #3b3026;border-radius:var(--r);padding:28px}
+.priv b{display:block;font-size:1.15rem;margin-bottom:6px}
+.priv span{color:#c9bcaf;font-size:.97rem}
+
+/* faq */
+.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 24px}
+summary{cursor:pointer;font-weight:700;padding:20px 0;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--o-d);font-size:1.4rem;line-height:1}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);padding-bottom:20px;font-size:.98rem}
+
+/* final cta */
+.final{text-align:center;background:linear-gradient(135deg,#ffb255,#f26a0f);color:#fff;border-radius:34px;margin:0 20px;padding:80px 24px}
+.final h2{color:#fff}
+.final p{opacity:.92;margin-bottom:30px;font-size:1.15rem}
+.final .btn{background:#fff;color:var(--o-d);box-shadow:0 14px 30px -10px rgba(90,30,0,.6)}
+.final .btn:hover{background:#fff3e6}
+.final small{display:block;margin-top:18px;opacity:.9}
+
+footer{padding:44px 0;color:var(--mute);font-size:.92rem}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between;align-items:center}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+@media (max-width:900px){
+  .hero .wrap,.feat{grid-template-columns:1fr}
+  .feat.rev .media{order:0}
+  .steps,.priv,.grid{grid-template-columns:1fr}
+  .strip .wrap{grid-template-columns:1fr 1fr}
+  .strip div:nth-child(2){border-right:0}.strip div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .after{flex-direction:column;text-align:center}.after img{width:100%;max-width:340px}
+  nav .links a:not(.btn){display:none}
+  .hero{padding-top:48px}
+  section{padding:64px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <nav aria-label="Navigation principale">
+      <a class="brand" href="#top"><img src="images/icon.png" alt="" width="34" height="34">Mandarine</a>
+      <div class="links">
+        <a href="#usage">Comment ça marche</a>
+        <a href="#fonctions">Fonctionnalités</a>
+        <a href="#prive">Confidentialité</a>
+        <a href="#faq">Questions</a>
+        <a class="btn sm" href="#telecharger" data-dl>Télécharger</a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="pill">Gratuit · Open source · Windows 10 et 11</span>
+      <h1>Vos fichiers, <em>d'un appui</em> sur Maj.</h1>
+      <p class="lead">Mandarine convertit, signe, floute, retouche et range vos fichiers sans que vous ayez à ouvrir quoi que ce soit. Sélectionnez, appuyez sur <kbd>Maj</kbd>, choisissez. Le résultat arrive à côté de l'original.</p>
+      <div class="cta">
+        <a class="btn" href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" data-dl>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 011 1v9.6l3.3-3.3a1 1 0 111.4 1.4l-5 5a1 1 0 01-1.4 0l-5-5a1 1 0 111.4-1.4l3.3 3.3V4a1 1 0 011-1zM5 19a1 1 0 100 2h14a1 1 0 100-2H5z"/></svg>
+          Télécharger pour Windows
+        </a>
+        <a class="btn ghost" href="#usage">Voir comment ça marche</a>
+      </div>
+      <p class="fine">Version <b id="ver">0.8</b> · installation sans droits administrateur · aucun .NET à installer</p>
+    </div>
+    <div class="stage">
+      <img src="images/wheel.gif" alt="La roue de Mandarine tourne de page en page : formats de conversion, puis outils" width="430" height="430">
+    </div>
+  </div>
+</div>
+
+<section class="strip" aria-label="En bref">
+  <div class="wrap">
+    <div><b>Rapide</b><span>Discrète, presque rien au repos</span></div>
+    <div><b>100 % local</b><span>Aucun fichier envoyé en ligne</span></div>
+    <div><b>Gratuit</b><span>Sans compte, sans pub, sans limite</span></div>
+    <div><b>Open source</b><span>Licence MIT, code public</span></div>
+  </div>
+</section>
+
+<section id="usage">
+  <div class="wrap">
+    <div class="head c">
+      <span class="eyebrow">Comment ça marche</span>
+      <h2>Trois gestes. Aucune fenêtre à ouvrir.</h2>
+      <p class="sub">Mandarine vit dans la zone de notification. Une roue apparaît quand vous en avez besoin, puis disparaît.</p>
+    </div>
+    <div class="steps">
+      <div class="step"><h3>Sélectionnez</h3><p>Un ou plusieurs fichiers, dans l'Explorateur ou sur le Bureau. Image, PDF, données, archive, dossier.</p></div>
+      <div class="step"><h3>Appuyez sur <kbd>Maj</kbd></h3><p>La roue s'ouvre sous le curseur. Vous préférez le clic droit ou <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>Espace</kbd> ? Ça marche aussi.</p></div>
+      <div class="step"><h3>Choisissez</h3><p>Huit actions par page, <kbd>Maj</kbd> pour tourner la page. Touches <kbd>1</kbd> à <kbd>8</kbd> pour aller plus vite.</p></div>
+    </div>
+    <div class="after">
+      <img src="images/toast.png" alt="Bulle de fin : Converti en JPG, avec les boutons Annuler et Ouvrir" loading="lazy" width="300" height="90">
+      <div>
+        <h3>Votre original n'est jamais touché.</h3>
+        <p>Le résultat est créé à côté, sans jamais écraser un fichier existant. Une bulle vous dit ce qui s'est passé, avec <b>Ouvrir</b> et <b>Annuler</b>. Un clic, et le fichier créé part à la corbeille.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="fonctions" class="alt">
+  <div class="wrap">
+    <div class="head c">
+      <span class="eyebrow">Fonctionnalités</span>
+      <h2>Tout ce qu'on fait vraiment avec ses fichiers.</h2>
+      <p class="sub">Pas un couteau suisse de plus à apprendre : des actions qu'on utilise chaque semaine.</p>
+    </div>
+
+    <div class="feat">
+      <div class="media duo">
+        <img src="images/annotate.gif" alt="Ajouter une flèche, un cadre, du texte, un flou et une zone noire sur une image" loading="lazy">
+        <img src="images/straighten.gif" alt="Redresser une photo penchée et ajuster la lumière" loading="lazy">
+      </div>
+      <div>
+        <span class="eyebrow">Images</span>
+        <h3>Convertir, recadrer, annoter, redresser.</h3>
+        <p>PNG, JPG, WebP, AVIF, GIF, TIFF, ICO, JXL, PDF. Et lecture de HEIC, PSD, SVG et RAW.</p>
+        <ul>
+          <li>Recadrage libre ou en 1:1, 4:3, 16:9, 9:16…</li>
+          <li>Flèches, cadres, texte, flou et zones noires définitives</li>
+          <li>Redresser une photo penchée, régler lumière et couleurs en direct</li>
+          <li>Retirer la position GPS et les métadonnées en un clic</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feat rev">
+      <div class="media duo">
+        <img src="images/sign.gif" alt="Dessiner une signature à la souris" loading="lazy">
+        <img src="images/watermark.gif" alt="Écrire un texte de filigrane et voir l'aperçu se mettre à jour" loading="lazy">
+      </div>
+      <div>
+        <span class="eyebrow">PDF</span>
+        <h3>Signer un PDF sans l'imprimer.</h3>
+        <p>Dessinez votre signature une fois, posez-la sur la page. Mandarine s'en souvient pour la prochaine fois.</p>
+        <ul>
+          <li>Fusionner, extraire, réorganiser et numéroter les pages</li>
+          <li>Filigrane texte ou logo avec aperçu</li>
+          <li>Protéger par mot de passe, comparer deux versions, résumer</li>
+          <li>Modifier le texte : cliquez une ligne et tapez</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="media"><img src="images/redact.png" alt="Fenêtre Flouter / masquer : des rectangles noirs sur trois passages d'un contrat" loading="lazy"></div>
+      <div>
+        <span class="eyebrow">Confidentialité</span>
+        <h3>Masquer vraiment, pas juste cacher.</h3>
+        <p>Tracez un rectangle sur un nom, une adresse, un montant. Les pages sont recréées à partir d'une image où le noir est déjà peint : <b>le texte dessous n'existe plus</b>. Impossible de le copier ou de le retrouver.</p>
+        <ul>
+          <li>Détection automatique des données personnelles</li>
+          <li>Les pages sans zone noire restent intactes</li>
+          <li>Idéal pour envoyer une pièce d'identité, avec un filigrane</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feat rev">
+      <div class="media duo">
+        <img src="images/rename.gif" alt="Taper un modèle de nom et voir la liste des nouveaux noms" loading="lazy">
+        <img src="images/duplicates.png" alt="Trouver les copies identiques d'un fichier" loading="lazy">
+      </div>
+      <div>
+        <span class="eyebrow">Fichiers et dossiers</span>
+        <h3>Ranger en quelques secondes.</h3>
+        <p>Renommez cent fichiers d'un coup en voyant le résultat avant d'appliquer. Triez un dossier par type, année ou mois.</p>
+        <ul>
+          <li>Renommage en masse avec <code>{nom}</code>, <code>{n}</code>, <code>{date}</code>, annulable</li>
+          <li>Doublons trouvés par contenu, pas seulement par nom</li>
+          <li>ZIP, extraction (7Z, RAR, TAR…), empreinte SHA-256</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="feat">
+      <div class="media"><img src="images/organize.png" alt="Vignettes des pages d'un PDF à réordonner" loading="lazy"></div>
+      <div>
+        <span class="eyebrow">Texte et OCR</span>
+        <h3>Rendre un scan enfin cherchable.</h3>
+        <p>Un PDF scanné est une simple image : impossible d'y chercher un mot. « PDF cherchable » lit le texte avec la reconnaissance de Windows, sur votre PC, et l'ajoute invisible par-dessus. Même aspect, mais <kbd>Ctrl</kbd>+<kbd>F</kbd> fonctionne.</p>
+        <ul>
+          <li>Extraire le texte d'une image ou d'un scan</li>
+          <li>Réparer un PDF endommagé</li>
+          <li>JSON ↔ YAML ↔ XML ↔ CSV, Markdown ↔ HTML</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="head c">
+      <span class="eyebrow">Aperçu</span>
+      <h2>Des fenêtres simples, faites pour aller vite.</h2>
+    </div>
+    <div class="grid">
+      <div class="tile"><img src="images/compare.png" alt="Différences entre deux versions d'un contrat" loading="lazy"><div><b>Comparer deux PDF</b><span>Ajouts en vert, suppressions en rouge.</span></div></div>
+      <div class="tile"><img src="images/editor.png" alt="L'éditeur de texte d'un PDF" loading="lazy"><div><b>Modifier un PDF</b><span>Cliquez une ligne et tapez.</span></div></div>
+      <div class="tile"><img src="images/sort.png" alt="Trier un dossier par type" loading="lazy"><div><b>Trier un dossier</b><span>Par type, année ou mois, avec retour arrière.</span></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="head c">
+      <span class="eyebrow">Formats</span>
+      <h2>Ce que Mandarine lit et produit.</h2>
+      <p class="sub">Tout est fait par Mandarine elle-même : rien d'autre à installer.</p>
+    </div>
+    <div class="chips" aria-label="Formats pris en charge">
+      <span class="o">PNG</span><span class="o">JPG</span><span class="o">WebP</span><span class="o">AVIF</span><span class="o">GIF</span><span class="o">TIFF</span><span class="o">ICO</span><span class="o">JXL</span><span class="o">PDF</span>
+      <span>HEIC</span><span>PSD</span><span>SVG</span><span>RAW</span><span>BMP</span>
+      <span>JSON</span><span>YAML</span><span>XML</span><span>CSV</span><span>TSV</span><span>Markdown</span><span>HTML</span>
+      <span>ZIP</span><span>TAR</span><span>GZ</span><span>7Z</span><span>RAR</span>
+    </div>
+  </div>
+</section>
+
+<section id="prive" style="padding:0;margin:92px 0">
+  <div class="dark">
+    <div class="wrap" style="padding-block:84px">
+      <div class="head c">
+        <span class="eyebrow">Confidentialité</span>
+        <h2>Vos fichiers restent chez vous.</h2>
+        <p class="sub">Conversions, retouches, masquage, résumé et OCR : tout se passe sur votre PC.</p>
+      </div>
+      <div class="priv">
+        <div><b>Aucun envoi</b><span>Pas un seul fichier ne quitte votre ordinateur.</span></div>
+        <div><b>Pas de compte, pas de pub</b><span>Et pas de télémétrie. Le raccourci lit des codes de touches, jamais ce que vous tapez.</span></div>
+        <div><b>Code public</b><span>Licence MIT. Mandarine ne se connecte à Internet que pour chercher une mise à jour.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="head c"><span class="eyebrow">Questions fréquentes</span><h2>Bon à savoir.</h2></div>
+    <div class="faq">
+      <details><summary>Mes fichiers d'origine sont-ils modifiés ?</summary><p>Non. Chaque résultat est un nouveau fichier à côté de l'original (<i>photo - recadrée.jpg</i>, <i>contrat - masqué.pdf</i>). Deux exceptions que vous déclenchez vous-même : l'éditeur de PDF et le renommage en masse, qui est annulable.</p></details>
+      <details><summary>Windows affiche « Windows a protégé votre PC ».</summary><p>C'est normal : l'exécutable n'est pas signé numériquement, car un certificat coûte cher. Cliquez sur « Informations complémentaires », puis « Exécuter quand même ». Le code est entièrement public sur GitHub.</p></details>
+      <details><summary>Comment annuler une conversion ?</summary><p>Avec le bouton Annuler de la bulle, ou depuis le menu de l'icône. Les fichiers supprimés vont à la corbeille, jamais effacés pour de bon.</p></details>
+      <details><summary>Faut-il installer .NET ou autre chose ?</summary><p>Non. L'application est autonome. Une version zip portable existe aussi (x64 et ARM), sans installation ni mise à jour automatique.</p></details>
+      <details><summary>Le masquage de PDF est-il sûr ?</summary><p>Oui : les pages touchées sont recréées à partir d'une image où le noir est peint, donc le texte dessous n'existe plus. Contrepartie : ces pages deviennent des images.</p></details>
+      <details><summary>Et l'audio, la vidéo, Word ?</summary><p>Pas dans cette version : ils demandent FFmpeg ou LibreOffice, et Mandarine fonctionne volontairement sans rien installer à côté.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="final" id="telecharger">
+  <h2>Essayez Mandarine.</h2>
+  <p>Deux minutes pour l'installer. Gratuit, pour toujours.</p>
+  <a class="btn" href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" data-dl>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a1 1 0 011 1v9.6l3.3-3.3a1 1 0 111.4 1.4l-5 5a1 1 0 01-1.4 0l-5-5a1 1 0 111.4-1.4l3.3 3.3V4a1 1 0 011-1zM5 19a1 1 0 100 2h14a1 1 0 100-2H5z"/></svg>
+    Télécharger pour Windows
+  </a>
+  <small>Windows 10 et 11 · <a href="https://github.com/ImEr0z/mandarine/releases/latest">toutes les versions (zip portable, ARM)</a></small>
+</div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>🍊 Mandarine · licence MIT</span>
+    <span><a href="https://github.com/ImEr0z/mandarine">Code source</a> · <a href="https://github.com/ImEr0z/mandarine/releases">Versions</a> · <a href="https://github.com/ImEr0z/mandarine/issues">Signaler un problème</a></span>
+  </div>
+</footer>
+
+<script>
+// Affiche la dernière version publiée ; en cas d'échec, le texte par défaut reste.
+fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(j => { document.getElementById('ver').textContent = String(j.tag_name).replace(/^v/, ''); })
+  .catch(() => {});
+</script>
+</body>
+</html>

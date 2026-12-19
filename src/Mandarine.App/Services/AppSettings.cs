@@ -69,8 +69,17 @@ public sealed class AppSettings
 
     public TriggerMode Trigger { get; set; } = TriggerMode.Shift;
 
+    /// <summary>Ids of the actions pinned at the top of the panel, in the order the user wants.</summary>
+    public List<string> Favorites { get; set; } = [];
+
+    /// <summary>Ids of the last actions used, most recent first.</summary>
+    public List<string> RecentActions { get; set; } = [];
+
     /// <summary>Only react to drags that start in File Explorer or on the desktop.</summary>
     public bool ExplorerOnly { get; set; } = true;
+
+    /// <summary>Programs (process names, separated by commas) whose drags never open Mandarine; used when <see cref="ExplorerOnly"/> is off.</summary>
+    public string IgnoredApps { get; set; } = "figma, chrome, msedge, firefox, brave, opera, vivaldi";
 
     /// <summary>Folder receiving converted files; null writes next to the original.</summary>
     public string? OutputDirectory { get; set; }

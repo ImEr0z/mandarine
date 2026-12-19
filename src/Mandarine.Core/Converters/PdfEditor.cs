@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Mandarine.Core.Converters;
 using PdfSharp.Drawing;
 using PdfSharp.Fonts;
 using PdfSharp.Pdf;
@@ -24,7 +25,8 @@ public sealed record PdfTextLine(
 /// <param name="Background">0xRRGGBB of the page under the original, used to hide it.</param>
 public sealed record PdfEdit(PdfTextLine? Original, PdfTextLine Replacement, int Background = 0xFFFFFF);
 
-public sealed record PdfContent(IReadOnlyList<(double Width, double Height)> Pages, IReadOnlyList<PdfTextLine> Lines);
+/// <param name="Scanned">Pages that are one big picture (a scan): their own text, if any, is an invisible OCR layer that cannot be trusted.</param>
+public sealed record PdfContent(IReadOnlyList<(double Width, double Height)> Pages, IReadOnlyList<PdfTextLine> Lines, IReadOnlySet<int>? Scanned = null);
 
 /// <summary>
 /// Text editing without a PDF engine: lines are read with PdfPig, and a change is saved by painting the page
@@ -37,8 +39,14 @@ public static class PdfEditor
         using var document = UglyToad.PdfPig.PdfDocument.Open(path);
         var pages = new List<(double, double)>();
         var lines = new List<PdfTextLine>();
+        var scanned = new HashSet<int>();
         foreach (var page in document.GetPages())
         {
+            if (IsScan(page))
+            {
+                scanned.Add(page.Number - 1);
+            }
+
             if (page.Rotation.Value != 0)
             {
                 throw new InvalidOperationException("Les pages pivotées ne sont pas prises en charge. Utilisez d'abord « Pivoter les pages ».");
@@ -48,7 +56,150 @@ public static class PdfEditor
             lines.AddRange(LinesOf(page));
         }
 
-        return new PdfContent(pages, lines);
+        return new PdfContent(pages, lines, scanned);
+    }
+
+    /// <summary>True when a page is turned by its /Rotate entry (the editor works on upright pages only).</summary>
+    public static bool HasRotatedPages(string path)
+    {
+        using var document = UglyToad.PdfPig.PdfDocument.Open(path);
+        return document.GetPages().Any(p => p.Rotation.Value != 0);
+    }
+
+    /// <summary>Writes a copy whose rotated pages are turned for good (drawn upright on a page of the displayed size); upright pages are copied as they are.</summary>
+    public static void Uprighten(string input, string output)
+    {
+        var flat = Path.Combine(Path.GetTempPath(), $"mandarine-flat-{Guid.NewGuid():N}.pdf");
+        try
+        {
+            var rotations = new List<int>();
+            using (var source = PdfReader.Open(input, PdfDocumentOpenMode.Modify))
+            {
+                foreach (var page in source.Pages)
+                {
+                    rotations.Add(((page.Rotate % 360) + 360) % 360);
+                    page.Rotate = 0;
+                }
+
+                source.Save(flat);
+            }
+
+            using var original = PdfReader.Open(flat, PdfDocumentOpenMode.Import);
+            using var result = new PdfDocument();
+            for (var i = 0; i < original.PageCount; i++)
+            {
+                if (rotations[i] == 0)
+                {
+                    result.AddPage(original.Pages[i]);
+                    continue;
+                }
+
+                double w = original.Pages[i].Width.Point, h = original.Pages[i].Height.Point;
+                var turned = rotations[i] is 90 or 270;
+                var page = result.AddPage();
+                page.Width = XUnit.FromPoint(turned ? h : w);
+                page.Height = XUnit.FromPoint(turned ? w : h);
+                using var graphics = XGraphics.FromPdfPage(page);
+                using var form = XPdfForm.FromFile(flat);
+                form.PageIndex = i;
+                switch (rotations[i])
+                {
+                    case 90:
+                        graphics.TranslateTransform(h, 0);
+                        graphics.RotateTransform(90);
+                        break;
+                    case 180:
+                        graphics.TranslateTransform(w, h);
+                        graphics.RotateTransform(180);
+                        break;
+                    default:
+                        graphics.TranslateTransform(0, w);
+                        graphics.RotateTransform(270);
+                        break;
+                }
+
+                graphics.DrawImage(form, 0, 0, w, h);
+            }
+
+            result.Save(output);
+        }
+        finally
+        {
+            if (File.Exists(flat))
+            {
+                File.Delete(flat);
+            }
+        }
+
+        PdfMetadata.Scrub(output);
+    }
+
+    private static bool IsScan(Page page)
+    {
+        var area = page.Width * page.Height;
+        return area > 0 && page.GetImages().Any(i => i.Bounds.Width * i.Bounds.Height >= 0.6 * area);
+    }
+
+    /// <summary>Turns the words an OCR found on a page picture (pixels at <paramref name="dpi"/>, y down) into editable lines.</summary>
+    /// <param name="colorAt">Text color (0xRRGGBB) of the pixel box left, top, width, height.</param>
+    public static IReadOnlyList<PdfTextLine> LinesFromWords(
+        int page, IReadOnlyList<OcrWord> words, double dpi, double pageHeight, Func<double, double, double, double, int> colorAt)
+    {
+        var factor = 72.0 / dpi;
+        var rows = new List<List<OcrWord>>();
+        foreach (var word in words.Where(w => !string.IsNullOrWhiteSpace(w.Text) && w.Height > 0).OrderBy(w => w.Y + w.Height / 2))
+        {
+            var centre = word.Y + word.Height / 2;
+            var row = rows.FirstOrDefault(r => Math.Abs(r.Average(w => w.Y + w.Height / 2) - centre) < 0.5 * Math.Max(word.Height, r.Max(w => w.Height)));
+            if (row is null)
+            {
+                rows.Add([word]);
+            }
+            else
+            {
+                row.Add(word);
+            }
+        }
+
+        var lines = new List<PdfTextLine>();
+        foreach (var row in rows)
+        {
+            var current = new List<OcrWord>();
+            foreach (var word in row.OrderBy(w => w.X))
+            {
+                // A wide gap is another column, not a space.
+                if (current.Count > 0 && word.X - (current[^1].X + current[^1].Width) > 1.2 * word.Height)
+                {
+                    lines.Add(Build(current));
+                    current.Clear();
+                }
+
+                current.Add(word);
+            }
+
+            if (current.Count > 0)
+            {
+                lines.Add(Build(current));
+            }
+        }
+
+        return lines;
+
+        PdfTextLine Build(List<OcrWord> group)
+        {
+            var text = string.Join(' ', group.Select(w => w.Text));
+            var left = group.Min(w => w.X);
+            var top = group.Min(w => w.Y);
+            var bottom = group.Max(w => w.Y + w.Height);
+            var height = bottom - top;
+            var descender = text.IndexOfAny(['g', 'j', 'p', 'q', 'y', ',', ';']) >= 0;
+            var tall = text.Any(c => char.IsUpper(c) || char.IsDigit(c) || "bdfhklt".Contains(c));
+            var em = height / ((tall ? 0.72 : 0.5) + (descender ? 0.21 : 0));
+            var baseline = bottom - (descender ? 0.21 * em : 0);
+            return new PdfTextLine(page, text, left * factor, pageHeight - bottom * factor, (group.Max(w => w.X + w.Width) - left) * factor,
+                height * factor, pageHeight - baseline * factor, Math.Clamp(em * factor, 4, 200), "Arial", false, false,
+                colorAt(left, top, group.Max(w => w.X + w.Width) - left, height));
+        }
     }
 
     private static IEnumerable<PdfTextLine> LinesOf(Page page)
@@ -221,6 +372,8 @@ public static class PdfEditor
                 }
             }
         }
+
+        PdfMetadata.Scrub(output);
     }
 
     /// <summary>

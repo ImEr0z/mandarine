@@ -74,6 +74,7 @@ public static class PdfRedactor
         }
 
         result.Save(output);
+        PdfMetadata.Scrub(output);
         return byPage.Count;
     }
 

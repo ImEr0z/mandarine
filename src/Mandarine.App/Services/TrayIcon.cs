@@ -33,6 +33,7 @@ internal sealed class TrayIcon : IDisposable
     private const int CmdNews = 6;
     private const int CmdUndo = 7;
     private const int CmdHistory = 8;
+    private const int CmdPaste = 9;
 
     private readonly HwndSource _window;
     private readonly IntPtr _icon;
@@ -65,6 +66,8 @@ internal sealed class TrayIcon : IDisposable
 
     public event Action? HistoryRequested;
 
+    public event Action? PasteRequested;
+
     public event Action? UpdateCheckRequested;
 
     public event Action<bool>? PauseChanged;
@@ -81,6 +84,7 @@ internal sealed class TrayIcon : IDisposable
     /// </summary>
     public void Notify(string title, string text, string? openPath = null, bool canUndo = false)
     {
+        title = AppInfo.Mark(title);
         if (openPath is not null || canUndo)
         {
             Mandarine.App.Views.ToastWindow.ShowToast(title, text, openPath, canUndo);
@@ -110,7 +114,7 @@ internal sealed class TrayIcon : IDisposable
         var data = NewData(NIF_MESSAGE | NIF_ICON | NIF_TIP);
         data.uCallbackMessage = TrayMessage;
         data.hIcon = _icon;
-        data.szTip = "Mandarine";
+        data.szTip = AppInfo.Name;
         Shell_NotifyIcon(NIM_ADD, ref data);    }
 
     private IntPtr WndProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)
@@ -153,6 +157,7 @@ internal sealed class TrayIcon : IDisposable
             AppendMenu(menu, MF_STRING | (_paused ? MF_CHECKED : 0), CmdPause, "Suspendre le geste");
             AppendMenu(menu, MF_STRING | (LastConversion.CanUndo ? 0 : MF_GRAYED), CmdUndo, "Annuler la dernière conversion");
             AppendMenu(menu, MF_STRING, CmdHistory, "Conversions récentes…");
+            AppendMenu(menu, MF_STRING, CmdPaste, "Utiliser le presse-papiers…");
             AppendMenu(menu, MF_SEPARATOR, 0, null);
             AppendMenu(menu, MF_STRING, CmdUninstall, "Désinstaller Mandarine…");
             AppendMenu(menu, MF_STRING, CmdExit, "Quitter Mandarine");
@@ -170,6 +175,7 @@ internal sealed class TrayIcon : IDisposable
                 case CmdNews: NewsRequested?.Invoke(); break;
                 case CmdUndo: UndoRequested?.Invoke(); break;
                 case CmdHistory: HistoryRequested?.Invoke(); break;
+                case CmdPaste: PasteRequested?.Invoke(); break;
                 case CmdUpdate: UpdateCheckRequested?.Invoke(); break;
                 case CmdPause:
                     _paused = !_paused;

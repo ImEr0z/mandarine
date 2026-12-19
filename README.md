@@ -16,6 +16,7 @@
 </p>
 
 <p align="center">
+  <a href="https://mandarine-pearl.vercel.app"><b>Site web</b></a> ·
   <a href="#installation"><b>Installer</b></a> ·
   <a href="#ce-que-mandarine-sait-faire">Fonctionnalités</a> ·
   <a href="#questions-fréquentes">Questions fréquentes</a> ·

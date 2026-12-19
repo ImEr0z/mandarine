@@ -25,6 +25,7 @@ internal sealed class PdfRedactWindow : Window
     private sealed record Zone(Rect Area, bool Blur, bool Auto = false);
 
     private readonly Dictionary<int, List<Zone>> _marks = [];
+    private readonly UndoHistory<Dictionary<int, List<Zone>>> _history = new();
     private readonly Image _image = new();
     private readonly Canvas _canvas = new() { Background = Brushes.Transparent, ClipToBounds = true, Cursor = Cursors.Cross };
     private readonly Border _sheet = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(24), Background = Brushes.White, CornerRadius = new CornerRadius(6), ClipToBounds = true };
@@ -79,11 +80,12 @@ internal sealed class PdfRedactWindow : Window
         previous.Click += (_, _) => ShowPage(_page - 1);
         var next = PdfEditorWindow.Tool("", null, "Page suivante (Page bas)", compact: true);
         next.Click += (_, _) => ShowPage(_page + 1);
-        _undo = (Button)PdfEditorWindow.Tool("", "Annuler", "Retirer la dernière zone (Ctrl+Z)");
+        _undo = (Button)PdfEditorWindow.Tool("", "Annuler", "Annuler la dernière modification (Ctrl+Z, rétablir : Ctrl+Y)");
         _undo.Click += (_, _) => Undo();
         _clear = (Button)PdfEditorWindow.Tool("", "Vider la page", "Retirer toutes les zones de cette page");
         _clear.Click += (_, _) =>
         {
+            Remember();
             _marks.Remove(_page);
             Refresh();
         };
@@ -97,7 +99,7 @@ internal sealed class PdfRedactWindow : Window
         _maskMode.Click += (_, _) => SetMode(false);
         _blurMode.Click += (_, _) => SetMode(true);
         _detect = (Button)PdfEditorWindow.Tool("", "Détecter", "Repère les données personnelles (pièce d'identité, IBAN, téléphone, e-mail…) et les floute : à vérifier avant d'enregistrer");
-        _detect.Click += async (_, _) => await DetectAsync();
+        _detect.Click += (_, _) => DetectMenu.Show(_detect, async () => await DetectAsync());
         var left = new StackPanel { Orientation = Orientation.Horizontal, Children = { previous, _pageLabel, next } };
         var middle = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Center, Children = { _maskMode, _blurMode, _handMode, _detect } };
         var right = new StackPanel { Orientation = Orientation.Horizontal, Children = { _undo, _clear, save } };
@@ -162,6 +164,10 @@ internal sealed class PdfRedactWindow : Window
             {
                 Undo();
             }
+            else if (e.Key == Key.Y && Keyboard.Modifiers == ModifierKeys.Control)
+            {
+                Redo();
+            }
             else if (e.Key == Key.Escape)
             {
                 Close();
@@ -204,12 +210,13 @@ internal sealed class PdfRedactWindow : Window
                 var page = 0;
                 foreach (var png in Raster.PdfPagesToPng(_path, 200))
                 {
-                    result.AddRange((await PersonalDataScan.FindAsync(png)).Select(r => (page, r)));
+                    result.AddRange((await PersonalDataScan.FindAsync(png, DetectMenu.Chosen)).Select(r => (page, r)));
                     page++;
                 }
 
                 return result;
             });
+            Remember();
             foreach (var list in _marks.Values)
             {
                 list.RemoveAll(z => z.Auto);
@@ -386,6 +393,7 @@ internal sealed class PdfRedactWindow : Window
             var captured = mark;
             remove.Click += (_, _) =>
             {
+                Remember();
                 _marks[_page].Remove(captured);
                 Refresh();
             };
@@ -397,8 +405,8 @@ internal sealed class PdfRedactWindow : Window
 
         var total = _marks.Values.Sum(list => list.Count);
         var pages = _marks.Count(pair => pair.Value.Count > 0);
-        _undo.IsEnabled = _marks.GetValueOrDefault(_page)?.Count > 0;
-        _clear.IsEnabled = _undo.IsEnabled;
+        _undo.IsEnabled = _history.CanUndo;
+        _clear.IsEnabled = _marks.GetValueOrDefault(_page)?.Count > 0;
         _status.Text = total == 0
             ? "Tracez un rectangle sur ce qu'il faut cacher, ou cliquez sur Détecter. Molette : zoom. Survolez une zone et cliquez sur la poubelle pour l'annuler."
             : $"{total} zone{(total > 1 ? "s" : string.Empty)} sur {pages} page{(pages > 1 ? "s" : string.Empty)}. "
@@ -425,13 +433,35 @@ internal sealed class PdfRedactWindow : Window
         return result;
     }
 
+    private Dictionary<int, List<Zone>> Snapshot() => _marks.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
+
+    private void Remember() => _history.Remember(Snapshot());
+
     private void Undo()
     {
-        if (_marks.GetValueOrDefault(_page) is { Count: > 0 } list)
+        if (_history.TryUndo(Snapshot(), out var previous))
         {
-            list.RemoveAt(list.Count - 1);
-            Refresh();
+            Restore(previous);
         }
+    }
+
+    private void Redo()
+    {
+        if (_history.TryRedo(Snapshot(), out var next))
+        {
+            Restore(next);
+        }
+    }
+
+    private void Restore(Dictionary<int, List<Zone>> state)
+    {
+        _marks.Clear();
+        foreach (var (page, zones) in state)
+        {
+            _marks[page] = zones;
+        }
+
+        Refresh();
     }
 
     // ---- Drawing
@@ -456,7 +486,7 @@ internal sealed class PdfRedactWindow : Window
             var list = _marks.GetValueOrDefault(_page) ?? [];
             _trash.Update(e.GetPosition(_canvas), list.Select(z => (
                 new Rect(z.Area.X * _canvas.Width, z.Area.Y * _canvas.Height, z.Area.Width * _canvas.Width, z.Area.Height * _canvas.Height),
-                (Action)(() => { list.Remove(z); Refresh(); }))));
+                (Action)(() => { Remember(); list.Remove(z); Refresh(); }))));
             return;
         }
 
@@ -484,6 +514,7 @@ internal sealed class PdfRedactWindow : Window
             Math.Abs(to.X - from.X) / _canvas.Width, Math.Abs(to.Y - from.Y) / _canvas.Height);
         if (rect.Width > 0.004 && rect.Height > 0.004)
         {
+            Remember();
             if (!_marks.TryGetValue(_page, out var list))
             {
                 _marks[_page] = list = [];
