@@ -1,342 +1,19 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<script>document.documentElement.classList.add('js')</script>
+<script src="boot.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mandarine : convertir, signer, retoucher, ranger tes fichiers sous Windows</title>
-<meta name="description" content="Mandarine est une petite application gratuite pour Windows. Sélectionne un fichier, appuie sur Maj, choisis : convertir, signer un PDF, flouter, renommer. Tout reste sur ton PC.">
+<title>Mandarine, l'application Windows pour convertir, signer, retoucher et ranger tes fichiers</title>
+<meta name="description" content="Mandarine est une petite application gratuite pour Windows. Sélectionne un fichier, appuie sur Maj, choisis une action. Convertir, signer un PDF, flouter, renommer, tout reste sur ton PC.">
 <meta name="theme-color" content="#bfe0f2">
-<meta property="og:title" content="Mandarine : tes fichiers, d'un appui sur Maj">
-<meta property="og:description" content="Convertir, signer, flouter, retoucher, ranger. Gratuit, sans compte, 100 % sur ton PC.">
+<meta property="og:title" content="Mandarine, tes fichiers d'un appui sur Maj">
+<meta property="og:description" content="Convertir, signer, flouter, retoucher, ranger. Gratuit, sans compte, tout reste sur ton PC.">
 <meta property="og:type" content="website">
 <link rel="icon" href="images/icon.png">
 <link rel="preload" href="fonts/fredoka-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/nunito-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>
-@font-face{font-family:Fredoka;font-weight:600;font-display:swap;src:url(fonts/fredoka-latin-600-normal.woff2) format("woff2")}
-@font-face{font-family:Fredoka;font-weight:700;font-display:swap;src:url(fonts/fredoka-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:400;font-display:swap;src:url(fonts/nunito-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:700;font-display:swap;src:url(fonts/nunito-latin-700-normal.woff2) format("woff2")}
-@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
-
-:root{
-  --ink:#261a12; --mute:#6f5d50; --cream:#fff8ef; --line:#f1e2cf;
-  --o:#ff8a2a; --o-d:#d96a12; --sky:#bfe0f2;
-  --yellow:#fff1a8; --peach:#ffd9c2; --mint:#d6f0e0; --blue:#cfe8f7; --pink:#fbd9e3;
-}
-*{box-sizing:border-box;margin:0}
-html{scroll-behavior:smooth;scroll-padding-top:90px}
-body{font:400 18px/1.6 Nunito,system-ui,sans-serif;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-img{max-width:100%;display:block}
-a{color:inherit}
-h1,h2,h3,.brand,.btn{font-family:Fredoka,system-ui,sans-serif}
-.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
-:focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:10px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
-kbd{font:800 .82em Nunito,sans-serif;background:#fff;border:2px solid var(--ink);border-radius:8px;padding:0 8px;box-shadow:0 2px 0 var(--ink)}
-
-/* boutons */
-.btn{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:1.2rem;line-height:1;text-decoration:none;
-  padding:18px 30px;border-radius:999px;background:var(--o);color:var(--ink);
-  box-shadow:0 7px 0 var(--o-d);transition:transform .12s,box-shadow .12s}
-.btn:hover{transform:translateY(2px);box-shadow:0 5px 0 var(--o-d)}
-.btn:active{transform:translateY(7px);box-shadow:0 0 0 var(--o-d)}
-.btn.white{background:#fff;box-shadow:0 7px 0 rgba(38,26,18,.12)}
-.btn.white:hover{box-shadow:0 5px 0 rgba(38,26,18,.12)}
-.btn.sm{font-size:1rem;padding:13px 24px;box-shadow:0 5px 0 var(--o-d)}
-
-/* nav */
-header{position:absolute;inset:0 0 auto;z-index:10}
-nav{display:flex;align-items:center;height:92px;gap:32px}
-.brand{display:flex;align-items:center;gap:10px;font-size:1.7rem;font-weight:700;text-decoration:none;letter-spacing:-.01em}
-.brand img{width:40px;height:40px}
-nav .links{display:flex;align-items:center;gap:30px;margin-left:auto;font-weight:800;font-size:1rem}
-nav .links a:not(.btn){text-decoration:none}
-nav .links a:not(.btn):hover{color:var(--o-d)}
-
-/* hero */
-.hero{position:relative;background:linear-gradient(var(--sky) 0,#d8ecf6 60%,var(--cream) 100%);padding:150px 0 80px;text-align:center;overflow:hidden}
-.cloud{position:absolute;color:#fff;opacity:.85;z-index:0}
-.hero .wrap{position:relative;z-index:1}
-.badge{display:inline-flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:8px 18px 8px 10px;font-weight:800;font-size:.95rem;margin-bottom:26px}
-.badge img{width:30px;height:30px}
-h1{font-size:clamp(2.8rem,7.4vw,5.6rem);line-height:1.02;font-weight:700;letter-spacing:-.02em;max-width:11em;margin:0 auto}
-h1 span{color:var(--o-d)}
-.lead{font-size:1.25rem;color:#4b3a2e;max-width:34em;margin:24px auto 34px}
-.cta{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
-.fine{margin-top:22px;font-size:.95rem;color:#4b3a2e}
-
-/* scène : la roue entourée d'étiquettes */
-.stage{position:relative;max-width:760px;margin:64px auto 0;padding:34px 0}
-.stage .shot{width:min(420px,78%);margin:0 auto;border:3px solid var(--ink);border-radius:30px;box-shadow:8px 8px 0 var(--ink);background:#fff}
-.tag{position:absolute;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border:3px solid var(--ink);border-radius:999px;font:700 1.05rem Fredoka,sans-serif;box-shadow:4px 4px 0 var(--ink);animation:bob 5s ease-in-out infinite}
-.tag.a{left:2%;top:14%;background:var(--yellow);transform:rotate(-7deg)}
-.tag.b{right:0;top:8%;background:var(--pink);transform:rotate(6deg);animation-delay:-1s}
-.tag.c{left:-2%;bottom:20%;background:var(--mint);transform:rotate(5deg);animation-delay:-2s}
-.tag.d{right:2%;bottom:14%;background:var(--peach);transform:rotate(-5deg);animation-delay:-3s}
-.tag.e{left:50%;bottom:-6px;margin-left:-70px;background:#fff;transform:rotate(-2deg);animation-delay:-4s}
-@keyframes bob{50%{translate:0 -9px}}
-.mascot{position:absolute;right:-30px;bottom:-30px;width:130px;rotate:12deg;animation:bob 4s ease-in-out infinite;filter:drop-shadow(0 8px 0 rgba(38,26,18,.12))}
-
-/* titres de section */
-section{padding:96px 0}
-h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;font-weight:700;letter-spacing:-.015em;text-align:center}
-.sub{text-align:center;color:var(--mute);max-width:34em;margin:14px auto 0;font-size:1.15rem}
-.head{margin-bottom:52px}
-
-/* étapes */
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-.step{border-radius:32px;padding:30px 30px 34px;display:flex;flex-direction:column;min-height:330px}
-.step:nth-child(1){background:var(--yellow)}.step:nth-child(2){background:var(--peach)}.step:nth-child(3){background:var(--mint)}
-.step small{font:700 1rem Fredoka,sans-serif;opacity:.75}
-.step h3{font-size:1.9rem;line-height:1.1;margin:6px 0 10px}
-.step p{font-size:1.02rem;color:#4b3a2e}
-.step .big{margin-top:auto;align-self:flex-end;width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
-.step .big .ic{width:42px;height:42px}
-.after{display:flex;align-items:center;gap:36px;margin-top:20px;background:#fff;border:2px solid var(--line);border-radius:32px;padding:26px 34px}
-.after .toastbg{flex:none;width:430px;max-width:100%;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
-.after h3{font-size:1.6rem;margin-bottom:6px}
-.after p{color:var(--mute)}
-
-/* panneaux de fonctions */
-.panel{border-radius:44px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:24px}
-.panel.rev .pics{order:2}
-.panel.sky{background:var(--blue)}.panel.pink{background:var(--pink)}.panel.mint{background:var(--mint)}.panel.yellow{background:var(--yellow)}.panel.peach{background:var(--peach)}
-.panel h3{font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1.1;margin-bottom:12px}
-.panel .kick{display:inline-flex;align-items:center;gap:8px;font:700 1rem Fredoka,sans-serif;background:#fff;border-radius:999px;padding:6px 16px 6px 12px;margin-bottom:16px}
-.panel p{color:#4b3a2e}
-.panel ul{list-style:none;padding:0;margin-top:20px;display:grid;gap:10px}
-.panel li{position:relative;padding-left:34px;font-weight:700;font-size:1rem}
-.panel li .ic{position:absolute;left:0;top:.2em;color:var(--o-d)}
-.pics{display:grid;gap:18px}
-.pics.two{grid-template-columns:1fr 1fr}
-.pics img{width:100%;border:3px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--ink);background:#fff}
-.pics img:nth-child(odd){rotate:-1.5deg}.pics img:nth-child(even){rotate:1.5deg}
-.pics.one img{rotate:1.2deg}
-
-/* section orange */
-.orange{background:var(--o);position:relative;padding:110px 0}
-.orange::before,.orange::after{content:"";position:absolute;left:0;right:0;height:60px;background-size:100% 100%;background-repeat:no-repeat}
-.orange::before{top:-59px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V32C120 6 240 6 360 26s240 30 360 10 240-34 360-16 240 30 360 6v34z' fill='%23ff8a2a'/%3E%3C/svg%3E")}
-.orange::after{bottom:-59px;transform:scaleY(-1);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60V28C140 4 260 10 400 30s260 26 400 6 260-30 380-12 190 22 260 8v40z' fill='%23ff8a2a'/%3E%3C/svg%3E")}
-.orange h2{text-align:left;max-width:9em}
-.orange .intro{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center}
-.orange .intro p{font-size:1.2rem;font-weight:700;max-width:26em}
-.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:56px}
-.priv div{background:#fff;border:3px solid var(--ink);border-radius:28px;padding:28px;box-shadow:6px 6px 0 var(--ink)}
-.priv .ic{width:40px;height:40px;color:var(--o-d);margin-bottom:10px}
-.priv b{display:block;font:700 1.4rem Fredoka,sans-serif;margin-bottom:4px}
-.priv span{color:#4b3a2e;font-size:1rem}
-
-/* formats */
-.chips{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:900px;margin:0 auto}
-.chips span{font:700 1.1rem Fredoka,sans-serif;padding:8px 20px;border:2.5px solid var(--ink);border-radius:999px;box-shadow:3px 3px 0 var(--ink)}
-.chips span:nth-child(5n+1){background:var(--yellow);rotate:-2deg}
-.chips span:nth-child(5n+2){background:var(--peach);rotate:1.5deg}
-.chips span:nth-child(5n+3){background:var(--mint);rotate:-1deg}
-.chips span:nth-child(5n+4){background:var(--blue);rotate:2deg}
-.chips span:nth-child(5n){background:var(--pink);rotate:-1.5deg}
-
-/* FAQ */
-.faq{max-width:780px;margin:0 auto;display:grid;gap:12px}
-details{background:#fff;border:2px solid var(--line);border-radius:26px;padding:0 26px}
-summary{cursor:pointer;font:700 1.2rem Fredoka,sans-serif;padding:20px 0;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px}
-summary::-webkit-details-marker{display:none}
-summary::after{content:"+";color:var(--o);font-size:1.8rem;line-height:1}
-details[open] summary::after{content:"–"}
-details p{color:var(--mute);padding-bottom:22px;font-size:1.02rem}
-
-/* fin */
-.final{text-align:center;padding:40px 0 110px}
-.final img{width:120px;margin:0 auto 18px;animation:bob 4s ease-in-out infinite}
-.final p{color:var(--mute);margin:14px 0 30px}
-.final small{display:block;margin-top:20px;color:var(--mute);font-size:.95rem}
-footer{border-top:2px solid var(--line);padding:30px 0;color:var(--mute);font-size:.95rem}
-footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
-footer a{text-decoration:none;font-weight:700}
-footer a:hover{color:var(--o-d)}
-
-
-/* animation : modifier le texte d'un PDF */
-.pdfdemo{border-radius:20px;overflow:hidden;background:#2b2b2e;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#f3f3f4;rotate:-1deg}
-.ed-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.12);font-size:12.5px}
-.ed-title{font-weight:600;margin-right:auto;display:flex;align-items:center;gap:8px}
-.ed-title img{width:16px;height:16px}
-.ed-bar button{font:600 12px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border:0;border-radius:7px;padding:5px 10px;background:rgba(255,255,255,.08);color:#f3f3f4;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
-.ed-bar button:hover{background:rgba(255,255,255,.16)}
-.ed-bar button:disabled{opacity:.4;cursor:default}
-.ed-bar svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.ed-bar .ed-save{background:#ff9a3d;color:#1d1d1f;transition:transform .2s,background .2s}
-.ed-bar .ed-save.pulse{animation:savepulse .7s}
-@keyframes savepulse{40%{transform:scale(1.12)}}
-.ed-stage{position:relative;padding:18px 18px 22px;background:#3a3a3e}
-.paper{position:relative;background:#fff;color:#1d1d1f;border-radius:4px;padding:22px 26px 26px;box-shadow:0 8px 24px rgba(0,0,0,.4);font:15px/1.5 Georgia,"Times New Roman",serif}
-.paper h4{font:700 13px/1 Georgia,serif;letter-spacing:.12em;margin-bottom:14px;color:#1d1d1f}
-.paper .rule{height:2px;background:#1d1d1f;opacity:.15;margin:0 0 14px}
-.ln{position:relative;margin:0 -8px;padding:2px 8px;border-radius:4px;outline:2px solid transparent;outline-offset:1px;transition:background .15s,outline-color .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
-.ln.hov{outline-color:#ff9a3d;background:rgba(255,154,61,.1)}
-.ln.edit{outline-color:#ff9a3d;background:rgba(255,154,61,.14)}
-.ln.sel .ltx{background:#b3d4fc}
-.ln.ok{animation:okflash .9s}
-@keyframes okflash{0%{background:rgba(47,168,102,.35)}100%{background:rgba(47,168,102,0)}}
-.ln .caret{display:inline-block;width:2px;height:1.05em;background:#1d1d1f;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
-@keyframes blink{50%{opacity:0}}
-.ln:focus{outline-color:#ff9a3d;background:rgba(255,154,61,.14)}
-.paper .sig{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:#6b6b6b}
-.chip{position:absolute;right:30px;top:-12px;display:inline-flex;align-items:center;gap:6px;background:#2fa866;color:#fff;font:700 12px "Segoe UI",sans-serif;padding:4px 10px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.3);scale:0;transition:scale .3s cubic-bezier(.3,1.7,.5,1)}
-.chip.on{scale:1}
-.chip svg{width:12px;height:12px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.fcur{position:absolute;left:0;top:0;width:22px;height:22px;z-index:5;pointer-events:none;transition:translate .85s cubic-bezier(.45,.05,.2,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
-.fcur .rip{position:absolute;left:-9px;top:-9px;width:20px;height:20px;border-radius:50%;border:2px solid #ff9a3d;scale:0;opacity:0}
-.fcur .rip.go{animation:ripple .5s ease-out}
-@keyframes ripple{from{scale:.2;opacity:1}to{scale:2.2;opacity:0}}
-.panel .ed-hint{margin:12px 4px 2px;font-size:12px;color:#b0b1b8;text-align:center}
-.panel .paper p,.paper .ln{color:#1d1d1f}
-.fcur .rip{display:block}
-
-/* le reste de la page, en mouvement */
-.js [data-r]{opacity:0;transition:opacity .75s cubic-bezier(.2,.7,.2,1),translate .75s cubic-bezier(.2,.7,.2,1),scale .6s cubic-bezier(.3,1.4,.5,1);transition-delay:var(--d,0s)}
-.js [data-r=up]{translate:0 34px}
-.js [data-r=left]{translate:-56px 0}
-.js [data-r=right]{translate:56px 0}
-.js [data-r=pop]{scale:.82}
-.js [data-r].in{opacity:1;translate:0 0;scale:1}
-.pbar{position:fixed;left:0;top:0;height:5px;width:100%;transform-origin:left;transform:scaleX(var(--p,0));background:var(--o);z-index:60}
-.hero h1 span{background:linear-gradient(transparent 62%,rgba(255,138,42,.35) 62% 92%,transparent 92%) no-repeat;background-size:0 100%;animation:under 1s .7s cubic-bezier(.3,.7,.3,1) forwards}
-@keyframes under{to{background-size:100% 100%}}
-.cloud{translate:calc(var(--sy,0) * .06px) 0}
-.step{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
-.step:hover{transform:translateY(-8px) rotate(-.8deg)}
-.step .big{transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
-.step:hover .big{transform:rotate(-12deg) scale(1.1)}
-.pics img{transition:scale .3s,rotate .3s}
-.pics img:hover{scale:1.03;rotate:0deg}
-.priv div{transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
-.priv div:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
-.chips span{transition:scale .2s cubic-bezier(.3,1.7,.5,1)}
-.chips span:hover{scale:1.12}
-details{transition:box-shadow .2s,border-color .2s}
-details:hover{border-color:#f3c9a0}
-details[open] p{animation:fadeDown .4s cubic-bezier(.2,.7,.2,1)}
-@keyframes fadeDown{from{opacity:0;translate:0 -8px}}
-.btn{position:relative;overflow:hidden}
-.btn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
-.btn:hover::after{left:130%}
-.panel li{transition:translate .2s}
-.panel li:hover{translate:4px 0}
-@media (prefers-reduced-motion:reduce){.js [data-r]{opacity:1;translate:0 0;scale:1;transition:none}.hero h1 span{animation:none;background-size:100% 100%}.cloud{translate:none}.fcur{display:none}}
-
-/* démo : le vrai panneau de Mandarine sur un faux bureau */
-.try{padding:70px 0 40px}
-.try-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center}
-.try h2{text-align:left}
-.try h2 span{color:var(--o-d)}
-.try .lead2{color:var(--mute);margin:16px 0 24px;font-size:1.12rem}
-.tips{display:grid;gap:10px;margin-bottom:26px;font-weight:700;font-size:.98rem}
-.tips span{display:block;line-height:1.9}
-.progress{margin-top:26px;max-width:320px;font-weight:800;font-size:.95rem}
-.progress .bar{height:12px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;margin-top:8px;overflow:hidden}
-.progress .bar i{display:block;height:100%;width:0;background:var(--o);transition:width .4s}
-
-.desk{position:relative;height:500px;border:3px solid var(--ink);border-radius:32px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;background:linear-gradient(135deg,#ffd9c2 0%,#fbd9e3 45%,#cfe8f7 100%);user-select:none;-webkit-user-select:none;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;transition:background .6s}
-.desk.walls{background:linear-gradient(135deg,#ff9a3d 0%,#ffd08a 55%,#fff1a8 100%)}
-.files{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:1}
-.file{width:88px;padding:6px 4px 5px;border-radius:6px;text-align:center;font-size:12px;line-height:1.2;color:#1d1d1f;text-shadow:0 1px 2px rgba(255,255,255,.8);border:1px solid transparent;position:relative;cursor:default}
-.file.orig{cursor:pointer}
-.file.sel{background:rgba(0,120,215,.24);border-color:rgba(0,120,215,.6)}
-.file.hl{background:rgba(255,154,61,.35);border-color:rgba(255,154,61,.9)}
-.thumb{width:58px;height:58px;margin:0 auto 4px;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:grid;place-items:center;overflow:hidden;position:relative}
-.thumb img{width:40px;height:40px;transition:transform .3s}
-.thumb b{position:absolute;right:3px;bottom:3px;font:800 9px "Segoe UI",sans-serif;letter-spacing:.02em;background:#2b2b2e;color:#fff;border-radius:4px;padding:1px 4px}
-.file span.n{display:block;word-break:break-word}
-.file.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
-@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-.file.out{animation:poof .25s ease-in forwards}
-@keyframes poof{to{transform:scale(.3);opacity:0}}
-.nudge{position:absolute;left:110px;top:34px;z-index:2;display:flex;align-items:center;gap:8px;background:#2b2b2e;color:#f3f3f4;border-radius:12px;padding:7px 12px;font-weight:700;font-size:13px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);animation:bob 2.4s ease-in-out infinite}
-.nudge[hidden]{display:none}
-.nudge::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#2b2b2e}
-.nudge kbd{color:var(--ink)}
-.nudge .key{font-size:12px;padding:0 7px;border-bottom-width:3px}
-@keyframes bob{50%{translate:0 -5px}}
-.task{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(255,255,255,.6);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;gap:8px;z-index:1}
-.task i{width:22px;height:22px;border-radius:6px;background:var(--c)}
-.tray{position:absolute;right:12px;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;color:#1d1d1f}
-.tray img{width:18px;height:18px}
-
-/* le panneau */
-.wpos{position:absolute;left:58%;top:46%;width:340px;transform:translate(-50%,-50%) scale(var(--s,1));display:none;z-index:3}
-.wpos.show{display:block}
-.wheel{transform-origin:170px 170px;will-change:transform,opacity}
-.wcanvas{position:relative;width:340px;height:340px}
-.wcanvas>svg{position:absolute;inset:0;width:340px;height:340px;overflow:visible}
-.wcanvas .backdrop{filter:drop-shadow(0 6px 15px rgba(0,0,0,.22))}
-.sec{cursor:pointer;outline:none}
-.sec .tile{fill:#37373b;stroke:#37373b;stroke-width:9;stroke-linejoin:round}
-.sec .gl{opacity:.82}
-.sec:hover .tile,.sec:focus-visible .tile{fill:#ff9a3d;stroke:#ff9a3d}
-.sec:hover .gl,.sec:focus-visible .gl{opacity:.95}
-.sec:active .tile{fill:#323236;stroke:#323236}
-.sheen{pointer-events:none;stroke-width:9;stroke-linejoin:round}
-.lbl{width:84px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:#f3f3f4;font:600 12px/1.15 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;pointer-events:none}
-.lbl.f{font-size:15px}.lbl.s{font-size:10.5px}
-.lbl svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
-.sec:hover .lbl,.sec:focus-visible .lbl{color:#fff}
-.pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:112px;height:42px;padding:0 14px;border-radius:21px;border:1px solid rgba(255,255,255,.1);background:rgba(55,55,59,.7);color:#f3f3f4;font:600 14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;cursor:pointer;max-width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pill::before{content:"";position:absolute;inset:0;border-radius:21px;background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 60%);pointer-events:none}
-.pill:hover{background:rgba(66,66,71,.85)}
-.pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
-.cap{margin:8px auto 0;width:max-content;max-width:100%;padding:4px 12px;border-radius:12px;background:#2b2b2e;border:1px solid rgba(255,255,255,.2);color:#b0b1b8;font:12.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;text-align:center}
-
-/* la bulle de fin, comme dans l'appli */
-.toast{width:min(360px,calc(100% - 24px));background:#2b2b2e;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 16px;box-shadow:0 6px 28px rgba(0,0,0,.35);color:#f3f3f4;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;text-align:left}
-.desk .toast{position:absolute;right:12px;bottom:52px;z-index:4;display:none;opacity:0}
-.th{display:flex;align-items:flex-start;gap:12px}
-.ti{flex:none;width:34px;height:34px;border-radius:50%;background:#ff9a3d;display:grid;place-items:center;margin-top:2px}
-.ti svg{width:16px;height:16px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.tt{flex:1;min-width:0;line-height:1.35}
-.tt b{display:block;font-size:14.5px;font-weight:600}
-.tt small{display:block;font-size:12.5px;color:#b0b1b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tx{flex:none;border:0;background:none;color:#b0b1b8;cursor:pointer;padding:6px}
-.tx:hover{color:#f3f3f4}
-.tx svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
-.tb{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
-.tb button{font:600 13.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border:0;border-radius:8px;padding:7px 16px;cursor:pointer;background:transparent;color:#f3f3f4}
-.tb button:hover{background:rgba(255,255,255,.1)}
-.tb button.p{background:#ff9a3d;color:#1d1d1f}
-.tb button.p:hover{background:#ffb46e}
-.try-note{margin-top:14px;min-height:1.6em;text-align:center;font-weight:700;color:var(--mute);font-size:.95rem}
-.toastbg{background:linear-gradient(135deg,#fff3e6,#ffd9b8);border-radius:20px;padding:34px 30px 34px 40px;display:flex;justify-content:flex-end}
-@media (max-width:900px){.try-grid{grid-template-columns:1fr}.desk{height:470px}}
-@media (prefers-reduced-motion:reduce){.nudge,.file.pop{animation:none}}
-
-/* avertissement avant téléchargement */
-dialog{border:3px solid var(--ink);border-radius:30px;padding:36px;max-width:520px;width:calc(100% - 32px);background:var(--cream);color:var(--ink);box-shadow:8px 8px 0 var(--ink);margin:auto}
-dialog::backdrop{background:rgba(38,26,18,.5)}
-dialog .ic.big{width:42px;height:42px;color:var(--o-d);margin-bottom:10px}
-dialog h3{font-size:1.8rem;line-height:1.1;margin-bottom:12px}
-dialog p{color:var(--mute);margin-bottom:14px}
-dialog ol{padding-left:22px;margin:0 0 22px;display:grid;gap:6px}
-dialog .row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-dialog .x{background:none;border:0;font:800 1rem Nunito,sans-serif;color:var(--mute);cursor:pointer;padding:12px 8px}
-dialog .x:hover{color:var(--ink)}
-
-@media (max-width:900px){
-  nav .links a:not(.btn){display:none}
-  .hero{padding-top:120px}
-  .steps,.priv,.orange .intro,.panel{grid-template-columns:1fr}
-  .panel{padding:32px 24px;border-radius:32px;gap:32px}
-  .panel.rev .pics{order:0}
-  .after{flex-direction:column;text-align:center}.after .toastbg{width:100%;padding:22px 16px}
-  .tag{font-size:.9rem;padding:7px 13px}
-  .tag.a{left:-2%}.tag.c{left:-3%}
-  .mascot{width:90px;right:-8px}
-  section{padding:68px 0}
-  .orange{padding:80px 0}
-}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" href="site.css">
 </head>
 <body>
 
@@ -349,7 +26,7 @@ dialog .x:hover{color:var(--ink)}
         <a href="#fonctions">Fonctions</a>
         <a href="#prive">Vie privée</a>
         <a href="#faq">Questions</a>
-        <a class="btn sm" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe">Télécharger</a>
+        <a class="btn sm" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" rel="noopener noreferrer">Télécharger</a>
       </div>
     </nav>
   </div>
@@ -358,14 +35,14 @@ dialog .x:hover{color:var(--ink)}
 <main id="top">
 
 <div class="hero">
-  <svg class="cloud" style="left:-40px;top:150px;width:260px" viewBox="0 0 200 70" aria-hidden="true"><path fill="currentColor" d="M30 70a24 24 0 010-48 34 34 0 0166-6 28 28 0 0138 26 22 22 0 01-4 28z"/></svg>
-  <svg class="cloud" style="right:-30px;top:240px;width:220px" viewBox="0 0 200 70" aria-hidden="true"><path fill="currentColor" d="M30 70a24 24 0 010-48 34 34 0 0166-6 28 28 0 0138 26 22 22 0 01-4 28z"/></svg>
+  <svg class="cloud c1" viewBox="0 0 200 70" aria-hidden="true"><path fill="currentColor" d="M30 70a24 24 0 010-48 34 34 0 0166-6 28 28 0 0138 26 22 22 0 01-4 28z"/></svg>
+  <svg class="cloud c2" viewBox="0 0 200 70" aria-hidden="true"><path fill="currentColor" d="M30 70a24 24 0 010-48 34 34 0 0166-6 28 28 0 0138 26 22 22 0 01-4 28z"/></svg>
   <div class="wrap">
     <span class="badge"><img src="images/icon.png" alt="" width="30" height="30">Gratuit, sans compte, pour Windows 10 et 11</span>
     <h1>Tes fichiers, <span>d'un appui</span> sur Maj.</h1>
     <p class="lead">Mandarine convertit, signe, floute, retouche et range tes fichiers sans que tu aies à ouvrir quoi que ce soit. Tu sélectionnes, tu appuies sur <kbd>Maj</kbd>, tu choisis.</p>
     <div class="cta">
-      <a class="btn" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe"><svg class="ic" aria-hidden="true"
+      <a class="btn" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -383,7 +60,7 @@ dialog .x:hover{color:var(--ink)}
 </svg>Télécharger pour Windows</a>
       <a class="btn white" href="#comment">Comment ça marche</a>
     </div>
-    <p class="fine">Version <b id="ver">0.8</b> · s'installe sans droits administrateur · rien d'autre à installer</p>
+    <p class="fine">Version <b id="ver">0.8</b>. S'installe sans droits administrateur, rien d'autre à installer.</p>
 
     <div class="stage">
       <img class="shot" src="images/wheel.gif" alt="La roue de Mandarine tourne de page en page : formats de conversion, puis outils" width="420" height="420">
@@ -475,7 +152,7 @@ dialog .x:hover{color:var(--ink)}
   <div class="wrap try-grid">
     <div>
       <h2>Essaie la roue, <span>tout de suite</span></h2>
-      <p class="lead2">C'est le vrai panneau de Mandarine sur un faux bureau. Ton fichier est sélectionné : ouvre la roue, choisis une action, regarde ce qui arrive à côté.</p>
+      <p class="lead2">C'est le vrai panneau de Mandarine sur un faux bureau. Ton fichier est déjà sélectionné. Ouvre la roue, choisis une action et regarde ce qui arrive à côté.</p>
       <div class="tips">
         <span><kbd>Maj</kbd> ou <kbd>Alt</kbd> ouvrent la roue, puis tournent la page</span>
         <span><kbd>1</kbd> à <kbd>8</kbd> choisissent une action, <kbd>Échap</kbd> ferme</span>
@@ -503,7 +180,7 @@ dialog .x:hover{color:var(--ink)}
           <div class="th"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tt"><b id="tt"></b><small id="ts"></small></div><button class="tx" type="button" id="tclose" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>
           <div class="tb" id="tb"><button type="button" id="tundo">Annuler</button><button class="p" type="button" id="topen">Ouvrir</button></div>
         </div>
-        <div class="task"><i style="--c:#ffd9c2"></i><i style="--c:#cfe8f7"></i><i style="--c:#d6f0e0"></i><i style="--c:#fff1a8"></i><span class="tray"><img src="images/icon.png" alt="" width="18" height="18">09:41</span></div>
+        <div class="task"><i></i><i></i><i></i><i></i><span class="tray"><img src="images/icon.png" alt="" width="18" height="18">09:41</span></div>
       </div>
       <p class="try-note" id="note" aria-live="polite"></p>
     </div>
@@ -517,7 +194,7 @@ dialog .x:hover{color:var(--ink)}
       <p class="sub">Mandarine reste discrète dans la zone de notification. La roue apparaît quand tu en as besoin, puis disparaît.</p>
     </div>
     <div class="steps">
-      <div class="step"><small>01</small><h3>Sélectionne</h3><p>Un ou plusieurs fichiers, dans l'Explorateur ou sur le Bureau : image, PDF, données, archive, dossier.</p><span class="big"><svg class="ic" aria-hidden="true"
+      <div class="step"><small>01</small><h3>Sélectionne</h3><p>Un ou plusieurs fichiers, dans l'Explorateur ou sur le Bureau. Image, PDF, données, archive ou dossier.</p><span class="big"><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -535,7 +212,7 @@ dialog .x:hover{color:var(--ink)}
   <path d="M7.2 2.2 8 5.1" />
   <path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" />
 </svg></span></div>
-      <div class="step"><small>02</small><h3>Appuie sur Maj</h3><p>La roue s'ouvre sous le curseur. Tu préfères le clic droit ou <kbd>Ctrl</kbd>+<kbd>Maj</kbd>+<kbd>Espace</kbd> ? Ça marche aussi.</p><span class="big"><svg class="ic" aria-hidden="true"
+      <div class="step"><small>02</small><h3>Appuie sur Maj</h3><p>La roue s'ouvre sous le curseur. Tu préfères le clic droit ou <kbd>Ctrl Maj Espace</kbd> ? Ça marche aussi.</p><span class="big"><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -574,20 +251,20 @@ dialog .x:hover{color:var(--ink)}
 </svg></span></div>
     </div>
     <div class="after">
-      <div class="toastbg"><div class="toast static" style="position:static"><div class="th"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tt"><b>Converti en JPG</b><small>paysage.png → paysage.jpg</small></div><span class="tx" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></span></div><div class="tb"><button type="button" tabindex="-1">Annuler</button><button class="p" type="button" tabindex="-1">Ouvrir</button></div></div></div>
+      <div class="toastbg"><div class="toast static"><div class="th"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tt"><b>Converti en JPG</b><small>paysage.png → paysage.jpg</small></div><span class="tx" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></span></div><div class="tb"><button type="button" tabindex="-1">Annuler</button><button class="p" type="button" tabindex="-1">Ouvrir</button></div></div></div>
       <div>
         <h3>L'original ne bouge jamais.</h3>
-        <p>Le résultat arrive à côté, sans jamais écraser un fichier existant. Une bulle te dit ce qui s'est passé, avec <b>Ouvrir</b> et <b>Annuler</b> : un clic et le fichier créé part à la corbeille.</p>
+        <p>Le résultat arrive à côté, sans jamais écraser un fichier existant. Une bulle te dit ce qui s'est passé, avec <b>Ouvrir</b> et <b>Annuler</b>. Un clic et le fichier créé part à la corbeille.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section id="fonctions" style="padding-top:20px">
+<section id="fonctions" class="tight">
   <div class="wrap">
     <div class="head">
       <h2>Ce que ça sait faire</h2>
-      <p class="sub">Les choses qu'on fait vraiment avec ses fichiers, pas un couteau suisse de plus à apprendre.</p>
+      <p class="sub">Ce qu'on fait vraiment avec ses fichiers, sans rien à apprendre.</p>
     </div>
 
     <div class="panel sky">
@@ -606,8 +283,8 @@ dialog .x:hover{color:var(--ink)}
               <p class="ln" data-orig="Caution : 1 700 €"><span class="ltx">Caution : 1 700 €</span></p>
               <div class="sig"><span>Fait à Lyon</span><span>Signature</span></div>
             </div>
-            <div class="fcur" id="fcur" style="opacity:0" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
-            <p class="ed-hint" id="ed-hint">Regarde : le curseur clique une ligne et la réécrit.</p>
+            <div class="fcur" id="fcur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+            <p class="ed-hint" id="ed-hint">Le curseur clique une ligne et la réécrit.</p>
           </div>
         </div>
       </div>
@@ -629,7 +306,7 @@ dialog .x:hover{color:var(--ink)}
   <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
 </svg>Modifier</span>
         <h3>Modifier le texte d'un PDF, écrire sur une image</h3>
-        <p>Clique une ligne d'un PDF et tape : le texte change, sans repasser par Word. Même un PDF scanné : Windows relit la page, les lignes deviennent modifiables. L'animation le fait toute seule, puis c'est à toi.</p>
+        <p>Clique une ligne d'un PDF et tape, le texte change. Pas besoin de repasser par Word. Même un PDF scanné se modifie, Windows relit la page. L'animation le fait toute seule, puis c'est à toi.</p>
         <ul>
           <li><svg class="ic" aria-hidden="true"
  
@@ -676,7 +353,7 @@ dialog .x:hover{color:var(--ink)}
 >
   <path d="M9 14 4 9l5-5" />
   <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
-</svg>Ctrl+Z et Ctrl+Y partout, même pour un texte tapé</li>
+</svg>Annuler et rétablir partout, même pour un texte tapé</li>
         </ul>
       </div>
     </div>
@@ -892,7 +569,7 @@ dialog .x:hover{color:var(--ink)}
   <path d="m9 12 2 2 4-4" />
 </svg>Vie privée</span>
         <h3>Masquer pour de vrai</h3>
-        <p>Trace un rectangle sur un nom, une adresse, un montant. Les pages sont recréées à partir d'une image où le noir est déjà peint : <b>le texte dessous n'existe plus</b>. Impossible de le copier ou de le retrouver.</p>
+        <p>Trace un rectangle sur un nom, une adresse, un montant. Les pages sont recréées à partir d'une image où le noir est déjà peint. <b>Le texte dessous n'existe plus</b>, impossible de le copier ou de le retrouver.</p>
         <ul>
           <li><svg class="ic" aria-hidden="true"
  
@@ -1052,7 +729,7 @@ dialog .x:hover{color:var(--ink)}
   <path d="M7 16h6" />
 </svg>Texte et OCR</span>
         <h3>Rendre un scan cherchable</h3>
-        <p>Un PDF scanné est une simple image : impossible d'y chercher un mot. « PDF cherchable » lit le texte avec la reconnaissance de Windows, sur ton PC, et l'ajoute invisible par-dessus. Même aspect, mais <kbd>Ctrl</kbd>+<kbd>F</kbd> fonctionne.</p>
+        <p>Un PDF scanné n'est qu'une image, impossible d'y chercher un mot. « PDF cherchable » lit le texte avec la reconnaissance de Windows, sur ton PC, et l'ajoute en invisible par-dessus. Même aspect, mais <kbd>Ctrl F</kbd> fonctionne.</p>
         <ul>
           <li><svg class="ic" aria-hidden="true"
  
@@ -1101,7 +778,7 @@ dialog .x:hover{color:var(--ink)}
 >
   <path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1" />
   <path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1" />
-</svg>JSON, YAML, XML, CSV, Markdown, HTML : on passe de l'un à l'autre</li>
+</svg>Passe de JSON à YAML, XML, CSV, Markdown ou HTML</li>
         </ul>
       </div>
     </div>
@@ -1112,7 +789,7 @@ dialog .x:hover{color:var(--ink)}
   <div class="wrap">
     <div class="intro">
       <h2>Tout reste sur ton PC</h2>
-      <p>Conversions, retouches, masquage, résumé, reconnaissance du texte : rien ne part sur Internet. Mandarine ne se connecte que pour chercher une mise à jour.</p>
+      <p>Ni conversion, ni retouche, ni masquage, ni lecture du texte ne passe par Internet. Mandarine ne se connecte que pour chercher une mise à jour.</p>
     </div>
     <div class="priv">
       <div><svg class="ic" aria-hidden="true"
@@ -1167,7 +844,7 @@ dialog .x:hover{color:var(--ink)}
   <path d="m18 16 4-4-4-4" />
   <path d="m6 8-4 4 4 4" />
   <path d="m14.5 4-5 16" />
-</svg><b>Code public</b><span>Open source, licence MIT. Tu peux tout vérifier sur GitHub.</span></div>
+</svg><b>Code public</b><span>Open source sous licence MIT. Tu peux tout vérifier sur GitHub.</span></div>
     </div>
   </div>
 </section>
@@ -1176,7 +853,7 @@ dialog .x:hover{color:var(--ink)}
   <div class="wrap">
     <div class="head">
       <h2>Les formats</h2>
-      <p class="sub">Tout est fait par Mandarine elle-même : rien d'autre à installer.</p>
+      <p class="sub">Tout est fait par Mandarine elle-même, rien d'autre à installer.</p>
     </div>
     <div class="chips" aria-label="Formats pris en charge">
       <span>PNG</span><span>JPG</span><span>WebP</span><span>AVIF</span><span>GIF</span><span>TIFF</span><span>ICO</span><span>JXL</span><span>PDF</span><span>HEIC</span><span>PSD</span><span>SVG</span><span>RAW</span><span>BMP</span><span>JSON</span><span>YAML</span><span>XML</span><span>CSV</span><span>TSV</span><span>Markdown</span><span>HTML</span><span>ZIP</span><span>TAR</span><span>GZ</span><span>7Z</span><span>RAR</span>
@@ -1184,15 +861,16 @@ dialog .x:hover{color:var(--ink)}
   </div>
 </section>
 
-<section id="faq" style="padding-top:20px">
+<section id="faq" class="tight">
   <div class="wrap">
     <div class="head"><h2>Questions</h2></div>
     <div class="faq">
-      <details><summary>Mes fichiers d'origine sont-ils modifiés ?</summary><p>Non. Chaque résultat est un nouveau fichier à côté de l'original (<i>photo - recadrée.jpg</i>, <i>contrat - masqué.pdf</i>). Deux exceptions que tu déclenches toi-même : l'éditeur de PDF et le renommage en masse, qui est annulable.</p></details>
-      <details><summary>Windows affiche « Windows a protégé votre PC » ou parle de virus</summary><p>C'est un faux positif : l'exécutable n'est pas encore signé numériquement, le certificat arrive bientôt. Clique sur « Informations complémentaires », puis « Exécuter quand même ». Le code est entièrement public sur GitHub.</p></details>
+      <details><summary>Mes fichiers d'origine sont-ils modifiés ?</summary><p>Non. Chaque résultat est un nouveau fichier à côté de l'original, par exemple <i>photo - recadrée.jpg</i>. Seuls l'éditeur de PDF et le renommage en masse touchent aux fichiers, et le renommage s'annule.</p></details>
+      <details><summary>Windows affiche « Windows a protégé votre PC » ou parle de virus</summary><p>C'est un faux positif. L'exécutable n'est pas encore signé numériquement, le certificat arrive bientôt. Clique sur « Informations complémentaires », puis « Exécuter quand même ». Le code est entièrement public sur GitHub.</p></details>
       <details><summary>Comment annuler une conversion ?</summary><p>Avec le bouton Annuler de la bulle, ou depuis le menu de l'icône. Les fichiers supprimés vont à la corbeille, jamais effacés pour de bon.</p></details>
       <details><summary>Faut-il installer .NET ou autre chose ?</summary><p>Non. L'application est autonome. Une version zip portable existe aussi (x64 et ARM), sans installation ni mise à jour automatique.</p></details>
-      <details><summary>Le masquage de PDF est-il sûr ?</summary><p>Oui : les pages touchées sont recréées à partir d'une image où le noir est peint, donc le texte dessous n'existe plus. Contrepartie : ces pages deviennent des images.</p></details>
+      <details><summary>Comment vérifier mon téléchargement ?</summary><p>Chaque version publie ses empreintes dans le fichier <i>SHA256SUMS.txt</i> sur <a href="https://github.com/ImEr0z/mandarine/releases/latest" rel="noopener noreferrer">la page des versions</a>. Dans PowerShell, la commande <i>Get-FileHash MandarineApp-win-Setup.exe</i> doit afficher la même empreinte.</p></details>
+      <details><summary>Le masquage de PDF est-il sûr ?</summary><p>Oui. Les pages touchées sont recréées à partir d'une image où le noir est peint, donc le texte dessous n'existe plus. Seule contrepartie, ces pages deviennent des images.</p></details>
       <details><summary>Et l'audio, la vidéo, Word ?</summary><p>Pas dans cette version : ils demandent FFmpeg ou LibreOffice, et Mandarine fonctionne volontairement sans rien installer à côté.</p></details>
     </div>
   </div>
@@ -1201,8 +879,8 @@ dialog .x:hover{color:var(--ink)}
 <div class="final wrap">
   <img src="images/icon.png" alt="" width="120" height="120">
   <h2>Prête à tourner ?</h2>
-  <p>Deux minutes pour l'installer, gratuit.</p>
-  <a class="btn" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe"><svg class="ic" aria-hidden="true"
+  <p>Deux minutes pour l'installer, et c'est gratuit.</p>
+  <a class="btn" data-dl href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" rel="noopener noreferrer"><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
   width="24"
@@ -1218,329 +896,33 @@ dialog .x:hover{color:var(--ink)}
   <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
   <path d="m7 10 5 5 5-5" />
 </svg>Télécharger pour Windows</a>
-  <small>Windows 10 et 11 · <a href="https://github.com/ImEr0z/mandarine/releases/latest">toutes les versions (zip portable, ARM)</a></small>
+  <small>Windows 10 et 11. <a href="https://github.com/ImEr0z/mandarine/releases/latest" rel="noopener noreferrer">Toutes les versions</a>, avec le zip portable et la version ARM.</small>
 </div>
 
 </main>
 
 <footer>
   <div class="wrap">
-    <span>Mandarine · licence MIT</span>
-    <span><a href="https://github.com/ImEr0z/mandarine">Code source</a> · <a href="https://github.com/ImEr0z/mandarine/releases">Versions</a> · <a href="https://github.com/ImEr0z/mandarine/issues">Signaler un problème</a></span>
+    <span>Mandarine, licence MIT</span>
+    <div class="flinks"><a href="https://github.com/ImEr0z/mandarine" rel="noopener noreferrer">Code source</a><a href="https://github.com/ImEr0z/mandarine/releases" rel="noopener noreferrer">Versions</a><a href="https://github.com/ImEr0z/mandarine/issues" rel="noopener noreferrer">Signaler un problème</a></div>
   </div>
 </footer>
 
 <dialog id="warn" aria-labelledby="warn-t">
   <svg class="ic big" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>
   <h3 id="warn-t">Windows va peut-être râler</h3>
-  <p>Mandarine n'a pas encore de certificat de signature : Windows peut afficher « Windows a protégé votre PC », voire signaler un virus. C'est un faux positif. Le certificat est en route, et le code est entièrement public sur GitHub.</p>
-  <p>Si ça arrive :</p>
+  <p>Mandarine n'a pas encore de certificat de signature. Windows peut donc afficher « Windows a protégé votre PC », voire signaler un virus. C'est un faux positif, le certificat est en route et le code est entièrement public sur GitHub.</p>
+  <p>Si ça arrive, deux clics suffisent.</p>
   <ol>
     <li>Clique sur <b>Informations complémentaires</b></li>
     <li>Puis sur <b>Exécuter quand même</b></li>
   </ol>
   <div class="row">
-    <a class="btn" id="warn-go" href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe">J'ai compris, télécharger</a>
+    <a class="btn" id="warn-go" href="https://github.com/ImEr0z/mandarine/releases/latest/download/MandarineApp-win-Setup.exe" rel="noopener noreferrer">J'ai compris, télécharger</a>
     <button class="x" type="button" id="warn-x">Annuler</button>
   </div>
 </dialog>
 
-<script>
-// Affiche la dernière version publiée ; en cas d'échec, le texte par défaut reste.
-fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(j => { document.getElementById('ver').textContent = String(j.tag_name).replace(/^v/, ''); })
-  .catch(() => {});
-// Démo interactive : le panneau de Mandarine, ses animations et sa bulle de fin.
-(() => {
-  const ICONS = {"zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\" /><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","maximize-2":"<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />","minimize-2":"<path d=\"m14 10 7-7\" /><path d=\"M20 10h-6V4\" /><path d=\"m3 21 7-7\" /><path d=\"M4 14h6v6\" />","circle-user-round":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\" /><circle cx=\"12\" cy=\"11\" r=\"4\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />","flip-horizontal-2":"<path d=\"M10 12H8\" /><path d=\"M16 12h-2\" /><path d=\"M22 12h-2\" /><path d=\"M4 12H2\" /><path d=\"M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z\" /><path d=\"M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z\" />","contrast":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 18a6 6 0 0 0 0-12z\" />","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /><path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","crop":"<path d=\"M6 2v14a2 2 0 0 0 2 2h14\" /><path d=\"M18 22V8a2 2 0 0 0-2-2H2\" />","pen-line":"<path d=\"M13 21h8\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","braces":"<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\" /><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />"};
-  const $ = id => document.getElementById(id);
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const T = (title, g, suffix, fx) => ({ kind: 'tool', t: title, g, suffix, fx });
-  const E = (title, g) => ({ kind: 'editor', t: title, g });
-  const C = (title, ext) => ({ kind: 'convert', t: title, ext });
-  const PAGES = [
-    { name: 'Convertir', acts: [C('PNG', 'png'), C('JPG', 'jpg'), C('PDF', 'pdf'), C('WEBP', 'webp'), C('AVIF', 'avif'), C('GIF', 'gif'), C('BMP', 'bmp'), C('TIFF', 'tiff')] },
-    { name: 'Outils', acts: [
-      T('Réduire de 50 %', 'zoom-out', '50%', s => s.scale *= .65), T('Max 1920 px', 'maximize-2', '1920px'), T('Compresser', 'minimize-2', 'compressée'),
-      T('Icône 512 px', 'circle-user-round', 'icône', s => s.round = 1), T('Sans métadonnées', 'shield-check', 'sans métadonnées'),
-      T('Pivoter à droite', 'rotate-cw', 'pivotée', s => s.rot += 90), T('Pivoter à gauche', 'rotate-ccw', 'pivotée', s => s.rot -= 90), T('Miroir', 'flip-horizontal-2', 'miroir', s => s.flip *= -1)] },
-    { name: 'Outils', acts: [
-      T('Noir et blanc', 'contrast', 'noir et blanc', s => s.gray = 1), T('Rogner automatiquement', 'scan', 'rognée', s => s.scale *= 1.25),
-      E('Recadrer', 'crop'), E('Annoter', 'pen-line'), E('Flouter / masquer', 'eye-off'), E('Ajuster / redresser', 'sliders-horizontal'),
-      { kind: 'b64', t: 'Copier en Base64', g: 'braces' }, { kind: 'wall', t: 'Mettre en fond d\'écran', g: 'image' }] },
-  ];
-  const TOTAL = PAGES.reduce((n, p) => n + p.acts.length, 0);
-  const desc = a => a.kind === 'convert' ? `Convertir en ${a.t}` : a.t;
-
-  const desk = $('desk'), wpos = $('wpos'), wheel = $('wheel'), secs = $('wsecs'), pill = $('pill'), cap = $('cap'),
-        toast = $('toast'), files = $('files'), orig = $('orig'), nudge = $('nudge'), note = $('note'), turnBtn = $('turn');
-  let page = 0, open = false, busy = false, hinted = null, tried = new Set(), results = [], toastTimer, last = null;
-  const SIZE = '2,4 Mo';
-
-  // ---- Géométrie : secteur annulaire à coins arrondis, comme WheelSegment.cs ----
-  const CX = 170, R1 = 66, R2 = 166, INSET = 4.5, EDGE = 7;
-  const pt = (r, d) => { const a = d * Math.PI / 180; return [+(CX + r * Math.cos(a)).toFixed(2), +(CX + r * Math.sin(a)).toFixed(2)]; };
-  const shift = r => Math.asin(Math.min(1, EDGE / r)) * 180 / Math.PI;
-  function sector(start, sweep) {
-    const end = start + sweep, a1 = R1 + INSET, a2 = R2 - INSET, big = sweep - 2 * shift(a2) > 180 ? 1 : 0;
-    const [p, q] = pt(a2, start + shift(a2)), [r, s] = pt(a2, end - shift(a2)), [u, v] = pt(a1, end - shift(a1)), [w, x] = pt(a1, start + shift(a1));
-    return `M${p} ${q}A${a2} ${a2} 0 ${big} 1 ${r} ${s}L${u} ${v}A${a1} ${a1} 0 ${big} 0 ${w} ${x}Z`;
-  }
-  const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
-
-  function render() {
-    const acts = PAGES[page].acts, sweep = 360 / acts.length;
-    secs.innerHTML = acts.map((a, i) => {
-      const start = -90 - sweep / 2 + i * sweep, d = sector(start, sweep), [lx, ly] = pt((R1 + R2) / 2, start + sweep / 2);
-      const body = a.kind === 'convert' ? `<div class="lbl f">${a.t}</div>` : `<div class="lbl${a.t.length > 9 ? ' s' : ''}">${icon(a.g)}<span>${a.t}</span></div>`;
-      return `<g class="sec" role="button" tabindex="0" data-i="${i}" aria-label="${i + 1}. ${desc(a)}"><g class="gl"><path class="tile" d="${d}"/></g><path class="sheen" d="${d}" fill="url(#sh)" stroke="url(#sh)"/><foreignObject x="${lx - 42}" y="${ly - 35}" width="84" height="70">${body}</foreignObject></g>`;
-    }).join('');
-    hint(null);
-  }
-  function hint(a) {
-    hinted = a;
-    pill.textContent = a ? a.t : SIZE;
-    cap.textContent = a ? desc(a) : `${PAGES[page].name} · page ${page + 1}/${PAGES.length} · Maj : page suivante`;
-  }
-  secs.addEventListener('mouseover', e => { const g = e.target.closest('.sec'); if (g) hint(PAGES[page].acts[+g.dataset.i]); });
-  secs.addEventListener('mouseout', e => { if (e.target.closest('.sec') && !e.relatedTarget?.closest?.('.sec')) hint(null); });
-  secs.addEventListener('focusin', e => { const g = e.target.closest('.sec'); if (g) hint(PAGES[page].acts[+g.dataset.i]); });
-  secs.addEventListener('focusout', () => hint(null));
-  secs.addEventListener('click', e => { const g = e.target.closest('.sec'); if (g) run(+g.dataset.i); });
-  secs.addEventListener('keydown', e => { const g = e.target.closest('.sec'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(+g.dataset.i); } });
-  pill.addEventListener('click', turn);
-
-  // ---- Animations (mêmes durées et courbes que ConverterPanel.xaml.cs) ----
-  const EASE_OUT = 'cubic-bezier(.215,.61,.355,1)', EASE_IN = 'cubic-bezier(.55,.055,.675,.19)', EASE_INOUT = 'cubic-bezier(.645,.045,.355,1)';
-  function openWheel(byKey) {
-    if (open || busy) return;
-    open = true; page = 0; render(); nudge.hidden = true; orig.classList.add('sel');
-    wpos.classList.add('show'); turnBtn.textContent = 'Page suivante'; note.textContent = '';
-    if (!calm) wheel.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 340, easing: EASE_OUT });
-    if (byKey) pill.focus({ preventScroll: true });
-  }
-  // Un petit rebond (il gonfle un peu), puis il rétrécit jusqu'à disparaître.
-  function closeWheel(done) {
-    if (!open) return;
-    open = false; turnBtn.textContent = 'Ouvrir la roue';
-    const finish = () => { wpos.classList.remove('show'); wheel.getAnimations().forEach(x => x.cancel()); done && done(); };
-    if (calm) return finish();
-    wheel.style.pointerEvents = 'none';
-    wheel.animate([
-      { transform: 'scale(1)', opacity: 1, offset: 0, easing: EASE_OUT },
-      { transform: 'scale(1.07)', opacity: 1, offset: 90 / 320, easing: EASE_INOUT },
-      { transform: 'scale(0)', opacity: 1, offset: 230 / 320, easing: EASE_IN },
-      { transform: 'scale(0)', opacity: 0, offset: 1 }], { duration: 320, fill: 'forwards' });
-    setTimeout(() => { wheel.style.pointerEvents = ''; finish(); }, 330);
-  }
-  function turn() {
-    if (!open) return openWheel();
-    if (busy) return;
-    page = (page + 1) % PAGES.length; render();
-  }
-
-  // ---- Résultat : fichier créé à côté, bulle de fin ----
-  const stateFresh = () => ({ rot: 0, flip: 1, scale: 1, gray: 0, round: 0 });
-  function addFile(name, ext, st) {
-    const el = document.createElement('div');
-    el.className = 'file hl pop';
-    const tf = `rotate(${st.rot}deg) scaleX(${st.flip}) scale(${st.scale})`;
-    el.innerHTML = `<div class="thumb" style="${st.round ? 'border-radius:50%' : ''}"><img src="images/icon.png" alt="" style="transform:${tf};filter:${st.gray ? 'grayscale(1)' : 'none'}"><b>${ext.toUpperCase()}</b></div><span class="n"></span>`;
-    el.querySelector('.n').textContent = name;
-    files.append(el); setTimeout(() => el.classList.remove('hl'), 1400);
-    results.push(el);
-    while (results.length > 3) removeFile(results[0]);
-    return el;
-  }
-  function removeFile(el) { results = results.filter(x => x !== el); el.classList.add('out'); setTimeout(() => el.remove(), 260); }
-
-  function showToast(title, sub, { open: onOpen, undo, buttons = true } = {}) {
-    clearTimeout(toastTimer);
-    $('tt').textContent = title; $('ts').textContent = sub;
-    $('tb').style.display = buttons && (onOpen || undo) ? '' : 'none';
-    $('tundo').style.display = undo ? '' : 'none';
-    $('topen').style.display = onOpen ? '' : 'none';
-    $('tundo').onclick = undo || null; $('topen').onclick = onOpen || null;
-    toast.style.display = 'block';
-    if (!calm) toast.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 180, easing: EASE_OUT });
-    toast.style.opacity = 1;
-    armToast(7000);
-  }
-  function armToast(ms) { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms); }
-  function hideToast() {
-    clearTimeout(toastTimer);
-    if (calm || toast.style.display === 'none') { toast.style.display = 'none'; return; }
-    toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = () => { toast.style.display = 'none'; };
-    toast.style.opacity = 0;
-    setTimeout(() => { toast.style.display = 'none'; }, 200);
-  }
-  toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
-  toast.addEventListener('mouseleave', () => armToast(2500));
-  $('tclose').onclick = hideToast;
-
-  let stem = 'photo';
-  function run(i) {
-    if (!open || busy) return;
-    const a = PAGES[page].acts[i]; busy = true; last = null;
-    tried.add(page + ':' + i);
-    $('count').textContent = `${tried.size} / ${TOTAL} actions essayées` + (tried.size === TOTAL ? ' : bravo, tu as tout vu !' : '');
-    $('pbar').style.width = tried.size / TOTAL * 100 + '%';
-    closeWheel(() => {});
-    setTimeout(() => { busy = false; outcome(a); }, calm ? 0 : 340);
-  }
-  function outcome(a) {
-    if (a.kind === 'convert' || a.kind === 'tool') {
-      const st = stateFresh(); if (a.fx) a.fx(st);
-      const ext = a.kind === 'convert' ? a.ext : 'png';
-      const name = a.kind === 'convert' ? `${stem}${ext === 'png' ? ' (2)' : ''}.${ext}` : `${stem} - ${a.suffix}.png`;
-      const el = addFile(name, ext, st);
-      const title = a.kind === 'convert' ? `Converti en ${a.t}` : `${a.t} : terminé`;
-      showToast(title, `photo.png → ${name}`, {
-        open: () => { hideToast(); el.classList.add('hl'); note.textContent = 'Dans Mandarine, le fichier s\'ouvre avec ton appli habituelle.'; setTimeout(() => { el.classList.remove('hl'); note.textContent = ''; }, 2600); },
-        undo: () => { removeFile(el); showToast('Conversion annulée', '1 élément placé dans la corbeille.', { buttons: false }); armToast(3000); },
-      });
-    } else if (a.kind === 'editor') {
-      showToast(`${a.t}`, 'Ici, une fenêtre d\'édition s\'ouvre sur ton image.', { buttons: false });
-    } else if (a.kind === 'b64') {
-      showToast('Copié dans le presse-papiers', 'L\'image, en Base64, prête à coller.', { buttons: false });
-    } else {
-      desk.classList.add('walls'); showToast('Mettre en fond d\'écran : terminé', 'Le bureau prend les couleurs de la mandarine.', { buttons: false });
-      setTimeout(() => desk.classList.remove('walls'), 5000);
-    }
-    last = null; hint(null);
-  }
-
-  // ---- Interactions globales ----
-  const visible = () => { const r = $('essai').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
-  addEventListener('keydown', e => {
-    if (!visible() || e.ctrlKey || e.metaKey || document.getElementById('warn').open) return;
-    if ((e.key === 'Shift' || e.key === 'Alt') && !e.repeat) { e.preventDefault(); open ? turn() : openWheel(true); }
-    else if (open && /^[1-8]$/.test(e.key) && !e.altKey) run(+e.key - 1);
-    else if (open && e.key === 'Escape') closeWheel();
-  });
-  orig.addEventListener('click', e => { e.stopPropagation(); openWheel(); });
-  turnBtn.addEventListener('click', turn);
-  desk.addEventListener('click', e => { if (open && !wpos.contains(e.target)) closeWheel(); });
-
-  // Le panneau garde sa taille réelle ; sur un petit écran on le réduit.
-  const fit = () => { const w = desk.clientWidth; wpos.style.setProperty('--s', Math.min(1, (w - 24) / 340)); wpos.style.left = w < 520 ? '50%' : '58%'; };
-  new ResizeObserver(fit).observe(desk); fit();
-  render();
-})();
-
-// Animation : un curseur clique une ligne du PDF, la remplace, valide, puis annule. Ensuite, c'est à toi.
-(() => {
-  const root = document.getElementById('pdfdemo');
-  if (!root) return;
-  const $ = id => document.getElementById(id);
-  const stage = $('ed-stage'), cur = $('fcur'), rip = cur.querySelector('.rip'), chip = $('chip'), undoB = $('ed-undo'), saveB = $('ed-save'),
-        hintEl = $('ed-hint'), lines = [...root.querySelectorAll('.ln')];
-  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const EDITS = [[1, 'Loyer mensuel : 920 €'], [2, 'Date d\'entrée : 1er avril 2026'], [3, 'Caution : 1 840 €']];
-  const CANCEL = Symbol('cancel');
-  let run = 0, user = false, playing = false, inView = false, n = 0;
-
-  const alive = id => id === run && !user && inView;
-  const sleep = (ms, id) => new Promise((res, rej) => setTimeout(() => (alive(id) ? res() : rej(CANCEL)), ms));
-  const txt = ln => ln.querySelector('.ltx');
-  const caret = (ln, on) => { ln.querySelector('.caret')?.remove(); if (on) { const c = document.createElement('i'); c.className = 'caret'; ln.append(c); } };
-  const pos = (el, dx, dy) => { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - s.left + r.width * dx, r.top - s.top + r.height * dy]; };
-  const reset = () => {
-    lines.forEach(l => { txt(l).textContent = l.dataset.orig; l.className = 'ln'; caret(l, false); });
-    chip.classList.remove('on'); saveB.classList.remove('pulse');
-  };
-
-  async function play() {
-    if (playing || user || calm) return;
-    playing = true; const id = ++run;
-    try {
-      while (true) {
-        reset();
-        const [i, text] = EDITS[n++ % EDITS.length], ln = lines[i];
-        cur.style.transition = 'none'; cur.style.opacity = 1;
-        cur.style.translate = `${stage.clientWidth - 30}px ${stage.clientHeight - 20}px`; void cur.offsetWidth; cur.style.transition = '';
-        await sleep(500, id);
-        let [x, y] = pos(lines[0], .45, .5); cur.style.translate = `${x}px ${y}px`; await sleep(900, id);
-        lines[0].classList.add('hov'); await sleep(350, id); lines[0].classList.remove('hov');
-        [x, y] = pos(ln, .6, .55); cur.style.translate = `${x}px ${y}px`; await sleep(900, id);
-        ln.classList.add('hov'); await sleep(450, id);
-        const tap = async () => { rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go'); cur.animate([{ scale: 1 }, { scale: .8 }, { scale: 1 }], { duration: 180 }); await sleep(240, id); };
-        await tap(); ln.classList.remove('hov'); ln.classList.add('edit'); caret(ln, true);
-        await sleep(280, id); await tap();                        // double-clic : toute la ligne est sélectionnée
-        caret(ln, false); ln.classList.add('sel'); await sleep(700, id);
-        ln.classList.remove('sel'); txt(ln).textContent = ''; caret(ln, true);
-        for (const ch of text) { txt(ln).textContent += ch; await sleep(55 + Math.random() * 55, id); }
-        await sleep(550, id);
-        caret(ln, false); ln.classList.remove('edit'); ln.classList.add('ok'); chip.classList.add('on'); saveB.classList.add('pulse');   // Entrée : validé
-        await sleep(1500, id); saveB.classList.remove('pulse');
-        [x, y] = pos(undoB, .5, .6); cur.style.translate = `${x}px ${y}px`; await sleep(950, id);   // Ctrl+Z
-        await tap(); txt(ln).textContent = ln.dataset.orig; ln.classList.remove('ok'); chip.classList.remove('on');
-        await sleep(1300, id);
-      }
-    } catch (e) { if (e !== CANCEL) throw e; }
-    finally { playing = false; if (!user) { cur.style.opacity = 0; reset(); } }
-  }
-
-  // ---- À toi : clique une ligne et tape ----
-  const stack = [];
-  function takeOver() {
-    if (user) return;
-    user = true; run++; root.classList.add('user'); cur.style.opacity = 0; reset();
-    hintEl.textContent = 'À toi : clique une ligne et tape. Entrée valide, le bouton ↶ annule.';
-    lines.forEach(l => {
-      l.contentEditable = 'true'; l.spellcheck = false; let before = null;
-      l.addEventListener('focus', () => { before = l.textContent; l.classList.add('edit'); });
-      l.addEventListener('beforeinput', () => { if (before === null) before = l.textContent; });
-      l.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); l.blur(); } });
-      l.addEventListener('blur', () => {
-        l.classList.remove('edit');
-        if (before !== null && l.textContent !== before) { stack.push([l, before]); l.classList.remove('ok'); void l.offsetWidth; l.classList.add('ok'); chip.classList.add('on'); saveB.classList.add('pulse'); setTimeout(() => { chip.classList.remove('on'); saveB.classList.remove('pulse'); }, 1600); }
-        before = null;
-      });
-    });
-  }
-  root.querySelector('.paper').addEventListener('pointerdown', takeOver);
-  undoB.addEventListener('click', () => { takeOver(); const s = stack.pop(); if (s) { s[0].textContent = s[1]; s[0].classList.remove('ok'); } });
-  saveB.addEventListener('click', () => { saveB.classList.remove('pulse'); void saveB.offsetWidth; saveB.classList.add('pulse'); saveB.textContent = 'Enregistré'; setTimeout(() => { saveB.textContent = 'Enregistrer'; saveB.classList.remove('pulse'); }, 1500); });
-
-  const check = () => {
-    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .8 && r.bottom > innerHeight * .2;
-    if (v !== inView) { inView = v; if (v) play(); }
-  };
-  addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
-  if (calm) takeOver();
-})();
-
-// Le reste de la page : apparitions au défilement, barre de progression, nuages qui dérivent.
-(() => {
-  const tag = (sel, kind, step = 0, base = 0, from = document) => from.querySelectorAll(sel).forEach((el, i) => { el.dataset.r = kind; el.style.setProperty('--d', (base + Math.min(i, 14) * step).toFixed(2) + 's'); });
-  tag('.hero .badge', 'up', 0, 0); tag('.hero h1', 'up', 0, .08); tag('.hero .lead', 'up', 0, .16); tag('.hero .cta', 'up', 0, .24); tag('.hero .fine', 'up', 0, .3); tag('.hero .stage', 'pop', 0, .3);
-  tag('.head', 'up'); tag('.steps .step', 'up', .13); tag('.after', 'up');
-  document.querySelectorAll('.panel').forEach(p => {
-    const rev = p.classList.contains('rev');
-    p.querySelector('.pics') && (p.querySelector('.pics').dataset.r = rev ? 'right' : 'left');
-    const t = p.querySelector('.txt'); if (t) { t.dataset.r = rev ? 'left' : 'right'; t.style.setProperty('--d', '.12s'); }
-    tag('li', 'up', .1, .35, p);
-  });
-  tag('.orange .intro', 'up'); tag('.priv > div', 'up', .13); tag('.chips span', 'pop', .03); tag('.faq details', 'up', .06); tag('.final', 'pop');
-  // Révèle ce qui entre dans l'écran (une simple mesure au défilement : fiable partout).
-  let pending = [...document.querySelectorAll('[data-r]')];
-  const reveal = () => { const limit = innerHeight * .94; pending = pending.filter(el => { if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; } return true; }); };
-
-  const bar = document.createElement('div'); bar.className = 'pbar'; document.body.prepend(bar);
-  let tick = false;
-  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); };
-  const onScroll = () => { upd(); reveal(); };
-  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); upd(); reveal();
-})();
-
-// Prévenir de l'avertissement Windows avant le téléchargement.
-const warn = document.getElementById('warn');
-document.querySelectorAll('[data-dl]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); warn.showModal(); }));
-document.getElementById('warn-x').onclick = () => warn.close();
-document.getElementById('warn-go').onclick = () => setTimeout(() => warn.close(), 300);
-warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
-</script>
+<script src="site.js" defer></script>
 </body>
 </html>
