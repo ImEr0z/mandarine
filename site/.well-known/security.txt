@@ -1,3 +1,4 @@
+Contact: mailto:xteheroz@gmail.com
 Contact: https://github.com/ImEr0z/mandarine/security/advisories/new
 Expires: 2027-12-31T23:59:59.000Z
 Preferred-Languages: fr, en

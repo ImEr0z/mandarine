@@ -5,6 +5,8 @@
 Ne publie pas la faille dans un ticket public. Utilise le signalement privé de GitHub :
 https://github.com/ImEr0z/mandarine/security/advisories/new
 
+Ou écris à xteheroz@gmail.com.
+
 Décris ce que tu as trouvé, comment le reproduire et ce que ça permet de faire. Je réponds sous 7 jours.
 
 ## Ce qui est couvert
