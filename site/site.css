@@ -585,6 +585,6 @@ details{overflow:clip}
 /* logo : l'orange arrive de gauche à droite */
 .brand{--bc:var(--ink)}
 footer.foot .brand{--bc:#fff}
-.brand .bt{color:transparent;background:linear-gradient(var(--o),var(--o)) 0 0/0% 100% no-repeat,linear-gradient(var(--bc),var(--bc)) 0 0/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .5s cubic-bezier(.4,0,.2,1)}
+.brand .bt{color:transparent;background:linear-gradient(var(--o),var(--o)) 0 0/0% 100% no-repeat,linear-gradient(var(--bc),var(--bc)) 0 0/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .25s cubic-bezier(.3,0,.2,1)}
 .brand:hover .bt,.brand:focus-visible .bt{background-size:100% 100%,100% 100%}
 @media (prefers-reduced-motion:reduce){.brand .bt{transition:none}}
