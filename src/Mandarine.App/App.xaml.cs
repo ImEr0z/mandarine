@@ -126,8 +126,10 @@ public partial class App : Application, IPanelHost
 
         if (CommandLine.Parse(arguments).Files.Count == 0 && AppUpdater.IsInstalled)
         {
-            // Look for a newer version first: update and restart into it, or carry on starting.
-            _ = UpdateThenStartAsync(arguments);
+            // Start at once; the update is looked for in the background (a slow GitHub answer must not make a silent
+            // "no update" at launch, which a 4 s limit before starting did), and the update card shows if there is one.
+            Start(arguments);
+            _ = CheckForUpdatesAsync(silent: true);
             return;
         }
 
@@ -173,32 +175,6 @@ public partial class App : Application, IPanelHost
         return new PdfEditorWindow(path);
     }
 
-    private async Task UpdateThenStartAsync(string[] arguments)
-    {
-        UpdateWindow? window = null;
-        try
-        {
-            var update = await AppUpdater.FindAsync(TimeSpan.FromSeconds(4));
-            if (update is not null)
-            {
-                window = new UpdateWindow(update.TargetFullRelease.Version.ToString());
-                window.Show();
-                await AppUpdater.DownloadAsync(update, window.SetProgress);
-                await window.FinishAsync();
-                AppUpdater.ApplyAndRestart(update, arguments);
-                return;
-            }
-        }
-        catch (Exception ex)
-        {
-            // Offline, rate-limited, no release yet...: start the installed version and try again next time.
-            ErrorLog.Write(ex);
-        }
-
-        window?.Close();
-        Start(arguments);
-    }
-
     private void OpenHistory()
     {
         if (_historyWindow is not null)
@@ -238,21 +214,37 @@ public partial class App : Application, IPanelHost
         }
     }
 
-    private async void CheckForUpdatesFromTray()
+    private async void CheckForUpdatesFromTray() => await CheckForUpdatesAsync(silent: false);
+
+    /// <summary>Looks for a newer release, downloads it behind the update card and restarts into it. <paramref name="silent"/>: the launch-time check says nothing unless there is something to do.</summary>
+    private async Task CheckForUpdatesAsync(bool silent)
     {
         if (!AppUpdater.IsInstalled)
         {
-            _tray?.Notify("Mises à jour", "Disponibles seulement avec la version installée (MandarineApp-win-Setup.exe).");
+            if (!silent)
+            {
+                _tray?.Notify("Mises à jour", "Disponibles seulement avec la version installée (MandarineApp-win-Setup.exe).");
+            }
+
             return;
         }
 
         UpdateWindow? window = null;
         try
         {
-            var update = await AppUpdater.FindAsync(TimeSpan.FromSeconds(15));
+            if (silent)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(3)); // let the start-up finish first
+            }
+
+            var update = await AppUpdater.FindAsync(TimeSpan.FromSeconds(30));
             if (update is null)
             {
-                _tray?.Notify("Mandarine est à jour", $"Version {AppUpdater.CurrentVersion}.");
+                if (!silent)
+                {
+                    _tray?.Notify("Mandarine est à jour", $"Version {AppUpdater.CurrentVersion}.");
+                }
+
                 return;
             }
 
@@ -266,7 +258,10 @@ public partial class App : Application, IPanelHost
         {
             window?.Close();
             ErrorLog.Write(ex);
-            _tray?.Notify("Mises à jour", "Impossible de vérifier pour l'instant. Réessayez plus tard.");
+            if (!silent)
+            {
+                _tray?.Notify("Mises à jour", "Impossible de vérifier pour l'instant. Réessayez plus tard.");
+            }
         }
     }
 

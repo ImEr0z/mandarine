@@ -15,6 +15,9 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.5", "décembre 2026", "Mises à jour fiables", [
+            new("🔄", "Mise à jour au lancement", "Mandarine cherchait les mises à jour pendant 4 secondes seulement, puis abandonnait sans rien dire quand GitHub répondait un peu lentement. Il démarre maintenant tout de suite, cherche en arrière-plan jusqu'à 30 secondes, et affiche la carte de mise à jour s'il y en a une."),
+        ]),
         new("0.8.4", "décembre 2026", "Réduire, scanner, capturer", [
             new("⇧", "Maj seule, au choix", "Avec « Appuyer sur Maj », deux nouveaux réglages : n'ouvrir le panneau que si un seul fichier est sélectionné, et l'ouvrir sous le curseur de la souris au lieu de sur l'icône du fichier (plus rien à déplacer). Un fichier tenu ou porté à la souris, puis un tape sur Maj, ouvre aussi le panneau tout de suite : dépose le fichier sur une action, ou relâche ailleurs pour fermer."),
             new("📊", "Tableaux vers Excel", "Les tableaux du texte d'un PDF deviennent un classeur Excel, une feuille par tableau, nombres compris. Fiable sur du texte aligné (factures, relevés), approximatif sur un scan."),
