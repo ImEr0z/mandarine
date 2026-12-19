@@ -65,7 +65,8 @@ public sealed class ActionCatalog
                      .Concat(OfficeConvertAction.All())
                      .Concat(MarkupActions.All())
                      .Concat(DataActions.All())
-                     .Concat(ImageToolAction.All()))
+                     .Concat(ImageToolAction.All())
+                     .Concat(PresetAction.All()))
         {
             yield return action;
         }
@@ -79,6 +80,8 @@ public sealed class ActionCatalog
         yield return new PdfWatermarkAction();
         yield return new PdfCropAction();
         yield return new PdfExtractImagesAction();
+        yield return new PdfTablesAction();
+        yield return new ImagesToPdfAction();
         yield return new PdfProtectAction();
         yield return new PdfUnlockAction();
         yield return new PdfRepairAction();

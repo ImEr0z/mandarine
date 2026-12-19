@@ -15,6 +15,24 @@ internal static class ReleaseNotes
 {
     public static readonly Release[] All =
     [
+        new("0.8.4", "décembre 2026", "Réduire, scanner, capturer", [
+            new("⇧", "Maj seule, au choix", "Avec « Appuyer sur Maj », deux nouveaux réglages : n'ouvrir le panneau que si un seul fichier est sélectionné, et l'ouvrir sous le curseur de la souris au lieu de sur l'icône du fichier (plus rien à déplacer). Un fichier tenu ou porté à la souris, puis un tape sur Maj, ouvre aussi le panneau tout de suite : dépose le fichier sur une action, ou relâche ailleurs pour fermer."),
+            new("📊", "Tableaux vers Excel", "Les tableaux du texte d'un PDF deviennent un classeur Excel, une feuille par tableau, nombres compris. Fiable sur du texte aligné (factures, relevés), approximatif sur un scan."),
+            new("📝", "Remplir un formulaire PDF", "Les champs d'un PDF de formulaire (texte, cases, listes) s'affichent dans une fenêtre, avec un bouton « Date du jour ». Une copie « … - rempli.pdf » est créée."),
+            new("📅", "Date et signature partout", "Dans Modifier le texte, le bouton Date place la date du jour où tu cliques. Clic droit sur une signature : « Placer sur toutes les pages »."),
+            new("🖼️", "Images en PDF réglables", "Choisis la page (A3, A4, A5, Lettre, ou la taille de l'image), l'orientation et la marge. Plusieurs images font un seul PDF."),
+            new("🔢", "Numérotation et filigrane au choix", "Numéroter avec ton format (Page {n} sur {total}), la position et la taille. Filigrane : opacité, taille, couleur, ou un seul au milieu."),
+            new("🔒", "Tout reste sur ton PC, et les limites", "Le panneau et les paramètres le rappellent. Le README et le site disent aussi les limites réelles. Dans le panneau, la touche / ouvre la recherche."),
+            new("✉️", "Presets : mail, web, impression", "« Pour un mail » ramène un PDF ou une image sous 9 Mo. « Pour le web » les allège pour un site. « Pour imprimer » met une image sur une page A4 en 300 dpi."),
+            new("🎚️", "Compresser à une taille", "Tape la taille voulue (en Mo) : Mandarine baisse la qualité, puis la taille des images, jusqu'à y arriver. Sur un PDF scanné, ça marche très bien."),
+            new("📁", "Un dossier entier", "Glisse un dossier sur « Pour un mail », « Pour le web » ou « Compresser à une taille » : tout ce qu'il contient est traité dans un nouveau dossier, avec Échap pour annuler."),
+            new("📄", "Document scanné", "Plusieurs photos de feuilles deviennent un seul PDF : redressées, bords retirés, papier blanchi, texte lu par Windows pour pouvoir le chercher."),
+            new("✂️", "Capturer une zone", "Menu de l'icône : « Capturer une zone de l'écran… ». Dès que tu as dessiné la zone, le panneau s'ouvre sur l'image (Flouter, annoter, convertir…)."),
+            new("⚡", "Plus rapide", "Les pages de PDF déjà affichées et le texte déjà lu sont gardés en mémoire : revenir en arrière, zoomer ou détecter deux fois ne recalcule plus rien. La mémoire au repos est rendue à Windows toutes les minutes."),
+            new("💬", "Erreurs plus claires", "Fichier utilisé par un autre programme, PDF protégé, accès refusé, disque plein : Mandarine le dit en clair et dit quoi faire."),
+            new("🩺", "Journal d'erreurs", "Dans les paramètres, « Ouvrir le journal » ouvre le fichier des erreurs, utile pour comprendre ou signaler un problème."),
+            new("♿", "Lecteurs d'écran", "Les boutons d'outils et la croix de fermeture ont maintenant un nom lu à voix haute."),
+        ]),
         new("0.8.3", "décembre 2026", "Scans, pivots et détection au choix", [
             new("👁️", "Scans lus à nouveau", "Dans Modifier le texte, une page scannée est relue par Windows : les lignes sont justes et le texte garde la vraie couleur de l'encre."),
             new("🙈", "Applications ignorées", "Dans les paramètres, une liste de programmes (Figma, navigateurs…) où Maj ne fait jamais apparaître Mandarine. Elle sert quand la limite à l'Explorateur est décochée."),

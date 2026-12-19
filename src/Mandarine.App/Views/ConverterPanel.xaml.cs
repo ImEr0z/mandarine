@@ -99,10 +99,37 @@ public partial class ConverterPanel : Window
         Show();
     }
 
+    /// <summary>Opens, visible, for files the user is holding or carrying: they can be dropped on an action. Does not take the focus (the mouse is busy).</summary>
+    internal void ShowForCarriedFiles(IReadOnlyList<string> files, POINT cursor)
+    {
+        LoadFiles(files, fromDrag: true);
+        PlaceAt(cursor, cursorOnHeader: true);
+        if (Animated)
+        {
+            Root.Opacity = 0;
+            RootScale.ScaleX = RootScale.ScaleY = 0.3;
+        }
+
+        Show();
+        AnimateIn(0.3);
+        if (WheelHost.Visibility == Visibility.Visible)
+        {
+            UiSounds.PlayOpen();
+        }
+    }
+
     internal void ShowPicker(IReadOnlyList<string> files, POINT cursor)
     {
         LoadFiles(files, fromDrag: false);
         PlaceAt(cursor, cursorOnHeader: false);
+        if (Animated)
+        {
+            // Hidden and small before the window exists: otherwise its first frame is the finished panel, then the opening animation
+            // starts from nothing (it shows, vanishes, shows again).
+            Root.Opacity = 0;
+            RootScale.ScaleX = RootScale.ScaleY = 0.3;
+        }
+
         Show();
         AnimateIn(0.3);
         if (WheelHost.Visibility == Visibility.Visible)
@@ -202,6 +229,7 @@ public partial class ConverterPanel : Window
             .ToList();
         _items = items;
         _search = string.Empty;
+        _searchOpen = false;
 
         FooterText.Inlines.Clear();
         if (items.Any(i => i.NeedsInstall))
@@ -213,6 +241,7 @@ public partial class ConverterPanel : Window
         FooterText.Inlines.Add(new Run(fromDrag
             ? "Relâchez sur une action, ou sur l'en-tête pour choisir au clic."
             : "Cliquez sur une action. Échap pour fermer."));
+        FooterText.Inlines.Add(new Run(" Tout reste sur ce PC."));
 
         TitleText.Text = files.Count == 1 ? Path.GetFileName(Path.TrimEndingDirectorySeparator(files[0])) : FileKinds.Describe(files);
         var description = files.Count == 1 ? FileKinds.Describe(files) : null;
@@ -227,6 +256,7 @@ public partial class ConverterPanel : Window
     // ---- Order, search, shortcuts ----
 
     private string _search = string.Empty;
+    private bool _searchOpen; // "/" was typed: the search is announced even before the first letter
     private List<ActionItem> _shown = [];
 
     /// <summary>Favorites first (in the order the user gave), then the last used, then the usual order.</summary>
@@ -280,9 +310,9 @@ public partial class ConverterPanel : Window
         ConvertHeader.Visibility = conversions.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToolsHeader.Visibility = tools.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
         ToolsHeader.Margin = conversions.Count > 0 ? new Thickness(2, 14, 0, 6) : new Thickness(2, 10, 0, 6);
-        if (_search.Length > 0)
+        if (_search.Length > 0 || _searchOpen)
         {
-            SubtitleText.Text = $"Recherche : « {_search} » · Échap pour effacer";
+            SubtitleText.Text = _search.Length > 0 ? $"Recherche : « {_search} » · Échap pour effacer" : "Recherche : tapez le nom d'une action · Échap pour annuler";
         }
 
         BuildPages();
@@ -292,7 +322,13 @@ public partial class ConverterPanel : Window
     protected override void OnTextInput(TextCompositionEventArgs e)
     {
         base.OnTextInput(e);
-        if (_state == State.Actions && e.Text.Length == 1 && char.IsLetter(e.Text[0]))
+        if (_state == State.Actions && e.Text == "/" && !_searchOpen)
+        {
+            _searchOpen = true; // like on the web: "/" starts a search
+            Refill();
+            e.Handled = true;
+        }
+        else if (_state == State.Actions && e.Text.Length == 1 && char.IsLetter(e.Text[0]))
         {
             _search += e.Text;
             Refill();
@@ -303,6 +339,7 @@ public partial class ConverterPanel : Window
     private void ClearSearch(int keep = 0)
     {
         _search = keep > 0 && _search.Length > keep ? _search[..keep] : string.Empty;
+        _searchOpen = _search.Length > 0 && _searchOpen;
         SubtitleText.Text = _search.Length > 0 ? $"Recherche : « {_search} » · Échap pour effacer" : _files.Count == 1 ? FileKinds.Describe(_files) : string.Empty;
         Refill();
     }
@@ -870,7 +907,7 @@ public partial class ConverterPanel : Window
         }
         catch (Exception ex)
         {
-            result = new ActionResult([], [new ActionError(files[0], ex.Message)]);
+            result = new ActionResult([], [new ActionError(files[0], Mandarine.Core.ErrorText.For(ex))]);
         }
         finally
         {
@@ -1218,7 +1255,7 @@ public partial class ConverterPanel : Window
             return;
         }
 
-        if (_state == State.Actions && _search.Length > 0)
+        if (_state == State.Actions && (_search.Length > 0 || _searchOpen))
         {
             ClearSearch();
             e.Handled = true;

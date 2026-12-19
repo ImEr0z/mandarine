@@ -12,3 +12,6 @@ TestResults/
 *.lnk
 
 graphify-out/
+
+# Claude Code session markers
+.claude/

@@ -168,7 +168,7 @@ internal sealed class ImageAdjustWindow : Window
         {
             if (generation == _generation)
             {
-                _problem.Text = ex.Message;
+                _problem.Text = ErrorText.For(ex);
             }
         }
     }
@@ -216,7 +216,7 @@ internal sealed class ImageAdjustWindow : Window
             OutputPaths.Discard(output);
             ErrorLog.Write(ex);
             IsEnabled = true;
-            _problem.Text = ex.Message;
+            _problem.Text = ErrorText.For(ex);
             return;
         }
 

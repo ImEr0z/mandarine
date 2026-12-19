@@ -6,6 +6,12 @@ namespace Mandarine.App.Services;
 /// <summary>What the clipboard holds as files: copied files, or a picture (a screenshot) saved as a PNG so that the panel can work on it.</summary>
 internal static class ClipboardFiles
 {
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern uint GetClipboardSequenceNumber();
+
+    /// <summary>Changes each time the clipboard content changes.</summary>
+    public static uint Sequence => GetClipboardSequenceNumber();
+
     /// <summary>Call on the UI thread. Empty when the clipboard holds neither.</summary>
     public static IReadOnlyList<string> Read()
     {

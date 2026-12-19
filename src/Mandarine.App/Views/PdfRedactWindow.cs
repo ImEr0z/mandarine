@@ -241,7 +241,7 @@ internal sealed class PdfRedactWindow : Window
         {
             ErrorLog.Write(ex);
             Refresh();
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -303,7 +303,7 @@ internal sealed class PdfRedactWindow : Window
         catch (Exception ex)
         {
             ErrorLog.Write(ex);
-            MessageBox.Show(this, "Impossible d'afficher cette page : " + ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "Impossible d'afficher cette page : " + ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
@@ -555,7 +555,7 @@ internal sealed class PdfRedactWindow : Window
             ErrorLog.Write(ex);
             _busy = false;
             IsEnabled = true;
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

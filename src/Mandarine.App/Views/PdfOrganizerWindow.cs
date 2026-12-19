@@ -157,6 +157,7 @@ internal sealed class PdfOrganizerWindow : Window
             Margin = new Thickness(1),
             IsEnabled = enabled,
         };
+        System.Windows.Automation.AutomationProperties.SetName(button, tip);
         button.Click += (_, _) => action();
         return button;
     }
@@ -187,7 +188,7 @@ internal sealed class PdfOrganizerWindow : Window
         catch (Exception ex)
         {
             OutputPaths.Discard(output);
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

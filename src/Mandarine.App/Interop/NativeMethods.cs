@@ -143,6 +143,20 @@ internal static class NativeMethods
         SetProcessInformation(GetCurrentProcess(), ProcessPowerThrottling, ref state, (uint)Marshal.SizeOf<PROCESS_POWER_THROTTLING_STATE>());
     }
 
+    [DllImport("user32.dll")]
+    private static extern void mouse_event(uint flags, int dx, int dy, uint data, UIntPtr extraInfo);
+
+    /// <summary>
+    /// A one-pixel move and back. A file carried by the mouse only learns that a new window is under it when the pointer
+    /// moves: after the panel opens under a still pointer (Shift tapped), this makes it show up.
+    /// </summary>
+    public static void NudgeMouse()
+    {
+        const uint MouseEventMove = 0x0001;
+        mouse_event(MouseEventMove, 1, 0, 0, UIntPtr.Zero);
+        mouse_event(MouseEventMove, unchecked((int)-1), 0, 0, UIntPtr.Zero);
+    }
+
     /// <summary>With -1/-1, hands the pages the process is not using back to Windows.</summary>
     [DllImport("kernel32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]

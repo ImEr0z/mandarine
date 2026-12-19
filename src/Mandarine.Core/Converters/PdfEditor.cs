@@ -137,7 +137,7 @@ public static class PdfEditor
     private static bool IsScan(Page page)
     {
         var area = page.Width * page.Height;
-        return area > 0 && page.GetImages().Any(i => i.Bounds.Width * i.Bounds.Height >= 0.6 * area);
+        return area > 0 && page.GetImages().Any(i => i.BoundingBox.Width * i.BoundingBox.Height >= 0.6 * area);
     }
 
     /// <summary>Turns the words an OCR found on a page picture (pixels at <paramref name="dpi"/>, y down) into editable lines.</summary>

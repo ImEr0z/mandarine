@@ -165,7 +165,7 @@ internal sealed class PdfPreviewWindow : Window
         {
             if (generation == _generation)
             {
-                _problem.Text = ex.Message;
+                _problem.Text = ErrorText.For(ex);
             }
         }
         finally
@@ -203,7 +203,7 @@ internal sealed class PdfPreviewWindow : Window
         {
             ErrorLog.Write(ex);
             IsEnabled = true;
-            _problem.Text = ex.Message;
+            _problem.Text = ErrorText.For(ex);
         }
     }
 }

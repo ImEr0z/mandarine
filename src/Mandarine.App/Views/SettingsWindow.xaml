@@ -114,6 +114,32 @@
                             </ComboBox>
                         </Grid>
                         <Border Style="{StaticResource Divider}" />
+                        <Grid x:Name="ShiftTapSingleRow" Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Maj seule : un seul fichier" Style="{StaticResource Title}" />
+                                <TextBlock Text="Avec « Appuyer sur Maj », n'ouvre le panneau que si un seul fichier est sélectionné." Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <CheckBox x:Name="ShiftTapSingleBox" Grid.Column="1" MinWidth="0" Click="OnChanged"
+                                      AutomationProperties.Name="Maj seule : un seul fichier" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" />
+                        <Grid x:Name="ShiftTapCursorRow" Style="{StaticResource Row}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                                <TextBlock Text="Panneau sous le curseur" Style="{StaticResource Title}" />
+                                <TextBlock Text="Avec « Appuyer sur Maj », ouvre le panneau là où est la souris, sans avoir à la déplacer. Décoché : sur l'icône du fichier." Style="{StaticResource Hint}" />
+                            </StackPanel>
+                            <CheckBox x:Name="ShiftTapCursorBox" Grid.Column="1" MinWidth="0" Click="OnChanged"
+                                      AutomationProperties.Name="Panneau sous le curseur" />
+                        </Grid>
+                        <Border Style="{StaticResource Divider}" />
                         <Grid x:Name="ExplorerOnlyRow" Style="{StaticResource Row}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
@@ -412,6 +438,21 @@
                             <CheckBox x:Name="ContextMenuBox" Grid.Column="1" MinWidth="0" Click="OnChanged" AutomationProperties.Name="Ajouter au clic droit" />
                         </Grid>
                     </StackPanel>
+                </Border>
+
+                <TextBlock Text="Dépannage" Style="{StaticResource Section}" />
+                <Border Style="{StaticResource Card}">
+                    <Grid Style="{StaticResource Row}">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,16,0" VerticalAlignment="Center">
+                            <TextBlock Text="Journal d'erreurs" Style="{StaticResource Title}" />
+                            <TextBlock Text="Les erreurs de Mandarine, sans le contenu de vos fichiers. Utile pour comprendre un problème ou le signaler." Style="{StaticResource Hint}" />
+                        </StackPanel>
+                        <Button Grid.Column="1" Content="Ouvrir le journal" Click="OnOpenLog" AutomationProperties.Name="Ouvrir le journal d'erreurs" />
+                    </Grid>
                 </Border>
 
                 <!-- Hidden in this version: images, PDF, data and archives need no external tool. -->

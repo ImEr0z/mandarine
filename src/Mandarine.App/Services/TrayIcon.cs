@@ -34,6 +34,7 @@ internal sealed class TrayIcon : IDisposable
     private const int CmdUndo = 7;
     private const int CmdHistory = 8;
     private const int CmdPaste = 9;
+    private const int CmdCapture = 10;
 
     private readonly HwndSource _window;
     private readonly IntPtr _icon;
@@ -67,6 +68,8 @@ internal sealed class TrayIcon : IDisposable
     public event Action? HistoryRequested;
 
     public event Action? PasteRequested;
+
+    public event Action? CaptureRequested;
 
     public event Action? UpdateCheckRequested;
 
@@ -157,6 +160,7 @@ internal sealed class TrayIcon : IDisposable
             AppendMenu(menu, MF_STRING | (_paused ? MF_CHECKED : 0), CmdPause, "Suspendre le geste");
             AppendMenu(menu, MF_STRING | (LastConversion.CanUndo ? 0 : MF_GRAYED), CmdUndo, "Annuler la dernière conversion");
             AppendMenu(menu, MF_STRING, CmdHistory, "Conversions récentes…");
+            AppendMenu(menu, MF_STRING, CmdCapture, "Capturer une zone de l'écran…");
             AppendMenu(menu, MF_STRING, CmdPaste, "Utiliser le presse-papiers…");
             AppendMenu(menu, MF_SEPARATOR, 0, null);
             AppendMenu(menu, MF_STRING, CmdUninstall, "Désinstaller Mandarine…");
@@ -176,6 +180,7 @@ internal sealed class TrayIcon : IDisposable
                 case CmdUndo: UndoRequested?.Invoke(); break;
                 case CmdHistory: HistoryRequested?.Invoke(); break;
                 case CmdPaste: PasteRequested?.Invoke(); break;
+                case CmdCapture: CaptureRequested?.Invoke(); break;
                 case CmdUpdate: UpdateCheckRequested?.Invoke(); break;
                 case CmdPause:
                     _paused = !_paused;

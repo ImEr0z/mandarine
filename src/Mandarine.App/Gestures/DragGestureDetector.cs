@@ -129,6 +129,32 @@ internal sealed class DragGestureDetector
         Triggered?.Invoke(point);
     }
 
+    /// <summary>
+    /// Shift went down while the mouse button is held (a file being carried): that press is the gesture, even if it is
+    /// released at once and the mouse is held still, which the polling below would miss.
+    /// </summary>
+    public void OnShiftPressed()
+    {
+        if (!(_mode is TriggerMode.Shift or TriggerMode.ShiftTap && _buttonDown && _eligible && !_triggered))
+        {
+            return;
+        }
+
+        if (_mode == TriggerMode.ShiftTap)
+        {
+            // The file is held or already being carried, and Shift was tapped: the panel opens at once, visible, for the selected
+            // file(s). (A panel armed in secret waits for the carried file to reach it, which a still pointer never does.)
+            _triggered = true;
+            HeldShift?.Invoke();
+            return;
+        }
+
+        TryTrigger(_lastPoint);
+    }
+
+    /// <summary>Raised when Shift is pressed while the button is held but the file has not been moved.</summary>
+    public event Action? HeldShift;
+
     /// <summary>Lets a key pressed in the middle of a drag work even when the mouse is held still.</summary>
     private void PollModifier()
     {

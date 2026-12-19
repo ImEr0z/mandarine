@@ -101,7 +101,7 @@ public abstract class PerFileAction : FileAction
             }
             catch (Exception ex)
             {
-                errors.Add(new ActionError(input, ex.Message));
+                errors.Add(new ActionError(input, ErrorText.For(ex)));
             }
         }
 

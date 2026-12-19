@@ -70,7 +70,7 @@ public partial class App : Application, IPanelHost
         if (CommandLine.Parse(arguments) is { Files.Count: > 0 } pdfWindow
             && (pdfWindow.EditPdf || pdfWindow.OrganizePdf || pdfWindow.ComparePdf || pdfWindow.SummaryPdf || pdfWindow.CropImage
                 || pdfWindow.RedactPdf || pdfWindow.RenameFiles || pdfWindow.AnnotateImage || pdfWindow.BlurImage || pdfWindow.PreviewAction is not null
-                || pdfWindow.MetadataPdf || pdfWindow.SortFolder || pdfWindow.FindDuplicates || pdfWindow.AdjustImage))
+                || pdfWindow.MetadataPdf || pdfWindow.SortFolder || pdfWindow.FindDuplicates || pdfWindow.AdjustImage || pdfWindow.FormPdf))
         {
             // Tool windows: their own process (pdfium stays out of the tray app), no hook, no tray, no single-instance check.
             ThemeManager.Apply(this);
@@ -84,6 +84,7 @@ public partial class App : Application, IPanelHost
                     : pdfWindow.SortFolder ? new FolderSortWindow(pdfWindow.Files[0])
                     : pdfWindow.FindDuplicates ? new DuplicatesWindow(pdfWindow.Files[0])
                     : pdfWindow.AdjustImage ? new ImageAdjustWindow(pdfWindow.Files[0])
+                    : pdfWindow.FormPdf ? OpenFormOrEditor(pdfWindow.Files[0])
                     : pdfWindow.PreviewAction is { } previewed ? new PdfPreviewWindow(previewed, pdfWindow.Files[0])
                     : pdfWindow.AnnotateImage ? new ImageAnnotateWindow(pdfWindow.Files[0], blur: false)
                     : pdfWindow.BlurImage ? (Raster.IsPdf(pdfWindow.Files[0]) ? new PdfRedactWindow(pdfWindow.Files[0]) : new ImageAnnotateWindow(pdfWindow.Files[0], blur: true))
@@ -101,7 +102,7 @@ public partial class App : Application, IPanelHost
             catch (Exception ex)
             {
                 ErrorLog.Write(ex);
-                MessageBox.Show(ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
                 Shutdown();
             }
 
@@ -131,6 +132,25 @@ public partial class App : Application, IPanelHost
         }
 
         Start(arguments);    }
+
+    /// <summary>The form window for a PDF with fields; for an ordinary PDF, offers the text editor, which is how one writes on it.</summary>
+    private static Window OpenFormOrEditor(string path)
+    {
+        if (Mandarine.Core.Converters.PdfForms.Read(path).Count > 0)
+        {
+            return new PdfFormWindow(path);
+        }
+
+        var answer = MessageBox.Show(
+            "Ce PDF n'a pas de champs à remplir (ce n'est pas un formulaire).\n\nPour écrire dessus, ajouter du texte, une date ou une signature, ouvrir « Modifier le texte » ?",
+            "Mandarine", MessageBoxButton.YesNo, MessageBoxImage.Question);
+        if (answer != MessageBoxResult.Yes)
+        {
+            throw new OperationCanceledException();
+        }
+
+        return OpenEditor(path);
+    }
 
     /// <summary>The text editor works on upright pages: when some are rotated, offers to edit an upright copy instead.</summary>
     private static Window OpenEditor(string path)
@@ -277,6 +297,7 @@ public partial class App : Application, IPanelHost
         _tray.NewsRequested += () => Dispatcher.BeginInvoke(OpenNews);
         _tray.HistoryRequested += () => Dispatcher.BeginInvoke(OpenHistory);
         _tray.PasteRequested += () => Dispatcher.BeginInvoke(OpenFromClipboard);
+        _tray.CaptureRequested += () => Dispatcher.BeginInvoke(CaptureThenOpen);
         _tray.UndoRequested += () => Dispatcher.BeginInvoke(() =>
         {
             var removed = LastConversion.Undo();
@@ -291,6 +312,7 @@ public partial class App : Application, IPanelHost
         _detector = new DragGestureDetector();
         _detector.Triggered += point => Dispatcher.BeginInvoke(() => OnGestureTriggered(point));
         _detector.Released += () => Dispatcher.BeginInvoke(OnGestureReleased);
+        _detector.HeldShift += () => Dispatcher.BeginInvoke(OpenWhileCarrying);
         _hook = new MouseHook();
         _hook.LeftButtonDown += _detector.OnButtonDown;
         _hook.Moved += _detector.OnMove;
@@ -308,6 +330,13 @@ public partial class App : Application, IPanelHost
         };
         _keyHook = new KeyboardHook();
         _keyHook.KeyDown += _shiftTap.OnKeyDown;
+        _keyHook.KeyDown += virtualKey =>
+        {
+            if (virtualKey is 0x10 or 0xA0 or 0xA1)
+            {
+                _detector.OnShiftPressed();
+            }
+        };
         _keyHook.KeyUp += _shiftTap.OnKeyUp;
         _keyHook.KeyDown += virtualKey =>
         {
@@ -489,6 +518,8 @@ public partial class App : Application, IPanelHost
         };
         _gesturePanel = panel;
         panel.ShowArmed(cursor);
+        // Still pointer: let the dragged file notice the panel that just opened under it.
+        _ = Task.Delay(120).ContinueWith(_ => Dispatcher.BeginInvoke(NativeMethods.NudgeMouse), TaskScheduler.Default);
     }
 
     private void OnGestureReleased() => _gesturePanel?.OnGestureReleased();
@@ -503,10 +534,39 @@ public partial class App : Application, IPanelHost
         }
 
         var files = ExplorerSelection.FromForegroundWindow();
-        if (files.Count > 0)
+        if (files.Count == 0 || (_settings.ShiftTapSingleFileOnly && files.Count != 1))
         {
-            OpenPickerOnSelection(files);
+            return;
         }
+
+        OpenPickerOnSelection(files);
+    }
+
+    /// <summary>Shift tapped while a file is held or carried: the panel opens under the pointer, and the file can be dropped on an action.</summary>
+    private async void OpenWhileCarrying()
+    {
+        if (_settings.Paused || _settings.Trigger != TriggerMode.ShiftTap || Windows.OfType<ConverterPanel>().Any(w => w.IsVisible))
+        {
+            return;
+        }
+
+        var cursor = NativeMethods.CursorPosition();
+        var files = await Task.Run(ExplorerSelection.FromForegroundWindow);
+        if (files.Count == 0 || (_settings.ShiftTapSingleFileOnly && files.Count != 1))
+        {
+            return;
+        }
+
+        var panel = Track(new ConverterPanel(this, PanelMode.Gesture));
+        panel.Closed += (_, _) =>
+        {
+            if (ReferenceEquals(_gesturePanel, panel))
+            {
+                _gesturePanel = null;
+            }
+        };
+        _gesturePanel = panel;
+        panel.ShowForCarriedFiles(files, cursor);
     }
 
     private bool _pickerPending;
@@ -522,7 +582,10 @@ public partial class App : Application, IPanelHost
         _pickerPending = true;
         try
         {
-            var anchor = await ExplorerSelection.SelectionAnchorAsync() ?? NativeMethods.CursorPosition();
+            // Under the pointer when asked (nothing to move), else on the selected icon.
+            var anchor = _settings.ShiftTapAtCursor
+                ? NativeMethods.CursorPosition()
+                : await ExplorerSelection.SelectionAnchorAsync() ?? NativeMethods.CursorPosition();
             Track(new ConverterPanel(this, PanelMode.Picker)).ShowPicker(files, anchor);
         }
         finally
@@ -746,11 +809,16 @@ public partial class App : Application, IPanelHost
             _reliefTimer.Tick += (_, _) =>
             {
                 _reliefTimer.Stop();
+                // Looks again a minute later: what the first start-up work or a conversion leaves in memory is given back too.
+                _reliefTimer.Interval = TimeSpan.FromSeconds(60);
+                _reliefTimer.Start();
                 if (Windows.Cast<Window>().Any(w => w.IsVisible))
                 {
                     return;
                 }
 
+                Raster.ClearPageCache();
+                OcrCache.Clear();
                 GCSettings.LargeObjectHeapCompactionMode = GCLargeObjectHeapCompactionMode.CompactOnce;
                 GC.Collect(GC.MaxGeneration, GCCollectionMode.Aggressive, blocking: true, compacting: true);
                 GC.WaitForPendingFinalizers();
@@ -760,6 +828,7 @@ public partial class App : Application, IPanelHost
         }
 
         _reliefTimer.Stop();
+        _reliefTimer.Interval = IdleReliefDelay;
         _reliefTimer.Start();
     }
 
@@ -856,6 +925,32 @@ public partial class App : Application, IPanelHost
         }
 
         OpenPickerOnSelection(files);
+    }
+
+    /// <summary>Tray menu: Windows' own region capture, then the panel opens on the picture it puts on the clipboard.</summary>
+    private async void CaptureThenOpen()
+    {
+        var before = ClipboardFiles.Sequence;
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("ms-screenclip:") { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or InvalidOperationException)
+        {
+            _tray?.Notify("Capture impossible", "L'outil de capture de Windows n'a pas pu s'ouvrir. Essayez Win+Maj+S, puis « Utiliser le presse-papiers… ».");
+            return;
+        }
+
+        // The user draws the region; the picture lands on the clipboard. Wait for it (a minute at most).
+        for (var i = 0; i < 120; i++)
+        {
+            await Task.Delay(500);
+            if (ClipboardFiles.Sequence != before && ClipboardFiles.Read() is { Count: > 0 } files)
+            {
+                Track(new ConverterPanel(this, PanelMode.Picker)).ShowPicker(files, NativeMethods.CursorPosition());
+                return;
+            }
+        }
     }
 
     /// <summary>Tray menu: the picture or the files on the clipboard go to the panel (Blur, annotate, convert…).</summary>

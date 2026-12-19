@@ -13,6 +13,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mandarine.Core.Tests", "tes
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mandarine.App", "src\Mandarine.App\Mandarine.App.csproj", "{4FA13E40-090A-4AAE-B01B-EBED751DBAAB}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Mandarine.App.Tests", "tests\Mandarine.App.Tests\Mandarine.App.Tests.csproj", "{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -59,6 +61,18 @@ Global
 		{4FA13E40-090A-4AAE-B01B-EBED751DBAAB}.Release|x64.Build.0 = Release|Any CPU
 		{4FA13E40-090A-4AAE-B01B-EBED751DBAAB}.Release|x86.ActiveCfg = Release|Any CPU
 		{4FA13E40-090A-4AAE-B01B-EBED751DBAAB}.Release|x86.Build.0 = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|x64.Build.0 = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Debug|x86.Build.0 = Debug|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|x64.ActiveCfg = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|x64.Build.0 = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|x86.ActiveCfg = Release|Any CPU
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -67,5 +81,6 @@ Global
 		{E25D89CA-5127-4155-9CE7-73F172A26409} = {DC2F0400-67F6-4B82-842C-8108C52F164F}
 		{64FF1E8F-AD0E-4F8C-834D-E3A22F7AFD75} = {B2A4374F-E528-4CF3-A1B9-83570EAB6564}
 		{4FA13E40-090A-4AAE-B01B-EBED751DBAAB} = {DC2F0400-67F6-4B82-842C-8108C52F164F}
+		{48642A05-D64C-44CB-954E-0E2EBD3FCE9F} = {B2A4374F-E528-4CF3-A1B9-83570EAB6564}
 	EndGlobalSection
 EndGlobal

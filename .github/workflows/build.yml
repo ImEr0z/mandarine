@@ -37,6 +37,11 @@ jobs:
       - name: Test
         run: dotnet test tests/Mandarine.Core.Tests -c Release --no-restore
 
+      # Real windows driven on a runner without a user session: informative, it does not block a release.
+      - name: Test (windows)
+        continue-on-error: true
+        run: dotnet test tests/Mandarine.App.Tests -c Release
+
       - name: Publish (x64 and ARM64, single self-contained exe)
         shell: pwsh
         env:
@@ -76,14 +81,29 @@ jobs:
       - name: Installer (Velopack)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
+        env:
+          # Optional Authenticode certificate (base64 PFX), same secrets as above.
+          SIGNING_CERT_PFX_BASE64: ${{ secrets.SIGNING_CERT_PFX_BASE64 }}
+          SIGNING_CERT_PASSWORD: ${{ secrets.SIGNING_CERT_PASSWORD }}
         run: |
           dotnet tool restore
           Remove-Item out/win-x64/*.pdb -ErrorAction SilentlyContinue
           $version = '${{ github.ref_name }}'.TrimStart('v')
-          dotnet vpk pack --packId MandarineApp --packVersion $version --packDir out/win-x64 `
-            --mainExe Mandarine.exe --packTitle Mandarine --icon src/Mandarine.App/Assets/mandarine.ico `
-            --outputDir out/velopack
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $extra = @()
+          # With a certificate, Velopack also signs the installer and the update package (SmartScreen trusts a signed Setup.exe).
+          if ($env:SIGNING_CERT_PFX_BASE64) {
+            $pfx = Join-Path $env:RUNNER_TEMP 'signing-setup.pfx'
+            [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:SIGNING_CERT_PFX_BASE64))
+            $extra = @('--signParams', "/f `"$pfx`" /p $($env:SIGNING_CERT_PASSWORD) /fd SHA256 /tr http://timestamp.digicert.com /td SHA256")
+          }
+          try {
+            dotnet vpk pack --packId MandarineApp --packVersion $version --packDir out/win-x64 `
+              --mainExe Mandarine.exe --packTitle Mandarine --icon src/Mandarine.App/Assets/mandarine.ico `
+              --outputDir out/velopack @extra
+            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          } finally {
+            if ($pfx) { Remove-Item $pfx -ErrorAction SilentlyContinue }
+          }
 
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
         with:

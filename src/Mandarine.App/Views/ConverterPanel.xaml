@@ -33,11 +33,14 @@
         <Style x:Key="WheelCenterButton" TargetType="Button">
             <Setter Property="Foreground" Value="{DynamicResource Text.Primary}" />
             <Setter Property="Cursor" Value="Hand" />
-            <Setter Property="FocusVisualStyle" Value="{StaticResource PillFocus}" />
+            <!-- The focus ring is part of the pill itself (not an adorner), so it always has the pill's exact size. -->
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Grid MinWidth="112" Height="42">
+                            <Border x:Name="Ring" Margin="-3" CornerRadius="24" BorderThickness="2" BorderBrush="{DynamicResource Focus}"
+                                    IsHitTestVisible="False" Visibility="Collapsed" />
                             <Border x:Name="Pill" CornerRadius="21" BorderThickness="1" Opacity="0.65"
                                     Background="{DynamicResource Tile.Background}" BorderBrush="{DynamicResource Tile.Border}" />
                             <Border CornerRadius="21" IsHitTestVisible="False">
@@ -51,6 +54,9 @@
                             <ContentPresenter Margin="14,0" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Grid>
                         <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Ring" Property="Visibility" Value="Visible" />
+                            </Trigger>
                             <Trigger Property="IsMouseOver" Value="True">
                                 <Setter TargetName="Pill" Property="Background" Value="{DynamicResource Tile.Hover}" />
                             </Trigger>

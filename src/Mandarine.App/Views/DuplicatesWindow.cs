@@ -80,7 +80,7 @@ internal sealed class DuplicatesWindow : Window
         catch (Exception ex)
         {
             ErrorLog.Write(ex);
-            _status.Text = "Analyse impossible : " + ex.Message;
+            _status.Text = "Analyse impossible : " + ErrorText.For(ex);
         }
     }
 

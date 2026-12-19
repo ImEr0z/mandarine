@@ -1,3 +1,4 @@
+using Mandarine.Core;
 using System.Windows;
 using System.Windows.Controls;
 using Mandarine.App.Services;
@@ -61,7 +62,7 @@ internal sealed class PdfSummaryWindow : Window
             {
                 ErrorLog.Write(ex);
                 _list.Children.Clear();
-                _list.Children.Add(new TextBlock { Text = "Lecture impossible : " + ex.Message, TextWrapping = TextWrapping.Wrap });
+                _list.Children.Add(new TextBlock { Text = "Lecture impossible : " + ErrorText.For(ex), TextWrapping = TextWrapping.Wrap });
                 return;
             }
 

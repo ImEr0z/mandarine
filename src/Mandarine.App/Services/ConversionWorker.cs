@@ -201,7 +201,7 @@ internal static class ConversionWorker
         catch (Exception ex)
         {
             ErrorLog.Write(ex);
-            Send(new WorkerMessage(Result: new ActionResult([], [new ActionError(request?.Files.FirstOrDefault() ?? string.Empty, ex.Message)])));
+            Send(new WorkerMessage(Result: new ActionResult([], [new ActionError(request?.Files.FirstOrDefault() ?? string.Empty, ErrorText.For(ex))])));
             return 0;
         }
     }

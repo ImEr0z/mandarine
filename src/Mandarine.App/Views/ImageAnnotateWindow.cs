@@ -397,7 +397,7 @@ internal sealed class ImageAnnotateWindow : Window
         {
             ErrorLog.Write(ex);
             Select(_tool);
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         finally
         {
@@ -704,7 +704,7 @@ internal sealed class ImageAnnotateWindow : Window
         {
             OutputPaths.Discard(output);
             ErrorLog.Write(ex);
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

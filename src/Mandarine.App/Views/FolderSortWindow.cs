@@ -117,7 +117,7 @@ internal sealed class FolderSortWindow : Window
         catch (Exception ex)
         {
             ErrorLog.Write(ex);
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
             Refresh();
             return;
         }
@@ -138,7 +138,7 @@ internal sealed class FolderSortWindow : Window
         catch (Exception ex)
         {
             ErrorLog.Write(ex);
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
 

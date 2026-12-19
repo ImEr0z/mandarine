@@ -45,7 +45,7 @@ internal sealed class PdfCompareWindow : Window
             }
             catch (Exception ex)
             {
-                _summary.Text = "Comparaison impossible : " + ex.Message;
+                _summary.Text = "Comparaison impossible : " + ErrorText.For(ex);
             }
         };
     }

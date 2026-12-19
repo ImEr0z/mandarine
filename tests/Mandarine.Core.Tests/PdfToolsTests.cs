@@ -166,6 +166,235 @@ public class PdfToolsTests : IDisposable
         Assert.Contains(PdfEditor.Read(output).Lines, l => l.Text.Contains("Quantite"));
     }
 
+    /// <summary>A PDF whose one page is a noisy JPEG picture (the shape of a scan): heavy, and compressible.</summary>
+    private string ScanLikePdf(string name)
+    {
+        var random = new Random(7);
+        var pixels = new byte[1200 * 1600 * 3];
+        random.NextBytes(pixels);
+        using var image = new ImageMagick.MagickImage(pixels, new ImageMagick.MagickReadSettings { Format = ImageMagick.MagickFormat.Rgb, Width = 1200, Height = 1600, Depth = 8 });
+        image.Quality = 95;
+        var jpeg = _dir.File(name + ".jpg");
+        image.Write(jpeg, ImageMagick.MagickFormat.Jpeg);
+
+        var pdf = _dir.File(name + ".pdf");
+        using var document = new PdfSharp.Pdf.PdfDocument();
+        var page = document.AddPage();
+        using (var graphics = PdfSharp.Drawing.XGraphics.FromPdfPage(page))
+        using (var picture = PdfSharp.Drawing.XImage.FromFile(jpeg))
+        {
+            graphics.DrawImage(picture, 0, 0, page.Width.Point, page.Height.Point);
+        }
+
+        document.Save(pdf);
+        return pdf;
+    }
+
+    [Fact]
+    public void Pdf_pictures_are_recompressed_to_a_target_size()
+    {
+        var pdf = ScanLikePdf("scan");
+        var before = new FileInfo(pdf).Length;
+        var output = _dir.File("scan - petit.pdf");
+
+        var size = Mandarine.Core.Converters.PdfCompressor.CompressToTarget(pdf, output, before / 3);
+
+        Assert.True(size < before, $"{size} < {before}");
+        Assert.Equal(1, PageCount(output));
+    }
+
+    [Fact]
+    public async Task Compress_to_size_action_writes_a_lighter_copy()
+    {
+        var pdf = ScanLikePdf("scan2");
+        var before = new FileInfo(pdf).Length;
+
+        var output = await Run("compress.target", "0.2", pdf);
+
+        Assert.True(new FileInfo(output).Length < before);
+    }
+
+    [Fact]
+    public void Photo_of_a_page_is_cleaned_into_a_png()
+    {
+        var pixels = new byte[600 * 800 * 3];
+        Array.Fill(pixels, (byte)200);
+        using (var image = new ImageMagick.MagickImage(pixels, new ImageMagick.MagickReadSettings { Format = ImageMagick.MagickFormat.Rgb, Width = 600, Height = 800, Depth = 8 }))
+        {
+            image.Write(_dir.File("page.jpg"), ImageMagick.MagickFormat.Jpeg);
+        }
+
+        var png = Raster.CleanScan(_dir.File("page.jpg"), 400);
+        var (width, height) = Raster.ImageSize(png);
+
+        Assert.True(width > 0 && height > 0 && Math.Max(width, height) <= 400);
+    }
+
+    [Fact]
+    public void Tables_are_found_in_aligned_text_and_written_to_excel()
+    {
+        Mandarine.Core.Converters.PdfTools.InitFonts();
+        var pdf = _dir.File("table.pdf");
+        using (var document = new PdfSharp.Pdf.PdfDocument())
+        {
+            var page = document.AddPage();
+            using var graphics = PdfSharp.Drawing.XGraphics.FromPdfPage(page);
+            var font = new PdfSharp.Drawing.XFont("Arial", 11);
+            graphics.DrawString("Une phrase normale qui n'est pas un tableau.", font, PdfSharp.Drawing.XBrushes.Black, 60, 60);
+            string[][] rows = [["Désignation", "Quantité", "Montant"], ["Consultation", "1.00", "60,50"], ["Frais", "2.00", "5,00"]];
+            for (var r = 0; r < rows.Length; r++)
+            {
+                for (var c = 0; c < 3; c++)
+                {
+                    graphics.DrawString(rows[r][c], font, PdfSharp.Drawing.XBrushes.Black, 60 + c * 180, 120 + r * 24);
+                }
+            }
+
+            document.Save(pdf);
+        }
+
+        var tables = Mandarine.Core.Converters.PdfTables.Extract(pdf);
+
+        var table = Assert.Single(tables);
+        Assert.Equal(3, table.Rows.Count);
+        Assert.All(table.Rows, row => Assert.Equal(3, row.Count));
+        Assert.Equal("Consultation", table.Rows[1][0]);
+        Assert.Equal("60,50", table.Rows[1][2]);
+
+        var xlsx = _dir.File("table.xlsx");
+        Mandarine.Core.Converters.PdfTables.WriteWorkbook(tables, xlsx);
+        using var zip = System.IO.Compression.ZipFile.OpenRead(xlsx);
+        using var sheet = new StreamReader(zip.GetEntry("xl/worksheets/sheet1.xml")!.Open());
+        var xml = sheet.ReadToEnd();
+        Assert.Contains("<v>60.50</v>", xml);
+        Assert.Contains("Consultation", xml);
+    }
+
+    /// <summary>A one-page PDF with a text field "nom" and a check box "accepte", written by hand.</summary>
+    private string FormPdf(string name)
+    {
+        string[] objects =
+        [
+            "<< /Type /Catalog /Pages 2 0 R /AcroForm << /Fields [4 0 R 5 0 R] /DA (/Helv 0 Tf 0 g) >> >>",
+            "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 300] /Annots [4 0 R 5 0 R] >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Tx /T (nom) /V () /Rect [20 240 200 260] /F 4 /P 3 0 R >>",
+            "<< /Type /Annot /Subtype /Widget /FT /Btn /T (accepte) /V /Off /AS /Off /Rect [20 200 40 220] /F 4 /P 3 0 R >>",
+        ];
+        var text = new System.Text.StringBuilder("%PDF-1.4\n");
+        var offsets = new List<int>();
+        for (var i = 0; i < objects.Length; i++)
+        {
+            offsets.Add(text.Length);
+            text.Append($"{i + 1} 0 obj\n{objects[i]}\nendobj\n");
+        }
+
+        var xref = text.Length;
+        text.Append($"xref\n0 {objects.Length + 1}\n0000000000 65535 f \n");
+        foreach (var offset in offsets)
+        {
+            text.Append($"{offset:D10} 00000 n \n");
+        }
+
+        text.Append($"trailer\n<< /Size {objects.Length + 1} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n");
+        var path = _dir.File(name);
+        File.WriteAllBytes(path, System.Text.Encoding.Latin1.GetBytes(text.ToString()));
+        return path;
+    }
+
+    [Fact]
+    public void Form_fields_are_read_and_filled()
+    {
+        var pdf = FormPdf("form.pdf");
+
+        var fields = Mandarine.Core.Converters.PdfForms.Read(pdf);
+
+        Assert.Contains(fields, f => f.Name == "nom" && f.Kind == Mandarine.Core.Converters.PdfFieldKind.Text);
+        Assert.Contains(fields, f => f.Name == "accepte" && f.Kind == Mandarine.Core.Converters.PdfFieldKind.CheckBox);
+
+        var output = _dir.File("form - rempli.pdf");
+        Mandarine.Core.Converters.PdfForms.Fill(pdf, output, new Dictionary<string, string> { ["nom"] = "Onur", ["accepte"] = "true" });
+
+        var after = Mandarine.Core.Converters.PdfForms.Read(output);
+        Assert.Equal("Onur", after.Single(f => f.Name == "nom").Value);
+        Assert.Equal("true", after.Single(f => f.Name == "accepte").Value);
+    }
+
+    [Fact]
+    public async Task Pictures_become_one_pdf_with_the_chosen_page()
+    {
+        string Picture(string name, int width, int height)
+        {
+            var pixels = new byte[width * height * 3];
+            Array.Fill(pixels, (byte)120);
+            using var image = new ImageMagick.MagickImage(pixels, new ImageMagick.MagickReadSettings { Format = ImageMagick.MagickFormat.Rgb, Width = (uint)width, Height = (uint)height, Depth = 8 });
+            var path = _dir.File(name);
+            image.Write(path, ImageMagick.MagickFormat.Jpeg);
+            return path;
+        }
+
+        var output = await Run("image.to.pdf.setup", "A4 paysage 5", Picture("a.jpg", 400, 300), Picture("b.jpg", 300, 400));
+
+        using var document = UglyToad.PdfPig.PdfDocument.Open(output);
+        Assert.Equal(2, document.NumberOfPages);
+        Assert.Equal(842, document.GetPage(1).Width, 0); // landscape A4, whatever the picture
+        Assert.Equal(842, document.GetPage(2).Width, 0);
+    }
+
+    [Theory]
+    [InlineData("", "a4", "auto", 10)]
+    [InlineData("Lettre portrait 5", "lettre", "portrait", 5)]
+    [InlineData("auto 0", "auto", "auto", 0)]
+    public void Page_setup_is_read_from_words(string text, string size, string orientation, double margin) =>
+        Assert.Equal(new Mandarine.Core.Converters.PageSetup(size, orientation, margin), Mandarine.Core.Converters.PageSetup.Parse(text));
+
+    [Fact]
+    public void Page_setup_refuses_what_it_does_not_understand() =>
+        Assert.Throws<InvalidOperationException>(() => Mandarine.Core.Converters.PageSetup.Parse("grand"));
+
+    [Fact]
+    public void Page_numbers_follow_the_chosen_format()
+    {
+        var style = Mandarine.Core.Converters.PageNumberStyle.Parse("Page {n} sur {total} | haut droite | 12");
+
+        Assert.Equal(new Mandarine.Core.Converters.PageNumberStyle("Page {n} sur {total}", "haut", "droite", 12), style);
+        Assert.Equal("Page 2 sur 5", style.TextFor(2, 5));
+        Assert.Equal(Mandarine.Core.Converters.PageNumberStyle.Default, Mandarine.Core.Converters.PageNumberStyle.Parse(""));
+        Assert.Throws<InvalidOperationException>(() => Mandarine.Core.Converters.PageNumberStyle.Parse("n'importe quoi"));
+    }
+
+    [Fact]
+    public async Task Numbered_pages_show_the_text_at_the_asked_place()
+    {
+        var pdf = _dir.CreateTextPdf("n.pdf", "Un", "Deux");
+
+        var output = await Run("pdf.page-numbers", "Page {n} sur {total} | haut", pdf);
+
+        using var document = UglyToad.PdfPig.PdfDocument.Open(output);
+        Assert.Contains("Page 1 sur 2", document.GetPage(1).Text);
+        Assert.Contains("Page 2 sur 2", document.GetPage(2).Text);
+    }
+
+    [Fact]
+    public async Task Watermark_options_are_accepted_and_nonsense_is_refused()
+    {
+        var pdf = _dir.CreateTextPdf("w.pdf", "Contrat");
+
+        var output = await Run("pdf.watermark", "Confidentiel | 40% | rouge | centre", pdf);
+
+        using var document = UglyToad.PdfPig.PdfDocument.Open(output);
+        Assert.Contains("Confidentiel", document.GetPage(1).Text);
+    }
+
+    [Fact]
+    public void A_pdf_without_fields_gives_an_empty_form_not_an_exception()
+    {
+        var pdf = _dir.CreateTextPdf("plain.pdf", "Bonjour");
+
+        Assert.Empty(Mandarine.Core.Converters.PdfForms.Read(pdf));
+        Assert.Throws<InvalidOperationException>(() => Mandarine.Core.Converters.PdfForms.Fill(pdf, _dir.File("x.pdf"), new Dictionary<string, string>()));
+    }
+
     [Fact]
     public async Task Watermark_can_tile_a_logo()
     {

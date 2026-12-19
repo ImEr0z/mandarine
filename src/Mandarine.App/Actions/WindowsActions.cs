@@ -33,6 +33,7 @@ internal static class WindowsActions
         yield return new OcrPdfAction();
         yield return new CopyImageAction();
         yield return new WallpaperAction();
+        yield return new ScanDocumentAction();
         yield return new PdfEditAction();
         yield return new PdfOrganizeAction();
         yield return new PdfCompareAction();
@@ -41,6 +42,7 @@ internal static class WindowsActions
         yield return new PdfPreviewAction("pdf.watermark", "Filigrane", "\uE7B8");
         yield return new PdfPreviewAction("pdf.crop", "Recadrer", "\uE7A8");
         yield return new BulkRenameAction();
+        yield return new WindowAction("pdf.form", "Remplir le formulaire", "\uE8A5", Services.CommandLine.FormPdfArgument, PdfOnly);
         yield return new WindowAction("pdf.metadata", "Métadonnées", "\uE946", Services.CommandLine.MetadataPdfArgument, PdfOnly);
         yield return new WindowAction("folder.sort", "Trier le dossier", "\uE8CB", Services.CommandLine.SortFolderArgument, FolderOnly);
         yield return new WindowAction("folder.duplicates", "Trouver les doublons", "\uE8C8", Services.CommandLine.FindDuplicatesArgument, FolderOnly);
@@ -114,7 +116,7 @@ internal sealed class OcrAction(bool toClipboard) : FileAction
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                errors.Add(new ActionError(inputs[i], ex.Message));
+                errors.Add(new ActionError(inputs[i], ErrorText.For(ex)));
             }
         }
 
@@ -190,6 +192,87 @@ internal sealed class OcrPdfAction : PerFileAction
         }
 
         return output;
+    }
+}
+
+/// <summary>
+/// Photos of sheets of paper become one clean, searchable PDF: straightened, edges trimmed, paper whitened, text read by Windows OCR.
+/// All the photos selected go into the same PDF, one page each, in the order of the names.
+/// </summary>
+internal sealed class ScanDocumentAction : FileAction
+{
+    private const int Dpi = 200;
+    private const double A4LongSide = 842;
+
+    public override string Id => "windows.scan.document";
+
+    public override string Title => "Document scanné";
+
+    public override string Glyph => "\uE8A5";
+
+    public override ActionGroup Group => ActionGroup.Tools;
+
+    public override bool Accepts(string path) => Raster.IsImage(path);
+
+    public override async Task<ActionResult> RunAsync(
+        IReadOnlyList<string> inputs, ActionContext context, IProgress<ActionProgress>? progress, CancellationToken cancellationToken)
+    {
+        var engine = OcrEngine.TryCreateFromUserProfileLanguages();
+        var errors = new List<ActionError>();
+        var scans = new List<ScannedPage>();
+        var ordered = inputs.OrderBy(i => i, StringComparer.CurrentCultureIgnoreCase).ToList();
+        for (var i = 0; i < ordered.Count; i++)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            progress?.Report(new ActionProgress(i, ordered.Count, ordered[i], null));
+            try
+            {
+                var png = Raster.CleanScan(ordered[i], OcrEngine.MaxImageDimension);
+                var words = new List<OcrWord>();
+                var width = 0;
+                var height = 0;
+                if (engine is not null)
+                {
+                    using var stream = new MemoryStream(png).AsRandomAccessStream();
+                    var decoder = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(stream);
+                    using var bitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied);
+                    var recognized = await engine.RecognizeAsync(bitmap);
+                    words = recognized.Lines.SelectMany(l => l.Words)
+                        .Select(w => new OcrWord(w.Text, w.BoundingRect.X, w.BoundingRect.Y, w.BoundingRect.Width, w.BoundingRect.Height))
+                        .ToList();
+                    (width, height) = (bitmap.PixelWidth, bitmap.PixelHeight);
+                }
+                else
+                {
+                    (width, height) = Raster.ImageSize(png);
+                }
+
+                scans.Add(new ScannedPage(png, Math.Max(72.0, Math.Max(width, height) * 72.0 / A4LongSide), words));
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                errors.Add(new ActionError(ordered[i], ErrorText.For(ex)));
+            }
+        }
+
+        if (scans.Count == 0)
+        {
+            return new ActionResult([], errors);
+        }
+
+        var output = OutputPaths.ForFile(ordered[0], "pdf", context.OutputDirectory, ordered.Count > 1 ? $"scan {ordered.Count} pages" : "scan");
+        try
+        {
+            await Task.Run(() => SearchablePdf.Write(scans, output), cancellationToken).ConfigureAwait(false);
+        }
+        catch
+        {
+            OutputPaths.Discard(output);
+            throw;
+        }
+
+        progress?.Report(new ActionProgress(ordered.Count, ordered.Count, null, null));
+        return new ActionResult([output], errors);
     }
 }
 

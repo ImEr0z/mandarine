@@ -82,6 +82,7 @@ internal static class DialogStyle
         icon.SetResourceReference(Border.BackgroundProperty, "Accent");
 
         var cross = new TextBlock { Text = "", FontFamily = IconFont, FontSize = 12, Padding = new Thickness(10), Background = Brushes.Transparent, Cursor = Cursors.Hand, VerticalAlignment = VerticalAlignment.Top };
+        System.Windows.Automation.AutomationProperties.SetName(cross, "Fermer");
         cross.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");
         cross.MouseEnter += (_, _) => cross.SetResourceReference(TextBlock.ForegroundProperty, "Text.Primary");
         cross.MouseLeave += (_, _) => cross.SetResourceReference(TextBlock.ForegroundProperty, "Text.Secondary");

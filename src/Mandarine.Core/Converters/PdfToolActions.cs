@@ -205,26 +205,88 @@ internal sealed class PdfExtractPagesAction : PerFileAction
         }, cancellationToken);
 }
 
+/// <summary>How the page numbers look: text with {n} and {total}, a corner, a size. Parts are separated by "|", in any order.</summary>
+public sealed record PageNumberStyle(string Template, string Vertical, string Horizontal, double Size)
+{
+    public static readonly PageNumberStyle Default = new("{n} / {total}", "bas", "centre", 10);
+
+    public static PageNumberStyle Parse(string? text)
+    {
+        var style = Default;
+        foreach (var part in (text ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (part.Contains("{n}", StringComparison.Ordinal) || part.Contains("{total}", StringComparison.Ordinal))
+            {
+                style = style with { Template = part };
+                continue;
+            }
+
+            if (double.TryParse(part.Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size is >= 5 and <= 48)
+            {
+                style = style with { Size = size };
+                continue;
+            }
+
+            var words = part.ToLowerInvariant().Split([' ', ','], StringSplitOptions.RemoveEmptyEntries);
+            var known = false;
+            foreach (var word in words)
+            {
+                switch (word)
+                {
+                    case "haut" or "bas":
+                        style = style with { Vertical = word };
+                        known = true;
+                        break;
+                    case "gauche" or "centre" or "droite":
+                        style = style with { Horizontal = word };
+                        known = true;
+                        break;
+                }
+            }
+
+            if (!known)
+            {
+                throw new InvalidOperationException($"« {part} » n'est pas compris. Exemple : Page {{n}} sur {{total}} | bas droite | 12");
+            }
+        }
+
+        return style;
+    }
+
+    public string TextFor(int page, int total) => Template.Replace("{n}", page.ToString(CultureInfo.InvariantCulture)).Replace("{total}", total.ToString(CultureInfo.InvariantCulture));
+}
+
 internal sealed class PdfPageNumbersAction : PdfModifyAction
 {
     public override string Id => "pdf.page-numbers";
 
     public override string Title => "Numéroter les pages";
 
-    public override string Glyph => "";
+    public override string Glyph => "\uE8A5";
+
+    public override ActionPrompt Prompt { get; } = new("Format, position, taille (facultatif)",
+        "Exemple : Page {n} sur {total} | bas droite | 12. Position : haut ou bas, gauche, centre ou droite. Vide : « 1 / 5 » en bas, centré.");
 
     protected override string Suffix => "numéroté";
 
     protected override void Apply(PdfDocument document, ActionContext context)
     {
         PdfTools.InitFonts();
-        var font = new XFont("Arial", 10);
+        var style = PageNumberStyle.Parse(context.Input);
+        var font = new XFont("Arial", style.Size);
+        var alignment = style.Horizontal switch
+        {
+            "gauche" => XStringFormats.TopLeft,
+            "droite" => XStringFormats.TopRight,
+            _ => XStringFormats.TopCenter,
+        };
         for (var i = 0; i < document.PageCount; i++)
         {
             var page = document.Pages[i];
             using var graphics = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
-            graphics.DrawString($"{i + 1} / {document.PageCount}", font, XBrushes.Black,
-                new XRect(0, page.Height.Point - 30, page.Width.Point, 20), XStringFormats.Center);
+            var top = style.Vertical == "haut" ? 18 : page.Height.Point - 18 - style.Size * 1.3;
+            graphics.DrawString(style.TextFor(i + 1, document.PageCount), font, XBrushes.Black,
+                new XRect(36, top, page.Width.Point - 72, style.Size * 1.4), alignment);
         }
     }
 }
@@ -246,7 +308,8 @@ internal sealed class PdfWatermarkAction : PdfModifyAction
 
     public override string Glyph => "";
 
-    public override ActionPrompt Prompt { get; } = new("Texte du filigrane", "Répété en diagonale sur toute la page. Exemple : Copie pour la banque, ne pas réutiliser");
+    public override ActionPrompt Prompt { get; } = new("Texte du filigrane",
+        "Répété en diagonale. Exemple : Copie pour la banque. Réglages facultatifs après | : 30% (opacité), taille 20, rouge / bleu / noir / gris, centre (un seul, au milieu). Exemple : Confidentiel | 40% | rouge | centre");
 
     protected override string Suffix => "filigrané";
 
@@ -260,16 +323,51 @@ internal sealed class PdfWatermarkAction : PdfModifyAction
             return;
         }
 
-        var brush = new XSolidBrush(XColor.FromArgb(95, 90, 90, 90));
+        var parts = value.Split('|', StringSplitOptions.TrimEntries);
+        var text = parts[0];
+        var (opacity, fixedSize, color, centered) = (0.37, 0.0, (R: 90, G: 90, B: 90), false);
+        foreach (var option in parts.Skip(1).Select(p => p.ToLowerInvariant()).Where(p => p.Length > 0))
+        {
+            if (option.EndsWith('%') && double.TryParse(option.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out var percent) && percent is >= 5 and <= 100)
+            {
+                opacity = percent / 100;
+            }
+            else if (option.StartsWith("taille", StringComparison.Ordinal) && double.TryParse(option[6..].Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out var size) && size is >= 6 and <= 200)
+            {
+                fixedSize = size;
+            }
+            else if (option is "centre" or "centré" or "un seul")
+            {
+                centered = true;
+            }
+            else if (option is "rouge" or "bleu" or "noir" or "gris" or "vert")
+            {
+                color = option switch { "rouge" => (200, 30, 30), "bleu" => (30, 70, 190), "noir" => (0, 0, 0), "vert" => (30, 130, 60), _ => (90, 90, 90) };
+            }
+            else
+            {
+                throw new InvalidOperationException($"« {option} » n'est pas compris. Réglages : 30%, taille 20, rouge, bleu, noir, gris, vert, centre.");
+            }
+        }
+
+        var brush = new XSolidBrush(XColor.FromArgb((int)Math.Round(255 * opacity), color.R, color.G, color.B));
         foreach (var page in document.Pages)
         {
-            // Tiled over the whole page like an official copy: one stamp in the middle is easy to crop out.
-            var size = Math.Clamp(page.Width.Point / 32, 9, 22);
+            // Tiled over the whole page like an official copy (one stamp in the middle is easy to crop out), unless "centre" is asked.
+            var size = fixedSize > 0 ? fixedSize : centered ? Math.Clamp(page.Width.Point / 9, 24, 90) : Math.Clamp(page.Width.Point / 32, 9, 22);
             var font = new XFont("Arial", size, XFontStyleEx.Regular);
             using var graphics = XGraphics.FromPdfPage(page, XGraphicsPdfPageOptions.Append);
-            var column = graphics.MeasureString(value, font).Width + size * 3;
+            if (centered)
+            {
+                graphics.TranslateTransform(page.Width.Point / 2, page.Height.Point / 2);
+                graphics.RotateTransform(-35);
+                graphics.DrawString(text, font, brush, 0, 0, XStringFormats.Center);
+                continue;
+            }
+
+            var column = graphics.MeasureString(text, font).Width + size * 3;
             var row = size * 4.2;
-            Tile(graphics, page, column, row, (x, y) => graphics.DrawString(value, font, brush, x, y, XStringFormats.TopLeft));
+            Tile(graphics, page, column, row, (x, y) => graphics.DrawString(text, font, brush, x, y, XStringFormats.TopLeft));
         }
     }
 

@@ -81,6 +81,8 @@ internal sealed class PdfEditorWindow : Window
     private readonly TextBlock _zoomLabel = new() { VerticalAlignment = VerticalAlignment.Center, Width = 44, TextAlignment = TextAlignment.Right, Margin = new Thickness(6, 0, 8, 0) };
     private readonly TextBlock _footer = new() { VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock _pageSize = new() { VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleButton _dateText = (ToggleButton)Tool("\uE787", "Date", "Place la date du jour : cliquez ensuite sur la page à l'endroit voulu", toggle: true);
+    private string? _nextText; // text the next click on the page puts down (the date of the day), else an empty line to type in
     private readonly ToggleButton _addText = (ToggleButton)Tool("", "Ajouter du texte", "Cliquez ensuite sur la page à l'endroit voulu (Échap pour annuler)", toggle: true);
     private readonly ToggleButton _zones = (ToggleButton)Tool("", "Zones", "Montrer toutes les lignes modifiables", toggle: true);
     private readonly ToggleButton _bold = (ToggleButton)Tool("", null, "Gras (Ctrl+B)", toggle: true, compact: true);
@@ -155,7 +157,25 @@ internal sealed class PdfEditorWindow : Window
         _italic.Click += (_, _) => ApplyFormat(l => l with { Italic = _italic.IsChecked == true });
         _zones.Click += (_, _) => RefreshBorders();
         _addText.Checked += (_, _) => _canvas.Cursor = Cursors.IBeam;
-        _addText.Unchecked += (_, _) => _canvas.Cursor = null;
+        _addText.Unchecked += (_, _) =>
+        {
+            _canvas.Cursor = null;
+            _nextText = null;
+            _dateText.IsChecked = false;
+        };
+        _dateText.Click += (_, _) =>
+        {
+            if (_dateText.IsChecked == true)
+            {
+                _nextText = DateTime.Now.ToString("dd/MM/yyyy", System.Globalization.CultureInfo.InvariantCulture);
+                _addText.IsChecked = true;
+                _dateText.IsChecked = true; // "add text" unchecks it when it was already on: set after
+            }
+            else
+            {
+                _addText.IsChecked = false;
+            }
+        };
 
         var sign = Tool("\uE70F", "Signer", "Dessiner une signature ou insérer une image, puis cliquer sur la page");
         sign.Click += (_, _) => OpenSignMenu(sign);
@@ -217,7 +237,7 @@ internal sealed class PdfEditorWindow : Window
 
         // ---- Row 1: file, pages, add text, zoom.
         var left = new StackPanel { Orientation = Orientation.Horizontal };
-        foreach (UIElement element in new UIElement[] { save, Separator(), previous, _pageLabel, next, Separator(), _addText, _zones, sign })
+        foreach (UIElement element in new UIElement[] { save, Separator(), previous, _pageLabel, next, Separator(), _addText, _dateText, _zones, sign })
         {
             left.Children.Add(element);
         }
@@ -448,6 +468,9 @@ internal sealed class PdfEditorWindow : Window
         ButtonBase button = toggle ? new ToggleButton() : new Button();
         button.Content = content;
         button.ToolTip = tip;
+        // Screen readers read this instead of the icon glyph.
+        System.Windows.Automation.AutomationProperties.SetName(button, label ?? tip);
+        System.Windows.Automation.AutomationProperties.SetHelpText(button, tip);
         button.Margin = new Thickness(2, 0, 2, 0);
         button.Cursor = Cursors.Hand;
         button.Focusable = false;
@@ -634,7 +657,7 @@ internal sealed class PdfEditorWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, "Impossible d'afficher cette page : " + ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, "Impossible d'afficher cette page : " + ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
             return false;
         }
     }
@@ -903,7 +926,24 @@ internal sealed class PdfEditorWindow : Window
             _canvas.Children.Remove(picture);
             MarkDirty();
         };
-        picture.ContextMenu = new ContextMenu { Items = { delete } };
+        var everywhere = new MenuItem { Header = "Placer sur toutes les pages" };
+        everywhere.Click += (_, _) =>
+        {
+            for (var page = 0; page < _content.Pages.Count; page++)
+            {
+                if (page == stamp.Page || _stamps.Any(s => s.Page == page && s.Image == stamp.Image))
+                {
+                    continue;
+                }
+
+                var (pageWidth, pageHeight) = _content.Pages[page];
+                _stamps.Add(new Stamp(page, Math.Clamp(stamp.X, 0, Math.Max(0, pageWidth - stamp.Width)),
+                    Math.Clamp(stamp.Y, 0, Math.Max(0, pageHeight - stamp.Height)), stamp.Width, stamp.Height, stamp.Image, stamp.Bitmap));
+            }
+
+            MarkDirty();
+        };
+        picture.ContextMenu = new ContextMenu { Items = { everywhere, delete } };
         _canvas.Children.Add(picture);
     }
 
@@ -1221,12 +1261,17 @@ internal sealed class PdfEditorWindow : Window
         var pageHeight = _content.Pages[_page].Height;
         var x = point.X / _scale;
         var baseline = pageHeight - point.Y / _scale + size * 0.35;
-        var line = new PdfTextLine(_page, string.Empty, x, baseline - size * 0.25, size * 4, size * 1.2, baseline, size,
+        var typed = _nextText ?? string.Empty;
+        var line = new PdfTextLine(_page, typed, x, baseline - size * 0.25, Math.Max(size * 4, typed.Length * size * 0.6), size * 1.2, baseline, size,
             _font.SelectedItem as string ?? "Arial", _bold.IsChecked == true, _italic.IsChecked == true, _color);
         var item = new Item(line, true, 0xFFFFFF);
         _items[_page].Add(item);
         AddBox(item).Focus();
         _addText.IsChecked = false;
+        if (typed.Length > 0)
+        {
+            MarkDirty(); // a date is a change as soon as it is put down
+        }
         e.Handled = true;
     }
 
@@ -1261,7 +1306,7 @@ internal sealed class PdfEditorWindow : Window
         }
         catch (Exception ex)
         {
-            MessageBox.Show(this, ex.Message, "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }

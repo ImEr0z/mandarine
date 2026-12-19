@@ -20,6 +20,33 @@ public static class Raster
         return image.ToByteArray(MagickFormat.Png);
     }
 
+    /// <summary>A photo of a sheet of paper, cleaned: straightened, borders trimmed, paper whitened. PNG bytes.</summary>
+    public static byte[] CleanScan(string path, uint maxSide)
+    {
+        using var image = Converters.ImageFormats.ReadFirstFrame(path);
+        image.AutoOrient();
+        if (Math.Max(image.Width, image.Height) > maxSide)
+        {
+            image.Resize(new ImageMagick.MagickGeometry(maxSide, maxSide) { Greater = true });
+        }
+
+        image.Deskew(new ImageMagick.Percentage(40));
+        image.ResetPage();
+        image.ColorFuzz = new ImageMagick.Percentage(12);
+        image.Trim();
+        image.ResetPage();
+        // Paper to white, ink kept: stretch the levels, then a little sharpening for the OCR.
+        image.ContrastStretch(new ImageMagick.Percentage(1), new ImageMagick.Percentage(12));
+        image.Sharpen(0, 1);
+        return image.ToByteArray(ImageMagick.MagickFormat.Png);
+    }
+
+    public static (int Width, int Height) ImageSize(byte[] png)
+    {
+        using var image = new ImageMagick.MagickImage(png);
+        return ((int)image.Width, (int)image.Height);
+    }
+
     public static IEnumerable<byte[]> PdfPagesToPng(string path, int dpi)
     {
         var bytes = File.ReadAllBytes(path);
@@ -33,13 +60,52 @@ public static class Raster
         }
     }
 
+    // Rendered pages, newest last: zooming back, turning back a page or opening the same file again costs nothing.
+    // Keyed by file, its last write time and size (an edited file is a new entry), page and resolution.
+    private const long CacheBudget = 96L * 1024 * 1024;
+    private static readonly object CacheGate = new();
+    private static readonly List<((string Path, long Stamp, long Length, int Page, int Dpi) Key, byte[] Png)> Cache = [];
+
     public static byte[] PdfPageToPng(string path, int page, int dpi)
     {
+        var info = new FileInfo(path);
+        var key = (info.FullName, info.LastWriteTimeUtc.Ticks, info.Length, page, dpi);
+        lock (CacheGate)
+        {
+            var hit = Cache.FindIndex(e => e.Key == key);
+            if (hit >= 0)
+            {
+                var entry = Cache[hit];
+                Cache.RemoveAt(hit);
+                Cache.Add(entry); // most recently used goes last
+                return entry.Png;
+            }
+        }
+
         using var stream = new MemoryStream();
         var options = new PDFtoImage.RenderOptions(Dpi: dpi, WithAnnotations: true, WithFormFill: true,
             BackgroundColor: SkiaSharp.SKColors.White);
         PDFtoImage.Conversion.SavePng(stream, File.ReadAllBytes(path), page, options: options);
-        return stream.ToArray();
+        var png = stream.ToArray();
+        lock (CacheGate)
+        {
+            Cache.Add((key, png));
+            while (Cache.Count > 1 && Cache.Sum(e => (long)e.Png.Length) > CacheBudget)
+            {
+                Cache.RemoveAt(0);
+            }
+        }
+
+        return png;
+    }
+
+    /// <summary>Frees the rendered pages (memory pressure, idle).</summary>
+    public static void ClearPageCache()
+    {
+        lock (CacheGate)
+        {
+            Cache.Clear();
+        }
     }
 
     public static bool IsImage(string path) => FileKinds.Detect(path) == FileKind.Image;

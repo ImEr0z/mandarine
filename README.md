@@ -169,6 +169,12 @@ Un PDF scanné, ou une photo de page, est une simple image : impossible d'y cher
 - **Protéger** par mot de passe, **retirer le mot de passe**.
 - **Comparer** deux PDF (sélectionnez-les ensemble), **Résumer**, **Métadonnées**.
 - **PDF cherchable** : un PDF scanné ou une image devient un PDF dont le texte se cherche (<kbd>Ctrl</kbd>+<kbd>F</kbd>) et se copie. Le texte est reconnu par Windows, sur votre PC.
+- **Compresser à une taille** (tapez les Mo voulus), et les presets **Pour un mail** (sous 9 Mo), **Pour le web** et **Pour imprimer** ; glissez un **dossier** dessus pour tout traiter dans un nouveau dossier.
+- **Tableaux vers Excel** : les tableaux du texte d'un PDF deviennent un classeur (une feuille par tableau). Fiable sur du texte aligné (factures, relevés), approximatif sur un scan.
+- **Remplir le formulaire** : les champs d'un PDF de formulaire (texte, cases, listes), avec un bouton « Date du jour ». Dans **Modifier le texte** : bouton **Date**, et signature « Placer sur toutes les pages » (clic droit).
+- **Images en PDF (réglages)** : page (A3, A4, A5, Lettre, ou à la taille de l'image), orientation et marge ; plusieurs images font un PDF d'une page chacune.
+- **Numéroter** avec un format (`Page {n} sur {total}`), une position et une taille ; **Filigrane** avec opacité, taille, couleur, ou un seul au centre.
+- **Document scanné** : plusieurs photos de feuilles deviennent un seul PDF redressé, nettoyé et cherchable.
 - **Réparer** : réécrit un PDF endommagé en copie propre (si les pages ne sont plus lisibles telles quelles, elles sont redessinées en images ; « PDF cherchable » rend alors le texte).
 </details>
 
@@ -257,6 +263,16 @@ Menu de l'icône › **Conversions récentes** : les 40 derniers fichiers créé
 - Mandarine ne se connecte à Internet que pour **chercher une mise à jour** et pour la page « Nouveautés » (les deux interrogent GitHub), et pour installer FFmpeg ou LibreOffice **si vous le demandez**.
 - Le raccourci et le geste lisent des **codes de touches**, jamais le texte que vous tapez, et ne bloquent aucune touche.
 - Le journal d'erreurs (`%LOCALAPPDATA%\Mandarine\errors.log`) ne contient que des erreurs techniques : ni contenu de fichiers, ni frappes.
+
+## Limites
+
+Mandarine ne fixe pas de taille maximale aux fichiers : c'est la mémoire de votre PC qui compte. Quelques garde-fous :
+
+- **Images** : 32 000 pixels au plus par côté, 25 % de la mémoire, 10 minutes de calcul par image.
+- **Archives** : refusées si leur contenu décompressé dépasse l'espace libre, ou 1 Go avec un taux de compression absurde (bombe de décompression).
+- **PDF** : pages affichées jusqu'à 300 dpi ; un PDF protégé par mot de passe doit d'abord être déverrouillé.
+- **Reconnaissance de texte** : celle de Windows, avec ses langues installées et une taille d'image maximale ; la détection de données personnelles est une aide, à relire avant d'enregistrer.
+- **Compression PDF** : elle réduit les images JPEG du PDF (scans, photos), pas le texte ni le vectoriel.
 
 ## Questions fréquentes
 
@@ -367,7 +383,7 @@ Version 0.8. Le moteur est couvert par plus de 90 tests automatisés (certains s
 
 Pistes :
 
-- compression PDF, suppression d'arrière-plan ;
+- suppression d'arrière-plan ;
 - progression dans la zone de notification pour les longues vidéos ;
 - entrée dans le menu contextuel moderne de Windows 11 (nécessite un paquet MSIX signé) ;
 - traduction anglaise.

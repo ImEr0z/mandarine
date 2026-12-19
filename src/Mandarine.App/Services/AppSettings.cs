@@ -69,6 +69,12 @@ public sealed class AppSettings
 
     public TriggerMode Trigger { get; set; } = TriggerMode.Shift;
 
+    /// <summary>"Press Shift" mode: open the panel only when exactly one file is selected.</summary>
+    public bool ShiftTapSingleFileOnly { get; set; }
+
+    /// <summary>"Press Shift" mode: open the panel under the mouse pointer (no need to move it) instead of on the selected icon.</summary>
+    public bool ShiftTapAtCursor { get; set; }
+
     /// <summary>Ids of the actions pinned at the top of the panel, in the order the user wants.</summary>
     public List<string> Favorites { get; set; } = [];
 

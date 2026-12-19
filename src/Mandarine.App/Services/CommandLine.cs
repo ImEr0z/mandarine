@@ -5,7 +5,7 @@ namespace Mandarine.App.Services;
 /// Mandarine.exe --worker runs one conversion for the tray app (see ConversionWorker) and exits.
 /// Files are what Explorer passes from the context menu or "Send to".
 /// </summary>
-internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background, bool Settings, bool Worker = false, bool EditPdf = false, bool OrganizePdf = false, bool ComparePdf = false, bool SummaryPdf = false, bool CropImage = false, bool RedactPdf = false, bool RenameFiles = false, bool AnnotateImage = false, bool BlurImage = false, string? PreviewAction = null, bool MetadataPdf = false, bool SortFolder = false, bool FindDuplicates = false, bool AdjustImage = false)
+internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background, bool Settings, bool Worker = false, bool EditPdf = false, bool OrganizePdf = false, bool ComparePdf = false, bool SummaryPdf = false, bool CropImage = false, bool RedactPdf = false, bool RenameFiles = false, bool AnnotateImage = false, bool BlurImage = false, string? PreviewAction = null, bool MetadataPdf = false, bool SortFolder = false, bool FindDuplicates = false, bool AdjustImage = false, bool FormPdf = false)
 {
     /// <summary>Mandarine.exe --edit-pdf file.pdf opens the PDF text editor alone, in its own process.</summary>
     public const string EditPdfArgument = "--edit-pdf";
@@ -21,6 +21,7 @@ internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background,
     public const string SortFolderArgument = "--sort-folder";
     public const string FindDuplicatesArgument = "--find-duplicates";
     public const string AdjustImageArgument = "--adjust-image";
+    public const string FormPdfArgument = "--form-pdf";
 
     /// <summary>--preview-pdf=pdf.watermark opens the preview window of that action on the given PDF.</summary>
     public const string PreviewPdfPrefix = "--preview-pdf=";
@@ -31,7 +32,7 @@ internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background,
     public static CommandLine Parse(IEnumerable<string> arguments)
     {
         var files = new List<string>();
-        bool background = false, settings = false, worker = false, editPdf = false, organizePdf = false, comparePdf = false, summaryPdf = false, cropImage = false, redactPdf = false, renameFiles = false, annotateImage = false, blurImage = false, metadataPdf = false, sortFolder = false, findDuplicates = false, adjustImage = false;
+        bool background = false, settings = false, worker = false, editPdf = false, organizePdf = false, comparePdf = false, summaryPdf = false, cropImage = false, redactPdf = false, renameFiles = false, annotateImage = false, blurImage = false, metadataPdf = false, sortFolder = false, findDuplicates = false, adjustImage = false, formPdf = false;
         string? previewAction = null;
         foreach (var argument in arguments)
         {
@@ -85,6 +86,9 @@ internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background,
                 case AdjustImageArgument:
                     adjustImage = true;
                     break;
+                case FormPdfArgument:
+                    formPdf = true;
+                    break;
                 default:
                     if (argument.StartsWith(PreviewPdfPrefix, StringComparison.OrdinalIgnoreCase))
                     {
@@ -99,6 +103,6 @@ internal sealed record CommandLine(IReadOnlyList<string> Files, bool Background,
             }
         }
 
-        return new CommandLine(files, background, settings, worker, editPdf, organizePdf, comparePdf, summaryPdf, cropImage, redactPdf, renameFiles, annotateImage, blurImage, previewAction, metadataPdf, sortFolder, findDuplicates, adjustImage);
+        return new CommandLine(files, background, settings, worker, editPdf, organizePdf, comparePdf, summaryPdf, cropImage, redactPdf, renameFiles, annotateImage, blurImage, previewAction, metadataPdf, sortFolder, findDuplicates, adjustImage, formPdf);
     }
 }

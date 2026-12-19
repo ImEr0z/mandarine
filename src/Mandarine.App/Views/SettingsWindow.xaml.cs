@@ -33,6 +33,8 @@ public partial class SettingsWindow : Window
             .First(i => (string)i.Tag == _settings.Trigger.ToString());
         ExplorerOnlyBox.IsChecked = _settings.ExplorerOnly;
         IgnoredAppsBox.Text = _settings.IgnoredApps;
+        ShiftTapSingleBox.IsChecked = _settings.ShiftTapSingleFileOnly;
+        ShiftTapCursorBox.IsChecked = _settings.ShiftTapAtCursor;
         NextToSourceRadio.IsChecked = string.IsNullOrWhiteSpace(_settings.OutputDirectory);
         FolderRadio.IsChecked = !NextToSourceRadio.IsChecked;
         FolderBox.Text = _settings.OutputDirectory ?? string.Empty;
@@ -50,7 +52,7 @@ public partial class SettingsWindow : Window
         ShowHotkey();
 
         var version = Assembly.GetExecutingAssembly().GetName().Version;
-        VersionText.Text = $"Mandarine, version {version?.ToString(3)}";
+        VersionText.Text = $"Mandarine, version {version?.ToString(3)} · tout reste sur votre PC";
         RefreshTools();
         OnKindChanged(this, null!);
         _loading = false;
@@ -71,6 +73,7 @@ public partial class SettingsWindow : Window
             _ => "Le menu reste accessible par clic droit, « Envoyer vers » et l'icône de notification.",
         };
         ExplorerOnlyRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled;
+        ShiftTapSingleRow.IsEnabled = ShiftTapCursorRow.IsEnabled = SelectedTrigger == TriggerMode.ShiftTap;
         IgnoredAppsRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled && ExplorerOnlyBox.IsChecked != true;
     }
 
@@ -329,6 +332,22 @@ public partial class SettingsWindow : Window
 
     // ---- Automatic saving: every change is applied after a short pause ----
 
+    private void OnOpenLog(object sender, RoutedEventArgs e)
+    {
+        var folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mandarine");
+        var file = Path.Combine(folder, "errors.log");
+        try
+        {
+            Directory.CreateDirectory(folder);
+            // The log itself when there is one; else its folder (no error yet is good news).
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(File.Exists(file) ? file : folder) { UseShellExecute = true });
+        }
+        catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+        {
+            MessageBox.Show(this, ErrorText.For(ex), "Mandarine", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
     private void OnChanged(object sender, RoutedEventArgs e)
     {
         IgnoredAppsRow.IsEnabled = SelectedTrigger != TriggerMode.Disabled && ExplorerOnlyBox.IsChecked != true;
@@ -399,6 +418,8 @@ public partial class SettingsWindow : Window
         _settings.Trigger = SelectedTrigger;
         _settings.ExplorerOnly = ExplorerOnlyBox.IsChecked == true;
         _settings.IgnoredApps = IgnoredAppsBox.Text;
+        _settings.ShiftTapSingleFileOnly = ShiftTapSingleBox.IsChecked == true;
+        _settings.ShiftTapAtCursor = ShiftTapCursorBox.IsChecked == true;
         _settings.Quality = (int)QualitySlider.Value;
         _settings.LaunchAtStartup = StartupBox.IsChecked == true;
         _settings.StartMinimized = StartMinimizedBox.IsChecked == true;
