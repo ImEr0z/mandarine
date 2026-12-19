@@ -578,7 +578,13 @@ details{overflow:clip}
 
 /* logo : le nom passe en orange et la mandarine rebondit au survol */
 .brand{transition:color .25s}
-.brand:hover,.brand:focus-visible{color:var(--o)}
 .brand img{transform-origin:50% 85%;transition:transform .5s cubic-bezier(.34,1.25,.64,1)}
 .brand:hover img,.brand:focus-visible img{transform:translateY(-2px) rotate(-9deg) scale(1.06)}
 @media (prefers-reduced-motion:reduce){.brand img{transition:none}.brand:hover img,.brand:focus-visible img{transform:none}}
+
+/* logo : l'orange arrive de gauche à droite */
+.brand{--bc:var(--ink)}
+footer.foot .brand{--bc:#fff}
+.brand .bt{color:transparent;background:linear-gradient(var(--o),var(--o)) 0 0/0% 100% no-repeat,linear-gradient(var(--bc),var(--bc)) 0 0/100% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size .5s cubic-bezier(.4,0,.2,1)}
+.brand:hover .bt,.brand:focus-visible .bt{background-size:100% 100%,100% 100%}
+@media (prefers-reduced-motion:reduce){.brand .bt{transition:none}}
