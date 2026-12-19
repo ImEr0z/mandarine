@@ -22,6 +22,7 @@
   Object.defineProperty(probe, 'id', { get() { lastHit = Date.now(); return ''; } });
   const log = console.debug.bind(console), clear = console.clear.bind(console);
   setInterval(() => {
+    if (document.hidden) return; // onglet en arrière-plan : rien à mesurer
     const t = performance.now();
     debugger;
     if (performance.now() - t > 120) lastHit = Date.now();

@@ -343,7 +343,7 @@ img{-webkit-user-drag:none;user-select:none}
 .legal .upd{color:var(--mute);font-size:.95rem;margin-bottom:34px}
 .legal h2{font-size:1.5rem;text-align:left;margin:34px 0 10px}
 .legal p{margin-bottom:14px;color:#3b2d23}
-.legal a{color:var(--o-d);text-decoration:underline;text-underline-offset:3px}
+.legal a{color:#b84f00;text-decoration:underline;text-underline-offset:3px}
 .legalpage header.lh{position:static}
 
 /* mobile */
@@ -516,7 +516,7 @@ nav .links a.active::before{left:0;width:100%}
 .padbtn{display:flex;justify-content:flex-end;margin-top:10px}
 .pad .tbtn{background:#ff9a3d;color:#1d1d1f;padding:5px 14px}
 
-.sub a,.faq a{color:var(--o-d);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+.sub a,.faq a{color:#b84f00;text-decoration:underline;text-underline-offset:3px;font-weight:700}
 .faq i{font-style:normal;font-weight:700;background:rgba(38,26,18,.07);padding:0 6px;border-radius:6px}
 
 /* formats : survol = ce que le format devient */
@@ -588,3 +588,8 @@ footer.foot .brand{--bc:#fff}
 .brand .bt{color:transparent;background:linear-gradient(90deg,var(--o) 50%,var(--bc) 50%) 100% 0/200% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-position .25s cubic-bezier(.3,0,.2,1)}
 .brand:hover .bt,.brand:focus-visible .bt{background-position:0 0}
 @media (prefers-reduced-motion:reduce){.brand .bt{transition:none}}
+
+/* accessibilité : contraste, mode contraste élevé, lien d'évitement */
+@media (forced-colors:active){.brand .bt{color:LinkText;background:none;-webkit-background-clip:border-box;background-clip:border-box}}
+.skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;transition:top .2s}
+.skip:focus{top:12px}
