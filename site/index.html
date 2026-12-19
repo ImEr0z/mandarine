@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>document.documentElement.classList.add('js')</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mandarine : convertir, signer, retoucher, ranger tes fichiers sous Windows</title>
@@ -100,7 +101,7 @@ h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;font-weight:700;letter-sp
 
 /* panneaux de fonctions */
 .panel{border-radius:44px;padding:56px;display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;margin-bottom:24px}
-.panel.rev .txt{order:2}
+.panel.rev .pics{order:2}
 .panel.sky{background:var(--blue)}.panel.pink{background:var(--pink)}.panel.mint{background:var(--mint)}.panel.yellow{background:var(--yellow)}.panel.peach{background:var(--peach)}
 .panel h3{font-size:clamp(1.9rem,3.4vw,2.6rem);line-height:1.1;margin-bottom:12px}
 .panel .kick{display:inline-flex;align-items:center;gap:8px;font:700 1rem Fredoka,sans-serif;background:#fff;border-radius:999px;padding:6px 16px 6px 12px;margin-bottom:16px}
@@ -155,6 +156,76 @@ footer{border-top:2px solid var(--line);padding:30px 0;color:var(--mute);font-si
 footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between}
 footer a{text-decoration:none;font-weight:700}
 footer a:hover{color:var(--o-d)}
+
+
+/* animation : modifier le texte d'un PDF */
+.pdfdemo{border-radius:20px;overflow:hidden;background:#2b2b2e;border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:#f3f3f4;rotate:-1deg}
+.ed-bar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid rgba(255,255,255,.12);font-size:12.5px}
+.ed-title{font-weight:600;margin-right:auto;display:flex;align-items:center;gap:8px}
+.ed-title img{width:16px;height:16px}
+.ed-bar button{font:600 12px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border:0;border-radius:7px;padding:5px 10px;background:rgba(255,255,255,.08);color:#f3f3f4;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.ed-bar button:hover{background:rgba(255,255,255,.16)}
+.ed-bar button:disabled{opacity:.4;cursor:default}
+.ed-bar svg{width:13px;height:13px;stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.ed-bar .ed-save{background:#ff9a3d;color:#1d1d1f;transition:transform .2s,background .2s}
+.ed-bar .ed-save.pulse{animation:savepulse .7s}
+@keyframes savepulse{40%{transform:scale(1.12)}}
+.ed-stage{position:relative;padding:18px 18px 22px;background:#3a3a3e}
+.paper{position:relative;background:#fff;color:#1d1d1f;border-radius:4px;padding:22px 26px 26px;box-shadow:0 8px 24px rgba(0,0,0,.4);font:15px/1.5 Georgia,"Times New Roman",serif}
+.paper h4{font:700 13px/1 Georgia,serif;letter-spacing:.12em;margin-bottom:14px;color:#1d1d1f}
+.paper .rule{height:2px;background:#1d1d1f;opacity:.15;margin:0 0 14px}
+.ln{position:relative;margin:0 -8px;padding:2px 8px;border-radius:4px;outline:2px solid transparent;outline-offset:1px;transition:background .15s,outline-color .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text}
+.ln.hov{outline-color:#ff9a3d;background:rgba(255,154,61,.1)}
+.ln.edit{outline-color:#ff9a3d;background:rgba(255,154,61,.14)}
+.ln.sel .ltx{background:#b3d4fc}
+.ln.ok{animation:okflash .9s}
+@keyframes okflash{0%{background:rgba(47,168,102,.35)}100%{background:rgba(47,168,102,0)}}
+.ln .caret{display:inline-block;width:2px;height:1.05em;background:#1d1d1f;vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.ln:focus{outline-color:#ff9a3d;background:rgba(255,154,61,.14)}
+.paper .sig{margin-top:16px;display:flex;justify-content:space-between;font-size:12px;color:#6b6b6b}
+.chip{position:absolute;right:30px;top:-12px;display:inline-flex;align-items:center;gap:6px;background:#2fa866;color:#fff;font:700 12px "Segoe UI",sans-serif;padding:4px 10px;border-radius:999px;box-shadow:0 6px 14px rgba(0,0,0,.3);scale:0;transition:scale .3s cubic-bezier(.3,1.7,.5,1)}
+.chip.on{scale:1}
+.chip svg{width:12px;height:12px;stroke:#fff;stroke-width:3.5;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fcur{position:absolute;left:0;top:0;width:22px;height:22px;z-index:5;pointer-events:none;transition:translate .85s cubic-bezier(.45,.05,.2,1);filter:drop-shadow(0 2px 3px rgba(0,0,0,.45))}
+.fcur .rip{position:absolute;left:-9px;top:-9px;width:20px;height:20px;border-radius:50%;border:2px solid #ff9a3d;scale:0;opacity:0}
+.fcur .rip.go{animation:ripple .5s ease-out}
+@keyframes ripple{from{scale:.2;opacity:1}to{scale:2.2;opacity:0}}
+.panel .ed-hint{margin:12px 4px 2px;font-size:12px;color:#b0b1b8;text-align:center}
+.panel .paper p,.paper .ln{color:#1d1d1f}
+.fcur .rip{display:block}
+
+/* le reste de la page, en mouvement */
+.js [data-r]{opacity:0;transition:opacity .75s cubic-bezier(.2,.7,.2,1),translate .75s cubic-bezier(.2,.7,.2,1),scale .6s cubic-bezier(.3,1.4,.5,1);transition-delay:var(--d,0s)}
+.js [data-r=up]{translate:0 34px}
+.js [data-r=left]{translate:-56px 0}
+.js [data-r=right]{translate:56px 0}
+.js [data-r=pop]{scale:.82}
+.js [data-r].in{opacity:1;translate:0 0;scale:1}
+.pbar{position:fixed;left:0;top:0;height:5px;width:100%;transform-origin:left;transform:scaleX(var(--p,0));background:var(--o);z-index:60}
+.hero h1 span{background:linear-gradient(transparent 62%,rgba(255,138,42,.35) 62% 92%,transparent 92%) no-repeat;background-size:0 100%;animation:under 1s .7s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes under{to{background-size:100% 100%}}
+.cloud{translate:calc(var(--sy,0) * .06px) 0}
+.step{transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+.step:hover{transform:translateY(-8px) rotate(-.8deg)}
+.step .big{transition:transform .35s cubic-bezier(.3,1.7,.5,1)}
+.step:hover .big{transform:rotate(-12deg) scale(1.1)}
+.pics img{transition:scale .3s,rotate .3s}
+.pics img:hover{scale:1.03;rotate:0deg}
+.priv div{transition:transform .25s cubic-bezier(.3,1.4,.5,1),box-shadow .25s}
+.priv div:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+.chips span{transition:scale .2s cubic-bezier(.3,1.7,.5,1)}
+.chips span:hover{scale:1.12}
+details{transition:box-shadow .2s,border-color .2s}
+details:hover{border-color:#f3c9a0}
+details[open] p{animation:fadeDown .4s cubic-bezier(.2,.7,.2,1)}
+@keyframes fadeDown{from{opacity:0;translate:0 -8px}}
+.btn{position:relative;overflow:hidden}
+.btn::after{content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);transition:left .6s}
+.btn:hover::after{left:130%}
+.panel li{transition:translate .2s}
+.panel li:hover{translate:4px 0}
+@media (prefers-reduced-motion:reduce){.js [data-r]{opacity:1;translate:0 0;scale:1;transition:none}.hero h1 span{animation:none;background-size:100% 100%}.cloud{translate:none}.fcur{display:none}}
 
 /* démo : le vrai panneau de Mandarine sur un faux bureau */
 .try{padding:70px 0 40px}
@@ -256,7 +327,7 @@ dialog .x:hover{color:var(--ink)}
   .hero{padding-top:120px}
   .steps,.priv,.orange .intro,.panel{grid-template-columns:1fr}
   .panel{padding:32px 24px;border-radius:32px;gap:32px}
-  .panel.rev .txt{order:0}
+  .panel.rev .pics{order:0}
   .after{flex-direction:column;text-align:center}.after .toastbg{width:100%;padding:22px 16px}
   .tag{font-size:.9rem;padding:7px 13px}
   .tag.a{left:-2%}.tag.c{left:-3%}
@@ -520,6 +591,97 @@ dialog .x:hover{color:var(--ink)}
     </div>
 
     <div class="panel sky">
+      <div class="pics one">
+        <div class="pdfdemo" id="pdfdemo">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">Modifier le texte</span>
+            <button type="button" id="ed-undo" aria-label="Annuler la dernière modification"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11"/></svg>Annuler</button>
+            <button class="ed-save" type="button" id="ed-save">Enregistrer</button></div>
+          <div class="ed-stage" id="ed-stage">
+            <div class="paper" id="paper">
+              <span class="chip" id="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Modifié</span>
+              <h4>CONTRAT DE LOCATION</h4><div class="rule"></div>
+              <p class="ln" data-orig="Locataire : Camille Martin"><span class="ltx">Locataire : Camille Martin</span></p>
+              <p class="ln" data-orig="Loyer mensuel : 850 €"><span class="ltx">Loyer mensuel : 850 €</span></p>
+              <p class="ln" data-orig="Date d'entrée : 1er mars 2026"><span class="ltx">Date d'entrée : 1er mars 2026</span></p>
+              <p class="ln" data-orig="Caution : 1 700 €"><span class="ltx">Caution : 1 700 €</span></p>
+              <div class="sig"><span>Fait à Lyon</span><span>Signature</span></div>
+            </div>
+            <div class="fcur" id="fcur" style="opacity:0" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+            <p class="ed-hint" id="ed-hint">Regarde : le curseur clique une ligne et la réécrit.</p>
+          </div>
+        </div>
+      </div>
+      <div class="txt">
+        <span class="kick"><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
+</svg>Modifier</span>
+        <h3>Modifier le texte d'un PDF, écrire sur une image</h3>
+        <p>Clique une ligne d'un PDF et tape : le texte change, sans repasser par Word. Même un PDF scanné : Windows relit la page, les lignes deviennent modifiables. L'animation le fait toute seule, puis c'est à toi.</p>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" />
+</svg>Texte d'un PDF modifié directement, avec la vraie couleur de l'encre</li>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 21h8" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+</svg>Texte, flèches et cadres ajoutés sur une image</li>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+</svg>Ctrl+Z et Ctrl+Y partout, même pour un texte tapé</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel peach rev">
       <div class="pics two">
         <img src="images/annotate.gif" alt="Ajouter une flèche, un cadre, du texte, un flou et une zone noire sur une image" loading="lazy">
         <img src="images/straighten.gif" alt="Redresser une photo penchée et ajuster la lumière" loading="lazy">
@@ -618,7 +780,7 @@ dialog .x:hover{color:var(--ink)}
       </div>
     </div>
 
-    <div class="panel yellow rev">
+    <div class="panel yellow">
       <div class="pics two">
         <img src="images/sign.gif" alt="Dessiner une signature à la souris" loading="lazy">
         <img src="images/watermark.gif" alt="Écrire un texte de filigrane et voir l'aperçu se mettre à jour" loading="lazy">
@@ -711,7 +873,7 @@ dialog .x:hover{color:var(--ink)}
       </div>
     </div>
 
-    <div class="panel pink">
+    <div class="panel pink rev">
       <div class="pics one"><img src="images/redact.png" alt="Fenêtre Flouter / masquer : des rectangles noirs sur trois passages d'un contrat" loading="lazy"></div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
@@ -785,78 +947,6 @@ dialog .x:hover{color:var(--ink)}
   <circle cx="9" cy="12" r="3" />
   <rect x="2" y="5" width="20" height="14" rx="2" />
 </svg>Parfait pour envoyer une pièce d'identité, avec un filigrane</li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="panel sky rev">
-      <div class="pics one"><img src="images/editor.png" alt="L'éditeur de texte d'un PDF : on clique une ligne et on tape" loading="lazy"></div>
-      <div class="txt">
-        <span class="kick"><svg class="ic" aria-hidden="true"
- 
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" />
-  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
-  <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
-</svg>Modifier</span>
-        <h3>Modifier le texte d'un PDF, écrire sur une image</h3>
-        <p>Clique une ligne d'un PDF et tape : le texte change, sans repasser par Word. Même un PDF scanné : Windows relit la page, les lignes deviennent modifiables.</p>
-        <ul>
-          <li><svg class="ic" aria-hidden="true"
- 
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M12 4v16" />
-  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
-  <path d="M9 20h6" />
-</svg>Texte d'un PDF modifié directement, avec la vraie couleur de l'encre</li>
-          <li><svg class="ic" aria-hidden="true"
- 
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M13 21h8" />
-  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
-</svg>Texte, flèches et cadres ajoutés sur une image</li>
-          <li><svg class="ic" aria-hidden="true"
- 
-  xmlns="http://www.w3.org/2000/svg"
-  width="24"
-  height="24"
-  viewBox="0 0 24 24"
-  fill="none"
-  stroke="currentColor"
-  stroke-width="2"
-  stroke-linecap="round"
-  stroke-linejoin="round"
->
-  <path d="M9 14 4 9l5-5" />
-  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
-</svg>Ctrl+Z et Ctrl+Y partout, même pour un texte tapé</li>
         </ul>
       </div>
     </div>
@@ -938,7 +1028,7 @@ dialog .x:hover{color:var(--ink)}
       </div>
     </div>
 
-    <div class="panel peach rev">
+    <div class="panel sky rev">
       <div class="pics one"><img src="images/organize.png" alt="Vignettes des pages d'un PDF à réordonner" loading="lazy"></div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
@@ -1337,6 +1427,112 @@ fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
   const fit = () => { const w = desk.clientWidth; wpos.style.setProperty('--s', Math.min(1, (w - 24) / 340)); wpos.style.left = w < 520 ? '50%' : '58%'; };
   new ResizeObserver(fit).observe(desk); fit();
   render();
+})();
+
+// Animation : un curseur clique une ligne du PDF, la remplace, valide, puis annule. Ensuite, c'est à toi.
+(() => {
+  const root = document.getElementById('pdfdemo');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const stage = $('ed-stage'), cur = $('fcur'), rip = cur.querySelector('.rip'), chip = $('chip'), undoB = $('ed-undo'), saveB = $('ed-save'),
+        hintEl = $('ed-hint'), lines = [...root.querySelectorAll('.ln')];
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const EDITS = [[1, 'Loyer mensuel : 920 €'], [2, 'Date d\'entrée : 1er avril 2026'], [3, 'Caution : 1 840 €']];
+  const CANCEL = Symbol('cancel');
+  let run = 0, user = false, playing = false, inView = false, n = 0;
+
+  const alive = id => id === run && !user && inView;
+  const sleep = (ms, id) => new Promise((res, rej) => setTimeout(() => (alive(id) ? res() : rej(CANCEL)), ms));
+  const txt = ln => ln.querySelector('.ltx');
+  const caret = (ln, on) => { ln.querySelector('.caret')?.remove(); if (on) { const c = document.createElement('i'); c.className = 'caret'; ln.append(c); } };
+  const pos = (el, dx, dy) => { const s = stage.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - s.left + r.width * dx, r.top - s.top + r.height * dy]; };
+  const reset = () => {
+    lines.forEach(l => { txt(l).textContent = l.dataset.orig; l.className = 'ln'; caret(l, false); });
+    chip.classList.remove('on'); saveB.classList.remove('pulse');
+  };
+
+  async function play() {
+    if (playing || user || calm) return;
+    playing = true; const id = ++run;
+    try {
+      while (true) {
+        reset();
+        const [i, text] = EDITS[n++ % EDITS.length], ln = lines[i];
+        cur.style.transition = 'none'; cur.style.opacity = 1;
+        cur.style.translate = `${stage.clientWidth - 30}px ${stage.clientHeight - 20}px`; void cur.offsetWidth; cur.style.transition = '';
+        await sleep(500, id);
+        let [x, y] = pos(lines[0], .45, .5); cur.style.translate = `${x}px ${y}px`; await sleep(900, id);
+        lines[0].classList.add('hov'); await sleep(350, id); lines[0].classList.remove('hov');
+        [x, y] = pos(ln, .6, .55); cur.style.translate = `${x}px ${y}px`; await sleep(900, id);
+        ln.classList.add('hov'); await sleep(450, id);
+        const tap = async () => { rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go'); cur.animate([{ scale: 1 }, { scale: .8 }, { scale: 1 }], { duration: 180 }); await sleep(240, id); };
+        await tap(); ln.classList.remove('hov'); ln.classList.add('edit'); caret(ln, true);
+        await sleep(280, id); await tap();                        // double-clic : toute la ligne est sélectionnée
+        caret(ln, false); ln.classList.add('sel'); await sleep(700, id);
+        ln.classList.remove('sel'); txt(ln).textContent = ''; caret(ln, true);
+        for (const ch of text) { txt(ln).textContent += ch; await sleep(55 + Math.random() * 55, id); }
+        await sleep(550, id);
+        caret(ln, false); ln.classList.remove('edit'); ln.classList.add('ok'); chip.classList.add('on'); saveB.classList.add('pulse');   // Entrée : validé
+        await sleep(1500, id); saveB.classList.remove('pulse');
+        [x, y] = pos(undoB, .5, .6); cur.style.translate = `${x}px ${y}px`; await sleep(950, id);   // Ctrl+Z
+        await tap(); txt(ln).textContent = ln.dataset.orig; ln.classList.remove('ok'); chip.classList.remove('on');
+        await sleep(1300, id);
+      }
+    } catch (e) { if (e !== CANCEL) throw e; }
+    finally { playing = false; if (!user) { cur.style.opacity = 0; reset(); } }
+  }
+
+  // ---- À toi : clique une ligne et tape ----
+  const stack = [];
+  function takeOver() {
+    if (user) return;
+    user = true; run++; root.classList.add('user'); cur.style.opacity = 0; reset();
+    hintEl.textContent = 'À toi : clique une ligne et tape. Entrée valide, le bouton ↶ annule.';
+    lines.forEach(l => {
+      l.contentEditable = 'true'; l.spellcheck = false; let before = null;
+      l.addEventListener('focus', () => { before = l.textContent; l.classList.add('edit'); });
+      l.addEventListener('beforeinput', () => { if (before === null) before = l.textContent; });
+      l.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); l.blur(); } });
+      l.addEventListener('blur', () => {
+        l.classList.remove('edit');
+        if (before !== null && l.textContent !== before) { stack.push([l, before]); l.classList.remove('ok'); void l.offsetWidth; l.classList.add('ok'); chip.classList.add('on'); saveB.classList.add('pulse'); setTimeout(() => { chip.classList.remove('on'); saveB.classList.remove('pulse'); }, 1600); }
+        before = null;
+      });
+    });
+  }
+  root.querySelector('.paper').addEventListener('pointerdown', takeOver);
+  undoB.addEventListener('click', () => { takeOver(); const s = stack.pop(); if (s) { s[0].textContent = s[1]; s[0].classList.remove('ok'); } });
+  saveB.addEventListener('click', () => { saveB.classList.remove('pulse'); void saveB.offsetWidth; saveB.classList.add('pulse'); saveB.textContent = 'Enregistré'; setTimeout(() => { saveB.textContent = 'Enregistrer'; saveB.classList.remove('pulse'); }, 1500); });
+
+  const check = () => {
+    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .8 && r.bottom > innerHeight * .2;
+    if (v !== inView) { inView = v; if (v) play(); }
+  };
+  addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+  if (calm) takeOver();
+})();
+
+// Le reste de la page : apparitions au défilement, barre de progression, nuages qui dérivent.
+(() => {
+  const tag = (sel, kind, step = 0, base = 0, from = document) => from.querySelectorAll(sel).forEach((el, i) => { el.dataset.r = kind; el.style.setProperty('--d', (base + Math.min(i, 14) * step).toFixed(2) + 's'); });
+  tag('.hero .badge', 'up', 0, 0); tag('.hero h1', 'up', 0, .08); tag('.hero .lead', 'up', 0, .16); tag('.hero .cta', 'up', 0, .24); tag('.hero .fine', 'up', 0, .3); tag('.hero .stage', 'pop', 0, .3);
+  tag('.head', 'up'); tag('.steps .step', 'up', .13); tag('.after', 'up');
+  document.querySelectorAll('.panel').forEach(p => {
+    const rev = p.classList.contains('rev');
+    p.querySelector('.pics') && (p.querySelector('.pics').dataset.r = rev ? 'right' : 'left');
+    const t = p.querySelector('.txt'); if (t) { t.dataset.r = rev ? 'left' : 'right'; t.style.setProperty('--d', '.12s'); }
+    tag('li', 'up', .1, .35, p);
+  });
+  tag('.orange .intro', 'up'); tag('.priv > div', 'up', .13); tag('.chips span', 'pop', .03); tag('.faq details', 'up', .06); tag('.final', 'pop');
+  // Révèle ce qui entre dans l'écran (une simple mesure au défilement : fiable partout).
+  let pending = [...document.querySelectorAll('[data-r]')];
+  const reveal = () => { const limit = innerHeight * .94; pending = pending.filter(el => { if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; } return true; }); };
+
+  const bar = document.createElement('div'); bar.className = 'pbar'; document.body.prepend(bar);
+  let tick = false;
+  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); };
+  const onScroll = () => { upd(); reveal(); };
+  addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); upd(); reveal();
 })();
 
 // Prévenir de l'avertissement Windows avant le téléchargement.
