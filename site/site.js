@@ -475,7 +475,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
     const t = p.querySelector('.txt'); if (t) { t.dataset.r = rev ? 'left' : 'right'; t.style.setProperty('--d', '.12s'); }
     tag('li', 'up', .1, .35, p);
   });
-  tag('.orange .intro', 'up'); tag('.scene', 'pop', 0, .1); tag('.priv > div', 'up', .13); tag('.fam', 'up', .1); tag('.faq details', 'up', .06); tag('.final', 'pop');
+  tag('.orange .intro', 'up'); tag('.priv > div', 'up', .13); tag('.fam', 'up', .1); tag('.faq details', 'up', .06); tag('.final', 'pop');
   // Révèle ce qui entre dans l'écran (une simple mesure au défilement : fiable partout).
   let pending = [...document.querySelectorAll('[data-r]')];
   const reveal = () => { const limit = innerHeight * .94; pending = pending.filter(el => { if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; } return true; }); };
