@@ -429,3 +429,14 @@ h1,h2,h3{text-wrap:balance}
   .navcta.btn.sm{padding:10px 14px;font-size:.9rem}
   .burger{width:42px;height:42px}
 }
+
+/* menu : trait au-dessus de la section en cours */
+nav .links{align-self:stretch}
+nav .links a:not(.btn){position:relative;display:flex;align-items:center}
+nav .links a:not(.btn)::before{content:"";position:absolute;top:0;left:50%;width:0;height:5px;border-radius:0 0 5px 5px;background:var(--ink);transition:width .25s,left .25s}
+nav .links a.active{color:var(--ink)}
+nav .links a.active::before{left:0;width:100%}
+@media (max-width:900px){
+  nav .links a:not(.btn)::before{display:none}
+  nav .links a.active{background:var(--cream)}
+}
