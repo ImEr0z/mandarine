@@ -575,3 +575,20 @@ nav .links a.active::before{left:0;width:100%}
 .faq:not(.all) details.extra{display:none}
 .faq.all details.extra{animation:fadeDown .45s cubic-bezier(.2,.7,.2,1)}
 .faqmore{display:flex;justify-content:center;margin-top:26px}
+
+/* pied de page */
+footer.foot{border-top:0;background:var(--ink);color:#f3e9dc;border-radius:48px 48px 0 0;margin-top:40px;padding:60px 0 22px;font-size:1rem}
+footer .wrap.fgrid{display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr;gap:40px;justify-content:normal}
+.fbrand .brand{display:inline-flex;color:#fff;margin-bottom:14px}
+.fbrand p{color:#cbb9a4;max-width:22em;margin-bottom:20px}
+.fcol{display:flex;flex-direction:column;gap:11px}
+.fcol h4{font:700 1.05rem Fredoka,sans-serif;color:var(--o);margin-bottom:4px}
+footer.foot a:not(.btn):not(.brand){color:#f3e9dc;text-decoration:none;font-weight:600;width:max-content;background:linear-gradient(var(--o),var(--o)) 0 100%/0 2px no-repeat;transition:background-size .25s,color .2s}
+footer.foot a:not(.btn):not(.brand):hover{color:#fff;background-size:100% 2px}
+footer .wrap.fbottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;margin-top:44px;padding-top:20px;border-top:1px solid rgba(255,255,255,.14);color:#a89684;font-size:.92rem}
+@media (max-width:900px){
+  footer.foot{border-radius:34px 34px 0 0;padding:44px 0 20px}
+  footer .wrap.fgrid{grid-template-columns:1fr 1fr;gap:30px 20px}
+  .fbrand{grid-column:1/-1}
+  footer .wrap.fbottom{flex-direction:row;align-items:center;margin-top:34px}
+}
