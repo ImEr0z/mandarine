@@ -156,6 +156,48 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 footer a{text-decoration:none;font-weight:700}
 footer a:hover{color:var(--o-d)}
 
+/* démo interactive de la roue */
+.try{padding:70px 0 40px}
+.try-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.try h2{text-align:left}
+.try h2 span{color:var(--o-d)}
+.try .lead2{color:var(--mute);margin:16px 0 24px;font-size:1.12rem}
+.tips{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:26px;font-weight:700;font-size:.98rem}
+.tips span{display:inline-flex;align-items:center;gap:8px}
+.progress{margin-top:26px;max-width:320px;font-weight:800;font-size:.95rem}
+.progress .bar{height:12px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;margin-top:8px;overflow:hidden}
+.progress .bar i{display:block;height:100%;width:0;background:var(--o);transition:width .4s}
+.try-card{background:var(--peach);border:3px solid var(--ink);border-radius:36px;box-shadow:8px 8px 0 var(--ink);padding:26px 26px 22px}
+.wheelbox{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto}
+.wheelbox svg{width:100%;height:100%;display:block;overflow:visible}
+.sec{cursor:pointer;outline:none}
+.sec path{fill:#3b322c;transition:fill .15s}
+.sec text{fill:#fff;font:800 13px Nunito,sans-serif;pointer-events:none;text-anchor:middle}
+.sec .n{font-size:11px;opacity:.55}
+.sec:hover path,.sec:focus-visible path{fill:var(--o)}
+.sec:hover text,.sec:focus-visible text{fill:var(--ink)}
+.sec:focus-visible path{stroke:#fff;stroke-width:3}
+.ringp{fill:none;stroke:var(--o);stroke-width:7;stroke-linecap:round}
+.core{position:absolute;left:50%;top:50%;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#2a221d;display:grid;place-items:center;align-content:center;pointer-events:none;color:#fff}
+.core img{width:54%;transition:transform .5s cubic-bezier(.3,1.5,.5,1),filter .4s}
+.core small{font:800 11px Nunito,sans-serif;opacity:.8;margin-top:2px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{position:absolute;right:2%;top:4%;width:34px;height:34px;border-radius:50%;background:#2fa866;border:3px solid #fff;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
+.badge.on{transform:scale(1)}
+.badge svg{width:18px;height:18px;stroke:#fff;stroke-width:3.5;fill:none}
+.dot{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;pointer-events:none}
+.pageinfo{margin:16px auto 0;width:max-content;max-width:100%;background:#2a221d;color:#fff;font-weight:800;font-size:.85rem;padding:6px 16px;border-radius:999px}
+.pageinfo kbd{color:var(--ink)}
+.dtoast{margin-top:18px;min-height:78px;display:flex;align-items:center;gap:14px;padding:14px 18px;background:#fff;border:3px solid var(--ink);border-radius:20px;font-weight:700;font-size:.97rem;transition:background .2s}
+.dtoast.idle{background:transparent;border-style:dashed;color:var(--mute);justify-content:center;text-align:center}
+.dtoast .ok{flex:none;width:34px;height:34px;border-radius:50%;background:#2fa866;display:grid;place-items:center}
+.dtoast .ok svg{width:18px;height:18px;stroke:#fff;stroke-width:3.5;fill:none}
+.dtoast .tx{flex:1;line-height:1.3}
+.dtoast .tx small{display:block;font-weight:600;color:var(--mute)}
+.dtoast button{font:800 .9rem Nunito,sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;background:#fff;cursor:pointer}
+.dtoast button.go{background:var(--o)}
+.dtoast button:hover{transform:translateY(-1px)}
+@media (max-width:900px){.try-grid{grid-template-columns:1fr}.try-card{padding:18px}}
+
 /* avertissement avant téléchargement */
 dialog{border:3px solid var(--ink);border-radius:30px;padding:36px;max-width:520px;width:calc(100% - 32px);background:var(--cream);color:var(--ink);box-shadow:8px 8px 0 var(--ink);margin:auto}
 dialog::backdrop{background:rgba(38,26,18,.5)}
@@ -315,6 +357,32 @@ dialog .x:hover{color:var(--ink)}
     </div>
   </div>
 </div>
+
+<section class="try" id="essai">
+  <div class="wrap try-grid">
+    <div>
+      <h2>Essaie la roue, <span>tout de suite</span></h2>
+      <p class="lead2">C'est la vraie roue de Mandarine, en version démo. Passe sur une action, clique, et regarde ce que ça donne sur le fichier.</p>
+      <div class="tips">
+        <span><kbd>Maj</kbd> tourne la page</span>
+        <span><kbd>1</kbd> à <kbd>8</kbd> choisissent une action</span>
+      </div>
+      <button class="btn white" type="button" id="turn">Page suivante</button>
+      <div class="progress" aria-live="polite"><span id="count">0 / 16 actions essayées</span><div class="bar"><i id="pbar"></i></div></div>
+    </div>
+    <div>
+      <div class="try-card">
+        <div class="wheelbox" id="wbox">
+          <svg id="wheel" viewBox="0 0 440 440" role="group" aria-label="Roue d'actions de démonstration"></svg>
+          <svg viewBox="0 0 440 440" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><circle class="ringp" id="ringp" cx="220" cy="220" r="76" transform="rotate(-90 220 220)"/></svg>
+          <div class="core"><img id="fruit" src="images/icon.png" alt="" width="90" height="90"><small id="fname">photo.png</small><span class="badge" id="badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+        </div>
+        <div class="pageinfo" id="pageinfo"></div>
+      </div>
+      <div class="dtoast idle" id="dtoast" role="status" aria-live="polite">Choisis une action : elle s'applique à la mandarine.</div>
+    </div>
+  </div>
+</section>
 
 <section id="comment">
   <div class="wrap">
@@ -967,6 +1035,101 @@ fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(j => { document.getElementById('ver').textContent = String(j.tag_name).replace(/^v/, ''); })
   .catch(() => {});
+// Démo interactive de la roue.
+(() => {
+  const PAGES = [
+    { name: 'Convertir', acts: [
+      ['PNG', 'Converti en PNG', 'png'], ['JPG', 'Converti en JPG', 'jpg'], ['WebP', 'Converti en WebP', 'webp'], ['AVIF', 'Converti en AVIF', 'avif'],
+      ['PDF', 'Converti en PDF', 'pdf'], ['GIF', 'Converti en GIF', 'gif'], ['ICO', 'Converti en icône', 'ico'], ['BMP', 'Converti en BMP', 'bmp']] },
+    { name: 'Outils', acts: [
+      ['Réduire de 50 %', 'Taille réduite de moitié', 'png', s => s.scale *= .6], ['Max 1920 px', 'Redimensionnée à 1920 px', 'png', s => s.scale = 1.1],
+      ['Compresser', 'Compressée : 2,4 Mo → 640 Ko', 'png', s => s.scale *= .85], ['Pivoter à gauche', 'Pivotée à gauche', 'png', s => s.rot -= 90],
+      ['Pivoter à droite', 'Pivotée à droite', 'png', s => s.rot += 90], ['Sans métadonnées', 'Métadonnées retirées', 'png'],
+      ['Miroir', 'Image retournée', 'png', s => s.flip *= -1], ['Noir et blanc', 'Passée en noir et blanc', 'png', s => s.gray = 1]] },
+  ];
+  const $ = id => document.getElementById(id);
+  const wheel = $('wheel'), fruit = $('fruit'), fname = $('fname'), badge = $('badge'), ring = $('ringp'),
+        toast = $('dtoast'), box = $('wbox'), info = $('pageinfo');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const C = 2 * Math.PI * 76; ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
+  let page = 0, busy = false, state = { rot: 0, flip: 1, scale: 1, gray: 0 }, ext = 'png', tried = new Set(), tTimer;
+  const NS = 'http://www.w3.org/2000/svg';
+  const pol = (r, d) => { const a = (d - 90) * Math.PI / 180; return [220 + r * Math.cos(a), 220 + r * Math.sin(a)]; };
+  const arc = (R, r, s, e) => { const [a, b] = pol(R, s), [c, d] = pol(R, e), [f, g] = pol(r, e), [h, i] = pol(r, s);
+    return `M${a} ${b}A${R} ${R} 0 0 1 ${c} ${d}L${f} ${g}A${r} ${r} 0 0 0 ${h} ${i}Z`; };
+
+  function render() {
+    wheel.textContent = '';
+    PAGES[page].acts.forEach((act, i) => {
+      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'sec'); g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
+      g.setAttribute('aria-label', `${i + 1}. ${act[0]}`);
+      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', arc(208, 84, i * 45 - 21.5, i * 45 + 21.5)); g.append(p);
+      const [nx, ny] = pol(186, i * 45); const n = document.createElementNS(NS, 'text'); n.setAttribute('class', 'n'); n.setAttribute('x', nx); n.setAttribute('y', ny + 4); n.textContent = i + 1; g.append(n);
+      const [x, y] = pol(140, i * 45); const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y);
+      const words = act[0].split(' '); const lines = act[0].length > 10 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [act[0]];
+      lines.forEach((l, k) => { const s = document.createElementNS(NS, 'tspan'); s.setAttribute('x', x); s.setAttribute('dy', k ? 15 : (lines.length > 1 ? -4 : 5)); s.textContent = l; t.append(s); });
+      g.append(t);
+      g.addEventListener('click', () => run(i));
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(i); } });
+      wheel.append(g);
+    });
+    info.innerHTML = `${PAGES[page].name} · page ${page + 1}/${PAGES.length} · <kbd class="key">Maj</kbd> : page suivante`;
+  }
+
+  function turn() {
+    if (busy) return; page = (page + 1) % PAGES.length;
+    if (calm) return render();
+    busy = true;
+    wheel.animate([{ transform: 'rotate(0)', opacity: 1 }, { transform: 'rotate(70deg) scale(.92)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
+    setTimeout(() => {
+      render(); busy = false;
+      wheel.getAnimations().forEach(x => x.cancel());
+      wheel.animate([{ transform: 'rotate(-70deg) scale(.92)', opacity: 0 }, { transform: 'rotate(0)', opacity: 1 }], { duration: 230, easing: 'ease-out' });
+    }, 170);
+  }
+
+  const apply = () => { fruit.style.transform = `rotate(${state.rot}deg) scaleX(${state.flip}) scale(${state.scale})`; fruit.style.filter = state.gray ? 'grayscale(1)' : 'none'; };
+  function burst() {
+    if (calm) return;
+    for (let k = 0; k < 14; k++) {
+      const d = document.createElement('i'); d.className = 'dot'; d.style.background = ['#ff8a2a', '#fff1a8', '#d6f0e0', '#fff'][k % 4]; box.append(d);
+      const a = k / 14 * 2 * Math.PI, r = 150 + Math.random() * 40;
+      d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px)) scale(.2)`, opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => d.remove();
+    }
+  }
+  function showToast(act, before) {
+    clearTimeout(tTimer); toast.className = 'dtoast';
+    toast.innerHTML = `<span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx">${act[1]}<small>${fname.textContent}</small></span><button class="go" type="button">Ouvrir</button><button type="button">Annuler</button>`;
+    const [open, undo] = toast.querySelectorAll('button');
+    open.onclick = () => { toast.querySelector('.tx small').textContent = 'Démo : dans Mandarine, le fichier s\'ouvre ici.'; };
+    undo.onclick = () => { state = before.state; ext = before.ext; fname.textContent = before.name; apply(); toast.className = 'dtoast idle'; toast.textContent = 'Annulé : le fichier créé est parti à la corbeille.'; badge.classList.remove('on'); };
+    tTimer = setTimeout(() => { toast.className = 'dtoast idle'; toast.textContent = 'Choisis une autre action, ou tourne la page avec Maj.'; }, 9000);
+  }
+  function run(i) {
+    if (busy) return; busy = true; const act = PAGES[page].acts[i];
+    const before = { state: { ...state }, ext, name: fname.textContent };
+    badge.classList.remove('on'); ring.style.transition = 'none'; ring.style.strokeDashoffset = C; void ring.getBoundingClientRect();
+    ring.style.transition = `stroke-dashoffset ${calm ? 0 : 600}ms ease-out`; ring.style.strokeDashoffset = 0;
+    setTimeout(() => {
+      if (act[3]) act[3](state); ext = act[2]; fname.textContent = 'photo.' + ext; apply();
+      if (!calm) fruit.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 350 });
+      badge.classList.add('on'); burst(); showToast(act, before);
+      tried.add(page + ':' + i); $('count').textContent = `${tried.size} / 16 actions essayées` + (tried.size === 16 ? ' : bravo, tu as tout vu !' : '');
+      $('pbar').style.width = tried.size / 16 * 100 + '%';
+      ring.style.transition = 'none'; ring.style.strokeDashoffset = C; busy = false;
+    }, calm ? 0 : 620);
+  }
+
+  const visible = () => { const r = $('essai').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
+  addEventListener('keydown', e => {
+    if (!visible() || e.repeat || e.ctrlKey || e.metaKey || document.getElementById('warn').open) return;
+    if (e.key === 'Shift' || e.key === 'Alt') { e.preventDefault(); turn(); }
+    else if (/^[1-8]$/.test(e.key) && !e.altKey) run(+e.key - 1);
+  });
+  $('turn').onclick = turn;
+  render();
+})();
+
 // Prévenir de l'avertissement Windows avant le téléchargement.
 const warn = document.getElementById('warn');
 document.querySelectorAll('[data-dl]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); warn.showModal(); }));
