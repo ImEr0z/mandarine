@@ -474,9 +474,23 @@
     </div>
 
     <div class="panel yellow">
-      <div class="pics two">
-        <img src="images/sign.gif" alt="Dessiner une signature à la souris" loading="lazy">
-        <img src="images/watermark.gif" alt="Écrire un texte de filigrane et voir l'aperçu se mettre à jour" loading="lazy">
+      <div class="pics one">
+        <div class="pdfdemo quick" id="sgdemo" role="img" aria-label="Animation : une signature est dessinée, posée sur le contrat, puis un filigrane Confidentiel est ajouté">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">Signer un PDF</span><span class="tbtn" id="sg-t1">Signer</span><span class="tbtn" id="sg-t2">Filigrane</span></div>
+          <div class="ed-stage" id="sg-stage">
+            <span class="chip st" id="sg-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b id="sg-chiptx">Signé</b></span>
+            <div class="paper" id="sg-paper">
+              <h4>CONTRAT DE LOCATION</h4><div class="rule"></div>
+              <p class="ln">Locataire : Camille Martin</p>
+              <p class="ln">Loyer mensuel : 850 €</p>
+              <p class="ln">Date d'entrée : 1er mars 2026</p>
+              <div class="sigline"><span>Fait à Lyon</span><div class="sigbox"><svg class="sig" id="sg-sig" viewBox="0 0 120 50" aria-hidden="true"><path d="M4 36C14 6 24 6 22 30S34 46 44 20 56 8 60 28 74 42 84 22C92 8 100 14 98 30L116 26"/></svg></div></div>
+              <div class="wm" id="sg-wm">CONFIDENTIEL</div>
+            </div>
+            <div class="pad" id="sg-pad"><div class="padtop">Dessine ta signature</div><svg class="padsvg" viewBox="0 0 120 50" aria-hidden="true"><path id="sg-pp" d="M4 36C14 6 24 6 22 30S34 46 44 20 56 8 60 28 74 42 84 22C92 8 100 14 98 30L116 26"/></svg><div class="padbtn"><span class="tbtn" id="sg-ok">Valider</span></div></div>
+            <div class="fcur" id="sg-cur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
       </div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"

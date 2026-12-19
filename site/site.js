@@ -443,6 +443,25 @@ const html = x => (TT ? TT.createHTML(x) : x);
       },
     });
   }
+  // ---- Signer : on dessine, on valide, la signature se pose, puis le filigrane ----
+  {
+    const pad = $('sg-pad'), pp = $('sg-pp'), sig = $('sg-sig'), wm = $('sg-wm'), chip = $('sg-chip'), tx = $('sg-chiptx'), t1 = $('sg-t1'), t2 = $('sg-t2'), ok = $('sg-ok');
+    const len = pp.getTotalLength();
+    pp.style.strokeDasharray = len; const ink = v => { pp.style.strokeDashoffset = v; };
+    const say = t => { tx.textContent = t; chip.classList.add('on'); };
+    loop('sgdemo', 'sg-cur', 'sg-stage', {
+      reset() { pp.style.transition = 'none'; ink(len); pad.classList.remove('on'); sig.classList.remove('on'); wm.classList.remove('on'); chip.classList.remove('on'); t1.classList.remove('on'); t2.classList.remove('on'); },
+      final() { sig.classList.add('on'); wm.classList.add('on'); say('Signé'); },
+      async run({ w, go, tap }) {
+        await go(t1, .5, .6); await tap(); t1.classList.add('on'); pad.classList.add('on'); await w(400);
+        void pp.getBoundingClientRect(); pp.style.transition = 'stroke-dashoffset 1.3s ease-in-out'; ink(0);               // le trait se dessine
+        for (const [x, y] of [[.15, .6], [.4, .35], [.65, .65], [.88, .4]]) await go(pad, x, y, 320);
+        await w(150); await go(ok, .5, .5, 380); await tap(); pad.classList.remove('on'); await w(250);
+        sig.classList.add('on'); say('Signé'); await w(700); t1.classList.remove('on');                                   // posée sur la ligne
+        await go(t2, .5, .6); await tap(); t2.classList.add('on'); wm.classList.add('on'); say('Filigrane ajouté'); await w(1900);
+      },
+    });
+  }
 })();
 
 // Le reste de la page : apparitions au défilement, barre de progression, nuages qui dérivent.
