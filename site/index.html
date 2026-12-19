@@ -363,9 +363,21 @@
     </div>
 
     <div class="panel peach rev">
-      <div class="pics two">
-        <img src="images/annotate.gif" alt="Ajouter une flèche, un cadre, du texte, un flou et une zone noire sur une image" loading="lazy">
-        <img src="images/straighten.gif" alt="Redresser une photo penchée et ajuster la lumière" loading="lazy">
+      <div class="pics one">
+        <div class="pdfdemo quick" id="imdemo" role="img" aria-label="Animation : une photo est recadrée, convertie en JPG puis annotée">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">Retoucher une image</span><span class="tbtn" id="im-t-crop">Recadrer</span><span class="tbtn" id="im-t-conv">Convertir</span><span class="tbtn" id="im-t-note">Annoter</span></div>
+          <div class="ed-stage" id="im-stage">
+            <span class="chip st" id="im-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b id="im-chiptx">Prête</b></span>
+            <div class="photo" id="im-photo">
+              <svg class="ph" viewBox="0 0 320 210" aria-hidden="true"><defs><linearGradient id="skyg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b3fa0"/><stop offset=".55" stop-color="#f08a6a"/><stop offset="1" stop-color="#ffd27a"/></linearGradient></defs><rect width="320" height="210" fill="url(#skyg)"/><circle cx="205" cy="112" r="30" fill="#fff3c4"/><path d="M0 150 L60 100 L110 140 L170 90 L240 150 L320 110 V210 H0Z" fill="#3b2a66"/><path d="M0 175 L80 140 L150 172 L230 138 L320 172 V210 H0Z" fill="#241845"/></svg>
+              <div class="crop" id="im-crop"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+              <svg class="arrow" id="im-arrow" viewBox="0 0 90 60" aria-hidden="true"><path d="M4 8C30 52 55 52 84 30"/><path d="M84 30L67 27M84 30L76 46"/></svg>
+              <span class="note" id="im-note">Le soleil !</span>
+            </div>
+            <div class="fmt" id="im-fmt"><span class="sel">PNG</span><span>JPG</span><span>WebP</span><b id="im-size">2,4 Mo</b></div>
+            <div class="fcur" id="im-cur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
       </div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
@@ -666,9 +678,24 @@
     </div>
 
     <div class="panel mint">
-      <div class="pics two">
-        <img src="images/rename.gif" alt="Taper un modèle de nom et voir la liste des nouveaux noms" loading="lazy">
-        <img src="images/duplicates.png" alt="Trouver les copies identiques d'un fichier" loading="lazy">
+      <div class="pics one">
+        <div class="pdfdemo quick" id="rgdemo" role="img" aria-label="Animation : des fichiers sont renommés en une fois, un doublon est supprimé, puis le reste est trié par type">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">Téléchargements</span><span class="tbtn" id="rg-t1">Renommer</span><span class="tbtn" id="rg-t2">Doublons</span><span class="tbtn" id="rg-t3">Trier</span></div>
+          <div class="ed-stage" id="rg-stage">
+            <span class="chip st bl" id="rg-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><b id="rg-chiptx">Rangé</b></span>
+            <div class="fl">
+              <div>
+                <div class="pat" id="rg-pat"><span id="rg-pt"></span><i></i></div>
+                <div class="rows" id="rg-rows"><div class="fr img"><i></i><span class="nm">IMG_0412.jpg</span><em>doublon</em></div><div class="fr img"><i></i><span class="nm">IMG_0413.jpg</span><em>doublon</em></div><div class="fr img"><i></i><span class="nm">IMG_0412 (1).jpg</span><em>doublon</em></div><div class="fr pdf"><i></i><span class="nm">scan0007.pdf</span><em>doublon</em></div><div class="fr pdf"><i></i><span class="nm">facture mars.pdf</span><em>doublon</em></div></div>
+              </div>
+              <div class="folders">
+                <div class="fo" id="rg-f1"><b>0</b>Images</div>
+                <div class="fo" id="rg-f2"><b>0</b>PDF</div>
+              </div>
+            </div>
+            <div class="fcur" id="rg-cur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
       </div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
@@ -743,7 +770,24 @@
     </div>
 
     <div class="panel sky rev">
-      <div class="pics one"><img src="images/organize.png" alt="Vignettes des pages d'un PDF à réordonner" loading="lazy"></div>
+      <div class="pics one">
+        <div class="pdfdemo quick" id="ocdemo" role="img" aria-label="Animation : une page scannée est lue, puis on y cherche le mot facture">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">PDF cherchable</span><span class="tbtn" id="oc-t">Lire le texte</span></div>
+          <div class="ed-stage" id="oc-stage">
+            <span class="chip st br" id="oc-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Cherchable</span>
+            <div class="sbox" id="oc-sbox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span id="oc-q"></span><i></i><em id="oc-c"></em></div>
+            <div class="scanpaper" id="oc-paper">
+              <p class="sl"><span class="bar w1"></span><span class="rt"><span class="kw">Facture</span> n° 2026-118</span></p>
+              <p class="sl"><span class="bar w2"></span><span class="rt">Date : 12 mars 2026</span></p>
+              <p class="sl"><span class="bar w3"></span><span class="rt">Client : Camille Martin</span></p>
+              <p class="sl"><span class="bar w4"></span><span class="rt">Montant de la <span class="kw">facture</span> : 184,00 €</span></p>
+              <p class="sl"><span class="bar w5"></span><span class="rt">Merci de votre confiance</span></p>
+              <div class="beam" id="oc-beam"></div>
+            </div>
+            <div class="fcur" id="oc-cur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+      </div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
  

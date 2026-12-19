@@ -322,6 +322,129 @@ const html = x => (TT ? TT.createHTML(x) : x);
   if (calm) { place(a, l2, 'black', true); place(b, l3, 'blur', true); chip.classList.add('on'); }
 })();
 
+// Trois animations jouées en boucle quand elles sont à l'écran : retoucher une image, ranger des fichiers, lire un scan.
+(() => {
+  const $ = id => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const CANCEL = Symbol('cancel');
+  const at = (box, el, fx, fy) => { const s = box.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - s.left + r.width * fx, r.top - s.top + r.height * fy]; };
+
+  // script = { reset(), final(), run({ w, go, tap, sleep }) }
+  function loop(rootId, curId, stageId, script) {
+    const root = $(rootId);
+    if (!root) return;
+    const stage = $(stageId), cur = $(curId), rip = cur.querySelector('.rip');
+    let run = 0, inView = false, playing = false;
+    async function play() {
+      if (playing) return;
+      playing = true; const id = ++run;
+      const w = ms => new Promise((res, rej) => setTimeout(() => (id === run && inView ? res() : rej(CANCEL)), ms));
+      const go = async (el, fx = .5, fy = .5, ms = 520) => { const [x, y] = at(stage, el, fx, fy); cur.style.translate = `${x}px ${y}px`; await w(ms); };
+      const tap = async () => { rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go'); cur.animate([{ scale: 1 }, { scale: .8 }, { scale: 1 }], { duration: 150 }); await w(180); };
+      try {
+        while (true) {
+          script.reset();
+          cur.style.transition = 'none'; cur.style.opacity = 1; cur.style.translate = `${stage.clientWidth - 30}px ${stage.clientHeight - 20}px`; void cur.offsetWidth; cur.style.transition = '';
+          await w(350);
+          await script.run({ w, go, tap });
+        }
+      } catch (e) { if (e !== CANCEL) throw e; }
+      finally { playing = false; cur.style.opacity = 0; script.reset(); }
+    }
+    const check = () => {
+      const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15;
+      if (v !== inView) { inView = v; if (v && !calm) play(); }
+    };
+    addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+    if (calm) script.final();
+  }
+
+  // ---- Images : recadrer, convertir, annoter ----
+  {
+    const photo = $('im-photo'), crop = $('im-crop'), arrow = $('im-arrow'), note = $('im-note'), fmt = $('im-fmt'), size = $('im-size'), chip = $('im-chip'), tx = $('im-chiptx'),
+          tc = $('im-t-crop'), tv = $('im-t-conv'), tn = $('im-t-note'), chips = [...fmt.querySelectorAll('span')];
+    const tools = [tc, tv, tn];
+    const say = t => { tx.textContent = t; chip.classList.add('on'); };
+    loop('imdemo', 'im-cur', 'im-stage', {
+      reset() {
+        photo.classList.remove('cropped'); crop.className = 'crop'; arrow.classList.remove('on'); note.classList.remove('on'); fmt.classList.remove('on');
+        chips.forEach((c, i) => c.classList.toggle('sel', i === 0)); size.textContent = '2,4 Mo'; chip.classList.remove('on'); tools.forEach(t => t.classList.remove('on'));
+      },
+      final() { photo.classList.add('cropped'); fmt.classList.add('on'); chips.forEach((c, i) => c.classList.toggle('sel', i === 1)); size.textContent = '2,4 Mo → 380 Ko'; arrow.classList.add('on'); note.classList.add('on'); say('Terminé'); },
+      async run({ w, go, tap }) {
+        await go(tc, .5, .6); await tap(); tc.classList.add('on'); crop.classList.add('on'); await w(250);       // Recadrer
+        await go(photo, 1, 1, 420); crop.classList.add('set'); await go(photo, .92, .85, 560); await w(250);      // on tire la poignée
+        crop.classList.remove('on'); photo.classList.add('cropped'); say('Recadrée'); await w(550);
+        tc.classList.remove('on');
+        await go(tv, .5, .6); await tap(); tv.classList.add('on'); fmt.classList.add('on'); await w(250);          // Convertir
+        await go(chips[1], .5, .5); await tap(); chips[0].classList.remove('sel'); chips[1].classList.add('sel'); size.textContent = '2,4 Mo → 380 Ko'; say('Convertie en JPG'); await w(750);
+        tv.classList.remove('on');
+        await go(tn, .5, .6); await tap(); tn.classList.add('on'); arrow.classList.add('on'); await w(380); note.classList.add('on'); say('Annotée');  // Annoter
+        await w(1700);
+      },
+    });
+  }
+
+  // ---- Ranger : renommer, doublons, trier ----
+  {
+    const rowsEl = $('rg-rows'), rows = [...rowsEl.querySelectorAll('.fr')], names = rows.map(r => r.querySelector('.nm').textContent),
+          pat = $('rg-pat'), pt = $('rg-pt'), chip = $('rg-chip'), tx = $('rg-chiptx'), f1 = $('rg-f1'), f2 = $('rg-f2'),
+          t1 = $('rg-t1'), t2 = $('rg-t2'), t3 = $('rg-t3');
+    const count = f => +f.querySelector('b').textContent;
+    const bump = f => { f.querySelector('b').textContent = count(f) + 1; f.classList.remove('bump'); void f.offsetWidth; f.classList.add('bump'); };
+    const say = t => { tx.textContent = t; chip.classList.add('on'); };
+    loop('rgdemo', 'rg-cur', 'rg-stage', {
+      reset() {
+        rows.forEach((r, i) => { r.className = 'fr ' + (i < 3 ? 'img' : 'pdf'); r.getAnimations().forEach(a => a.cancel()); r.querySelector('.nm').textContent = names[i]; });
+        pat.classList.remove('on'); rowsEl.classList.remove('empty'); pt.textContent = ''; chip.classList.remove('on'); [t1, t2, t3].forEach(t => t.classList.remove('on'));
+        f1.querySelector('b').textContent = 0; f2.querySelector('b').textContent = 0;
+      },
+      final() { rowsEl.classList.add('empty'); rows[2].classList.add('gone'); rows.forEach((r, i) => { if (i !== 2) r.classList.add('gone'); }); f1.querySelector('b').textContent = 2; f2.querySelector('b').textContent = 2; say('Rangé'); },
+      async run({ w, go, tap }) {
+        await go(t1, .5, .6); await tap(); t1.classList.add('on'); pat.classList.add('on');                          // Renommer
+        for (const ch of 'vacances_{n}') { pt.textContent += ch; await w(55); }
+        await w(200);
+        for (let i = 0; i < 3; i++) { rows[i].classList.add('ren'); rows[i].querySelector('.nm').textContent = `vacances_${i + 1}.jpg`; await w(170); }
+        say('3 renommés'); await w(600);
+        t1.classList.remove('on'); pat.classList.remove('on'); chip.classList.remove('on');
+        await go(t2, .5, .6); await tap(); t2.classList.add('on');                                                  // Doublons
+        rows[2].classList.add('dup'); await go(rows[2], .72, .5); await w(500); await tap();
+        rows[2].classList.add('gone'); say('1 doublon supprimé'); await w(700);
+        t2.classList.remove('on'); chip.classList.remove('on');
+        await go(t3, .5, .6); await tap(); t3.classList.add('on');                                                  // Trier par type
+        for (const i of [0, 1, 3, 4]) {
+          const r = rows[i], f = r.classList.contains('img') ? f1 : f2, [x, y] = at(r, f, .5, .5), [rx, ry] = at(r, r, .5, .5);
+          r.animate([{ translate: '0 0', opacity: 1, scale: 1 }, { translate: `${x - rx}px ${y - ry}px`, opacity: 0, scale: .4 }], { duration: 420, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'forwards' });
+          await w(260); bump(f); r.classList.add('gone');
+        }
+        await w(350); rowsEl.classList.add('empty'); say('Rangé'); await w(1700);
+      },
+    });
+  }
+
+  // ---- OCR : scan lu, puis recherche ----
+  {
+    const paper = $('oc-paper'), lines = [...paper.querySelectorAll('.sl')], kws = [...paper.querySelectorAll('.kw')], beam = $('oc-beam'), sbox = $('oc-sbox'),
+          q = $('oc-q'), c = $('oc-c'), chip = $('oc-chip'), tr = $('oc-t');
+    loop('ocdemo', 'oc-cur', 'oc-stage', {
+      reset() {
+        lines.forEach(l => l.classList.remove('read')); kws.forEach(k => k.classList.remove('hit')); beam.className = 'beam'; beam.style.transition = 'none'; beam.style.top = '0px';
+        sbox.classList.remove('on'); q.textContent = ''; c.textContent = ''; chip.classList.remove('on'); tr.classList.remove('on');
+      },
+      final() { lines.forEach(l => l.classList.add('read')); kws.forEach(k => k.classList.add('hit')); sbox.classList.add('on'); q.textContent = 'facture'; c.textContent = '2 résultats'; chip.classList.add('on'); },
+      async run({ w, go, tap }) {
+        await go(tr, .5, .6); await tap(); tr.classList.add('on');                                                  // Lire le texte
+        beam.classList.add('on'); void beam.offsetWidth; beam.style.transition = 'top 1.7s linear'; beam.style.top = paper.clientHeight - 3 + 'px';
+        for (const l of lines) { await w(340); l.classList.add('read'); }
+        await w(200); beam.classList.remove('on'); tr.classList.remove('on'); chip.classList.add('on'); await w(300);
+        sbox.classList.add('on'); await go(sbox, .3, .5, 450);                                                      // Ctrl F
+        for (const ch of 'facture') { q.textContent += ch; await w(85); }
+        kws.forEach(k => k.classList.add('hit')); c.textContent = '2 résultats'; await w(2100);
+      },
+    });
+  }
+})();
+
 // Le reste de la page : apparitions au défilement, barre de progression, nuages qui dérivent.
 (() => {
   const tag = (sel, kind, step = 0, base = 0, from = document) => from.querySelectorAll(sel).forEach((el, i) => { el.dataset.r = kind; el.style.setProperty('--d', (base + Math.min(i, 14) * step).toFixed(2) + 's'); });
