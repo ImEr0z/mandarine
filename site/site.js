@@ -340,7 +340,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
 
   const bar = document.createElement('div'); bar.className = 'pbar'; document.body.prepend(bar);
   let tick = false;
-  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); };
+  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); document.querySelector('header')?.classList.toggle('scrolled', y > 10); };
   const onScroll = () => { upd(); reveal(); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); upd(); reveal();
 })();
