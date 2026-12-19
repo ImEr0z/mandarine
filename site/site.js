@@ -475,7 +475,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
     const t = p.querySelector('.txt'); if (t) { t.dataset.r = rev ? 'left' : 'right'; t.style.setProperty('--d', '.12s'); }
     tag('li', 'up', .1, .35, p);
   });
-  tag('.orange .intro', 'up'); tag('.priv > div', 'up', .13); tag('.chips span', 'pop', .03); tag('.faq details', 'up', .06); tag('.final', 'pop');
+  tag('.orange .intro', 'up'); tag('.priv > div', 'up', .13); tag('.fam', 'up', .1); tag('.faq details', 'up', .06); tag('.final', 'pop');
   // Révèle ce qui entre dans l'écran (une simple mesure au défilement : fiable partout).
   let pending = [...document.querySelectorAll('[data-r]')];
   const reveal = () => { const limit = innerHeight * .94; pending = pending.filter(el => { if (el.getBoundingClientRect().top < limit) { el.classList.add('in'); return false; } return true; }); };
@@ -516,4 +516,28 @@ warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
   m.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   document.addEventListener('click', e => { if (!e.target.closest('header')) set(false); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
+})();
+
+// Formats : au survol, ce que le format devient.
+(() => {
+  const root = document.querySelector('.fams'), cap = document.getElementById('fmcap');
+  if (!root || !cap) return;
+  const chips = [...root.querySelectorAll('.fm')], IMG = ['PNG', 'JPG', 'WebP', 'AVIF', 'GIF', 'TIFF', 'ICO', 'JXL', 'BMP'];
+  const MAP = { PDF: ['PNG', 'JPG', 'TXT'], JSON: ['YAML', 'CSV', 'XML'], YAML: ['JSON'], XML: ['JSON'], CSV: ['JSON', 'TSV'], TSV: ['JSON', 'CSV'], Markdown: ['HTML'], HTML: ['Markdown'] };
+  IMG.forEach(f => { MAP[f] = [...IMG.filter(x => x !== f), 'PDF']; });
+  ['HEIC', 'PSD', 'SVG', 'RAW'].forEach(f => { MAP[f] = [...IMG, 'PDF']; });
+  const list = a => a.length > 1 ? a.slice(0, -1).join(', ') + ' et ' + a[a.length - 1] : a[0];
+  const say = f => {
+    if (MAP[f]) return `${f} se convertit en ${list(MAP[f])}.`;
+    if (f === 'TXT') return 'TXT sort d\'un PDF : le texte est extrait page par page.';
+    if (f === 'ZIP') return 'Mandarine crée des ZIP à partir de n\'importe quel fichier ou dossier, et extrait les ZIP.';
+    return `${f} s'extrait dans un dossier, d'un clic.`;
+  };
+  const DEFAULT = cap.textContent;
+  const show = b => { const f = b.dataset.f; root.classList.add('on'); chips.forEach(c => { c.classList.toggle('me', c === b); c.classList.toggle('to', (MAP[f] || []).includes(c.dataset.f)); }); cap.textContent = say(f); };
+  const clear = () => { root.classList.remove('on'); chips.forEach(c => c.classList.remove('me', 'to')); cap.textContent = DEFAULT; };
+  chips.forEach(b => { b.addEventListener('mouseenter', () => show(b)); b.addEventListener('focus', () => show(b)); b.addEventListener('click', () => show(b)); });
+  root.addEventListener('mouseleave', clear);
+  root.addEventListener('focusout', e => { if (!root.contains(e.relatedTarget)) clear(); });
+  document.addEventListener('click', e => { if (!e.target.closest('.fams')) clear(); });
 })();
