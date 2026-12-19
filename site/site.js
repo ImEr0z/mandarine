@@ -553,3 +553,9 @@ warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
     if (!all) document.getElementById('faq').scrollIntoView({ block: 'start' });
   });
 })();
+
+// Cartes vie privée : au survol, l'icône se reconstruit trait après trait.
+document.querySelectorAll('.priv>div').forEach(card => card.addEventListener('mouseenter', () => {
+  const ic = card.querySelector('.ic'); if (!ic) return;
+  [ic, ...ic.querySelectorAll('*')].forEach(el => el.getAnimations().forEach(a => { a.currentTime = 0; a.play(); }));
+}));
