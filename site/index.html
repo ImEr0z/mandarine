@@ -94,7 +94,7 @@ h2{font-size:clamp(2.2rem,5vw,3.6rem);line-height:1.08;font-weight:700;letter-sp
 .step .big{margin-top:auto;align-self:flex-end;width:86px;height:86px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .step .big .ic{width:42px;height:42px}
 .after{display:flex;align-items:center;gap:36px;margin-top:20px;background:#fff;border:2px solid var(--line);border-radius:32px;padding:26px 34px}
-.after img{height:auto;width:290px;flex:none;border:3px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--ink)}
+.after .toastbg{flex:none;width:430px;max-width:100%;border:3px solid var(--ink);box-shadow:5px 5px 0 var(--ink)}
 .after h3{font-size:1.6rem;margin-bottom:6px}
 .after p{color:var(--mute)}
 
@@ -156,47 +156,89 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-bet
 footer a{text-decoration:none;font-weight:700}
 footer a:hover{color:var(--o-d)}
 
-/* démo interactive de la roue */
+/* démo : le vrai panneau de Mandarine sur un faux bureau */
 .try{padding:70px 0 40px}
-.try-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:56px;align-items:center}
+.try-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:48px;align-items:center}
 .try h2{text-align:left}
 .try h2 span{color:var(--o-d)}
 .try .lead2{color:var(--mute);margin:16px 0 24px;font-size:1.12rem}
-.tips{display:flex;flex-wrap:wrap;gap:10px 18px;margin-bottom:26px;font-weight:700;font-size:.98rem}
-.tips span{display:inline-flex;align-items:center;gap:8px}
+.tips{display:grid;gap:10px;margin-bottom:26px;font-weight:700;font-size:.98rem}
+.tips span{display:block;line-height:1.9}
 .progress{margin-top:26px;max-width:320px;font-weight:800;font-size:.95rem}
 .progress .bar{height:12px;background:#fff;border:2.5px solid var(--ink);border-radius:999px;margin-top:8px;overflow:hidden}
 .progress .bar i{display:block;height:100%;width:0;background:var(--o);transition:width .4s}
-.try-card{background:var(--peach);border:3px solid var(--ink);border-radius:36px;box-shadow:8px 8px 0 var(--ink);padding:26px 26px 22px}
-.wheelbox{position:relative;width:min(100%,440px);aspect-ratio:1;margin:0 auto}
-.wheelbox svg{width:100%;height:100%;display:block;overflow:visible}
+
+.desk{position:relative;height:500px;border:3px solid var(--ink);border-radius:32px;box-shadow:8px 8px 0 var(--ink);overflow:hidden;background:linear-gradient(135deg,#ffd9c2 0%,#fbd9e3 45%,#cfe8f7 100%);user-select:none;-webkit-user-select:none;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;transition:background .6s}
+.desk.walls{background:linear-gradient(135deg,#ff9a3d 0%,#ffd08a 55%,#fff1a8 100%)}
+.files{position:absolute;left:14px;top:14px;display:flex;flex-direction:column;gap:6px;z-index:1}
+.file{width:88px;padding:6px 4px 5px;border-radius:6px;text-align:center;font-size:12px;line-height:1.2;color:#1d1d1f;text-shadow:0 1px 2px rgba(255,255,255,.8);border:1px solid transparent;position:relative;cursor:default}
+.file.orig{cursor:pointer}
+.file.sel{background:rgba(0,120,215,.24);border-color:rgba(0,120,215,.6)}
+.file.hl{background:rgba(255,154,61,.35);border-color:rgba(255,154,61,.9)}
+.thumb{width:58px;height:58px;margin:0 auto 4px;background:#fff;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,.22);display:grid;place-items:center;overflow:hidden;position:relative}
+.thumb img{width:40px;height:40px;transition:transform .3s}
+.thumb b{position:absolute;right:3px;bottom:3px;font:800 9px "Segoe UI",sans-serif;letter-spacing:.02em;background:#2b2b2e;color:#fff;border-radius:4px;padding:1px 4px}
+.file span.n{display:block;word-break:break-word}
+.file.pop{animation:pop .35s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.file.out{animation:poof .25s ease-in forwards}
+@keyframes poof{to{transform:scale(.3);opacity:0}}
+.nudge{position:absolute;left:110px;top:34px;z-index:2;display:flex;align-items:center;gap:8px;background:#2b2b2e;color:#f3f3f4;border-radius:12px;padding:7px 12px;font-weight:700;font-size:13px;box-shadow:0 8px 20px -8px rgba(0,0,0,.5);animation:bob 2.4s ease-in-out infinite}
+.nudge[hidden]{display:none}
+.nudge::before{content:"";position:absolute;left:-6px;top:50%;margin-top:-6px;border:6px solid transparent;border-left:0;border-right-color:#2b2b2e}
+.nudge kbd{color:var(--ink)}
+.nudge .key{font-size:12px;padding:0 7px;border-bottom-width:3px}
+@keyframes bob{50%{translate:0 -5px}}
+.task{position:absolute;left:0;right:0;bottom:0;height:40px;background:rgba(255,255,255,.6);backdrop-filter:blur(10px);border-top:1px solid rgba(255,255,255,.8);display:flex;align-items:center;justify-content:center;gap:8px;z-index:1}
+.task i{width:22px;height:22px;border-radius:6px;background:var(--c)}
+.tray{position:absolute;right:12px;display:flex;align-items:center;gap:10px;font-size:11px;font-weight:600;color:#1d1d1f}
+.tray img{width:18px;height:18px}
+
+/* le panneau */
+.wpos{position:absolute;left:58%;top:46%;width:340px;transform:translate(-50%,-50%) scale(var(--s,1));display:none;z-index:3}
+.wpos.show{display:block}
+.wheel{transform-origin:170px 170px;will-change:transform,opacity}
+.wcanvas{position:relative;width:340px;height:340px}
+.wcanvas>svg{position:absolute;inset:0;width:340px;height:340px;overflow:visible}
+.wcanvas .backdrop{filter:drop-shadow(0 6px 15px rgba(0,0,0,.22))}
 .sec{cursor:pointer;outline:none}
-.sec path{fill:#3b322c;transition:fill .15s}
-.sec text{fill:#fff;font:800 13px Nunito,sans-serif;pointer-events:none;text-anchor:middle}
-.sec .n{font-size:11px;opacity:.55}
-.sec:hover path,.sec:focus-visible path{fill:var(--o)}
-.sec:hover text,.sec:focus-visible text{fill:var(--ink)}
-.sec:focus-visible path{stroke:#fff;stroke-width:3}
-.ringp{fill:none;stroke:var(--o);stroke-width:7;stroke-linecap:round}
-.core{position:absolute;left:50%;top:50%;width:33%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:#2a221d;display:grid;place-items:center;align-content:center;pointer-events:none;color:#fff}
-.core img{width:54%;transition:transform .5s cubic-bezier(.3,1.5,.5,1),filter .4s}
-.core small{font:800 11px Nunito,sans-serif;opacity:.8;margin-top:2px;max-width:90%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.badge{position:absolute;right:2%;top:4%;width:34px;height:34px;border-radius:50%;background:#2fa866;border:3px solid #fff;display:grid;place-items:center;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.8,.5,1)}
-.badge.on{transform:scale(1)}
-.badge svg{width:18px;height:18px;stroke:#fff;stroke-width:3.5;fill:none}
-.dot{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;pointer-events:none}
-.pageinfo{margin:16px auto 0;width:max-content;max-width:100%;background:#2a221d;color:#fff;font-weight:800;font-size:.85rem;padding:6px 16px;border-radius:999px}
-.pageinfo kbd{color:var(--ink)}
-.dtoast{margin-top:18px;min-height:78px;display:flex;align-items:center;gap:14px;padding:14px 18px;background:#fff;border:3px solid var(--ink);border-radius:20px;font-weight:700;font-size:.97rem;transition:background .2s}
-.dtoast.idle{background:transparent;border-style:dashed;color:var(--mute);justify-content:center;text-align:center}
-.dtoast .ok{flex:none;width:34px;height:34px;border-radius:50%;background:#2fa866;display:grid;place-items:center}
-.dtoast .ok svg{width:18px;height:18px;stroke:#fff;stroke-width:3.5;fill:none}
-.dtoast .tx{flex:1;line-height:1.3}
-.dtoast .tx small{display:block;font-weight:600;color:var(--mute)}
-.dtoast button{font:800 .9rem Nunito,sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;background:#fff;cursor:pointer}
-.dtoast button.go{background:var(--o)}
-.dtoast button:hover{transform:translateY(-1px)}
-@media (max-width:900px){.try-grid{grid-template-columns:1fr}.try-card{padding:18px}}
+.sec .tile{fill:#37373b;stroke:#37373b;stroke-width:9;stroke-linejoin:round}
+.sec .gl{opacity:.82}
+.sec:hover .tile,.sec:focus-visible .tile{fill:#ff9a3d;stroke:#ff9a3d}
+.sec:hover .gl,.sec:focus-visible .gl{opacity:.95}
+.sec:active .tile{fill:#323236;stroke:#323236}
+.sheen{pointer-events:none;stroke-width:9;stroke-linejoin:round}
+.lbl{width:84px;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;text-align:center;color:#f3f3f4;font:600 12px/1.15 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;pointer-events:none}
+.lbl.f{font-size:15px}.lbl.s{font-size:10.5px}
+.lbl svg{width:17px;height:17px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.sec:hover .lbl,.sec:focus-visible .lbl{color:#fff}
+.pill{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-width:112px;height:42px;padding:0 14px;border-radius:21px;border:1px solid rgba(255,255,255,.1);background:rgba(55,55,59,.7);color:#f3f3f4;font:600 14px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;cursor:pointer;max-width:132px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill::before{content:"";position:absolute;inset:0;border-radius:21px;background:linear-gradient(rgba(255,255,255,.25),rgba(255,255,255,0) 60%);pointer-events:none}
+.pill:hover{background:rgba(66,66,71,.85)}
+.pill:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cap{margin:8px auto 0;width:max-content;max-width:100%;padding:4px 12px;border-radius:12px;background:#2b2b2e;border:1px solid rgba(255,255,255,.2);color:#b0b1b8;font:12.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;text-align:center}
+
+/* la bulle de fin, comme dans l'appli */
+.toast{width:min(360px,calc(100% - 24px));background:#2b2b2e;border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 16px;box-shadow:0 6px 28px rgba(0,0,0,.35);color:#f3f3f4;font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;text-align:left}
+.desk .toast{position:absolute;right:12px;bottom:52px;z-index:4;display:none;opacity:0}
+.th{display:flex;align-items:flex-start;gap:12px}
+.ti{flex:none;width:34px;height:34px;border-radius:50%;background:#ff9a3d;display:grid;place-items:center;margin-top:2px}
+.ti svg{width:16px;height:16px;stroke:#fff;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tt{flex:1;min-width:0;line-height:1.35}
+.tt b{display:block;font-size:14.5px;font-weight:600}
+.tt small{display:block;font-size:12.5px;color:#b0b1b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx{flex:none;border:0;background:none;color:#b0b1b8;cursor:pointer;padding:6px}
+.tx:hover{color:#f3f3f4}
+.tx svg{width:11px;height:11px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round}
+.tb{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.tb button{font:600 13.5px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border:0;border-radius:8px;padding:7px 16px;cursor:pointer;background:transparent;color:#f3f3f4}
+.tb button:hover{background:rgba(255,255,255,.1)}
+.tb button.p{background:#ff9a3d;color:#1d1d1f}
+.tb button.p:hover{background:#ffb46e}
+.try-note{margin-top:14px;min-height:1.6em;text-align:center;font-weight:700;color:var(--mute);font-size:.95rem}
+.toastbg{background:linear-gradient(135deg,#fff3e6,#ffd9b8);border-radius:20px;padding:34px 30px 34px 40px;display:flex;justify-content:flex-end}
+@media (max-width:900px){.try-grid{grid-template-columns:1fr}.desk{height:470px}}
+@media (prefers-reduced-motion:reduce){.nudge,.file.pop{animation:none}}
 
 /* avertissement avant téléchargement */
 dialog{border:3px solid var(--ink);border-radius:30px;padding:36px;max-width:520px;width:calc(100% - 32px);background:var(--cream);color:var(--ink);box-shadow:8px 8px 0 var(--ink);margin:auto}
@@ -215,7 +257,7 @@ dialog .x:hover{color:var(--ink)}
   .steps,.priv,.orange .intro,.panel{grid-template-columns:1fr}
   .panel{padding:32px 24px;border-radius:32px;gap:32px}
   .panel.rev .txt{order:0}
-  .after{flex-direction:column;text-align:center}.after img{width:100%;max-width:340px}
+  .after{flex-direction:column;text-align:center}.after .toastbg{width:100%;padding:22px 16px}
   .tag{font-size:.9rem;padding:7px 13px}
   .tag.a{left:-2%}.tag.c{left:-3%}
   .mascot{width:90px;right:-8px}
@@ -362,24 +404,37 @@ dialog .x:hover{color:var(--ink)}
   <div class="wrap try-grid">
     <div>
       <h2>Essaie la roue, <span>tout de suite</span></h2>
-      <p class="lead2">C'est la vraie roue de Mandarine, en version démo. Passe sur une action, clique, et regarde ce que ça donne sur le fichier.</p>
+      <p class="lead2">C'est le vrai panneau de Mandarine sur un faux bureau. Ton fichier est sélectionné : ouvre la roue, choisis une action, regarde ce qui arrive à côté.</p>
       <div class="tips">
-        <span><kbd>Maj</kbd> tourne la page</span>
-        <span><kbd>1</kbd> à <kbd>8</kbd> choisissent une action</span>
+        <span><kbd>Maj</kbd> ou <kbd>Alt</kbd> ouvrent la roue, puis tournent la page</span>
+        <span><kbd>1</kbd> à <kbd>8</kbd> choisissent une action, <kbd>Échap</kbd> ferme</span>
       </div>
-      <button class="btn white" type="button" id="turn">Page suivante</button>
-      <div class="progress" aria-live="polite"><span id="count">0 / 16 actions essayées</span><div class="bar"><i id="pbar"></i></div></div>
+      <button class="btn white" type="button" id="turn">Ouvrir la roue</button>
+      <div class="progress" aria-live="polite"><span id="count">0 / 24 actions essayées</span><div class="bar"><i id="pbar"></i></div></div>
     </div>
     <div>
-      <div class="try-card">
-        <div class="wheelbox" id="wbox">
-          <svg id="wheel" viewBox="0 0 440 440" role="group" aria-label="Roue d'actions de démonstration"></svg>
-          <svg viewBox="0 0 440 440" aria-hidden="true" style="position:absolute;inset:0;pointer-events:none"><circle class="ringp" id="ringp" cx="220" cy="220" r="76" transform="rotate(-90 220 220)"/></svg>
-          <div class="core"><img id="fruit" src="images/icon.png" alt="" width="90" height="90"><small id="fname">photo.png</small><span class="badge" id="badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+      <div class="desk" id="desk">
+        <div class="files" id="files">
+          <div class="file orig sel" id="orig" title="photo.png"><div class="thumb"><img src="images/icon.png" alt="" width="40" height="40"></div><span class="n">photo.png</span></div>
         </div>
-        <div class="pageinfo" id="pageinfo"></div>
+        <div class="nudge" id="nudge">Appuie sur <kbd class="key">Maj</kbd></div>
+        <div class="wpos" id="wpos">
+          <div class="wheel" id="wheel">
+            <div class="wcanvas" id="wcanvas">
+              <svg class="backdrop" viewBox="0 0 340 340" aria-hidden="true"><circle cx="170" cy="170" r="169.5" fill="#2b2b2e" fill-opacity=".9" stroke="#fff" stroke-opacity=".2"/></svg>
+              <svg id="wsvg" viewBox="0 0 340 340" role="group" aria-label="Roue d'actions de démonstration"><defs><linearGradient id="sh" x1=".5" y1="0" x2=".5" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".27"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g id="wsecs"></g></svg>
+              <button class="pill" type="button" id="pill"></button>
+            </div>
+            <div class="cap" id="cap"></div>
+          </div>
+        </div>
+        <div class="toast" id="toast" role="status" aria-live="polite">
+          <div class="th"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tt"><b id="tt"></b><small id="ts"></small></div><button class="tx" type="button" id="tclose" aria-label="Fermer"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></button></div>
+          <div class="tb" id="tb"><button type="button" id="tundo">Annuler</button><button class="p" type="button" id="topen">Ouvrir</button></div>
+        </div>
+        <div class="task"><i style="--c:#ffd9c2"></i><i style="--c:#cfe8f7"></i><i style="--c:#d6f0e0"></i><i style="--c:#fff1a8"></i><span class="tray"><img src="images/icon.png" alt="" width="18" height="18">09:41</span></div>
       </div>
-      <div class="dtoast idle" id="dtoast" role="status" aria-live="polite">Choisis une action : elle s'applique à la mandarine.</div>
+      <p class="try-note" id="note" aria-live="polite"></p>
     </div>
   </div>
 </section>
@@ -448,7 +503,7 @@ dialog .x:hover{color:var(--ink)}
 </svg></span></div>
     </div>
     <div class="after">
-      <img src="images/toast.png" alt="Bulle de fin : Converti en JPG, avec les boutons Annuler et Ouvrir" loading="lazy" width="673" height="368">
+      <div class="toastbg"><div class="toast static" style="position:static"><div class="th"><span class="ti"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><div class="tt"><b>Converti en JPG</b><small>paysage.png → paysage.jpg</small></div><span class="tx" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M1 1l10 10M11 1L1 11"/></svg></span></div><div class="tb"><button type="button" tabindex="-1">Annuler</button><button class="p" type="button" tabindex="-1">Ouvrir</button></div></div></div>
       <div>
         <h3>L'original ne bouge jamais.</h3>
         <p>Le résultat arrive à côté, sans jamais écraser un fichier existant. Une bulle te dit ce qui s'est passé, avec <b>Ouvrir</b> et <b>Annuler</b> : un clic et le fichier créé part à la corbeille.</p>
@@ -649,10 +704,9 @@ dialog .x:hover{color:var(--ink)}
   stroke-linecap="round"
   stroke-linejoin="round"
 >
-  <path d="M12 4v16" />
-  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
-  <path d="M9 20h6" />
-</svg>Modifier le texte : clique une ligne et tape</li>
+  <path d="M6 2v14a2 2 0 0 0 2 2h14" />
+  <path d="M18 22V8a2 2 0 0 0-2-2H2" />
+</svg>Recadrer et extraire les images d'un PDF</li>
         </ul>
       </div>
     </div>
@@ -735,7 +789,79 @@ dialog .x:hover{color:var(--ink)}
       </div>
     </div>
 
-    <div class="panel mint rev">
+    <div class="panel sky rev">
+      <div class="pics one"><img src="images/editor.png" alt="L'éditeur de texte d'un PDF : on clique une ligne et on tape" loading="lazy"></div>
+      <div class="txt">
+        <span class="kick"><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34" />
+  <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+  <path d="M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z" />
+</svg>Modifier</span>
+        <h3>Modifier le texte d'un PDF, écrire sur une image</h3>
+        <p>Clique une ligne d'un PDF et tape : le texte change, sans repasser par Word. Même un PDF scanné : Windows relit la page, les lignes deviennent modifiables.</p>
+        <ul>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M12 4v16" />
+  <path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2" />
+  <path d="M9 20h6" />
+</svg>Texte d'un PDF modifié directement, avec la vraie couleur de l'encre</li>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M13 21h8" />
+  <path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z" />
+</svg>Texte, flèches et cadres ajoutés sur une image</li>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M9 14 4 9l5-5" />
+  <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" />
+</svg>Ctrl+Z et Ctrl+Y partout, même pour un texte tapé</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="panel mint">
       <div class="pics two">
         <img src="images/rename.gif" alt="Taper un modèle de nom et voir la liste des nouveaux noms" loading="lazy">
         <img src="images/duplicates.png" alt="Trouver les copies identiques d'un fichier" loading="lazy">
@@ -812,7 +938,7 @@ dialog .x:hover{color:var(--ink)}
       </div>
     </div>
 
-    <div class="panel peach">
+    <div class="panel peach rev">
       <div class="pics one"><img src="images/organize.png" alt="Vignettes des pages d'un PDF à réordonner" loading="lazy"></div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
@@ -1035,98 +1161,181 @@ fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(j => { document.getElementById('ver').textContent = String(j.tag_name).replace(/^v/, ''); })
   .catch(() => {});
-// Démo interactive de la roue.
+// Démo interactive : le panneau de Mandarine, ses animations et sa bulle de fin.
 (() => {
-  const PAGES = [
-    { name: 'Convertir', acts: [
-      ['PNG', 'Converti en PNG', 'png'], ['JPG', 'Converti en JPG', 'jpg'], ['WebP', 'Converti en WebP', 'webp'], ['AVIF', 'Converti en AVIF', 'avif'],
-      ['PDF', 'Converti en PDF', 'pdf'], ['GIF', 'Converti en GIF', 'gif'], ['ICO', 'Converti en icône', 'ico'], ['BMP', 'Converti en BMP', 'bmp']] },
-    { name: 'Outils', acts: [
-      ['Réduire de 50 %', 'Taille réduite de moitié', 'png', s => s.scale *= .6], ['Max 1920 px', 'Redimensionnée à 1920 px', 'png', s => s.scale = 1.1],
-      ['Compresser', 'Compressée : 2,4 Mo → 640 Ko', 'png', s => s.scale *= .85], ['Pivoter à gauche', 'Pivotée à gauche', 'png', s => s.rot -= 90],
-      ['Pivoter à droite', 'Pivotée à droite', 'png', s => s.rot += 90], ['Sans métadonnées', 'Métadonnées retirées', 'png'],
-      ['Miroir', 'Image retournée', 'png', s => s.flip *= -1], ['Noir et blanc', 'Passée en noir et blanc', 'png', s => s.gray = 1]] },
-  ];
+  const ICONS = {"zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\" /><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","maximize-2":"<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />","minimize-2":"<path d=\"m14 10 7-7\" /><path d=\"M20 10h-6V4\" /><path d=\"m3 21 7-7\" /><path d=\"M4 14h6v6\" />","circle-user-round":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\" /><circle cx=\"12\" cy=\"11\" r=\"4\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />","flip-horizontal-2":"<path d=\"M10 12H8\" /><path d=\"M16 12h-2\" /><path d=\"M22 12h-2\" /><path d=\"M4 12H2\" /><path d=\"M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z\" /><path d=\"M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z\" />","contrast":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 18a6 6 0 0 0 0-12z\" />","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /><path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","crop":"<path d=\"M6 2v14a2 2 0 0 0 2 2h14\" /><path d=\"M18 22V8a2 2 0 0 0-2-2H2\" />","pen-line":"<path d=\"M13 21h8\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","braces":"<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\" /><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />"};
   const $ = id => document.getElementById(id);
-  const wheel = $('wheel'), fruit = $('fruit'), fname = $('fname'), badge = $('badge'), ring = $('ringp'),
-        toast = $('dtoast'), box = $('wbox'), info = $('pageinfo');
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
-  const C = 2 * Math.PI * 76; ring.style.strokeDasharray = C; ring.style.strokeDashoffset = C;
-  let page = 0, busy = false, state = { rot: 0, flip: 1, scale: 1, gray: 0 }, ext = 'png', tried = new Set(), tTimer;
-  const NS = 'http://www.w3.org/2000/svg';
-  const pol = (r, d) => { const a = (d - 90) * Math.PI / 180; return [220 + r * Math.cos(a), 220 + r * Math.sin(a)]; };
-  const arc = (R, r, s, e) => { const [a, b] = pol(R, s), [c, d] = pol(R, e), [f, g] = pol(r, e), [h, i] = pol(r, s);
-    return `M${a} ${b}A${R} ${R} 0 0 1 ${c} ${d}L${f} ${g}A${r} ${r} 0 0 0 ${h} ${i}Z`; };
+  const T = (title, g, suffix, fx) => ({ kind: 'tool', t: title, g, suffix, fx });
+  const E = (title, g) => ({ kind: 'editor', t: title, g });
+  const C = (title, ext) => ({ kind: 'convert', t: title, ext });
+  const PAGES = [
+    { name: 'Convertir', acts: [C('PNG', 'png'), C('JPG', 'jpg'), C('PDF', 'pdf'), C('WEBP', 'webp'), C('AVIF', 'avif'), C('GIF', 'gif'), C('BMP', 'bmp'), C('TIFF', 'tiff')] },
+    { name: 'Outils', acts: [
+      T('Réduire de 50 %', 'zoom-out', '50%', s => s.scale *= .65), T('Max 1920 px', 'maximize-2', '1920px'), T('Compresser', 'minimize-2', 'compressée'),
+      T('Icône 512 px', 'circle-user-round', 'icône', s => s.round = 1), T('Sans métadonnées', 'shield-check', 'sans métadonnées'),
+      T('Pivoter à droite', 'rotate-cw', 'pivotée', s => s.rot += 90), T('Pivoter à gauche', 'rotate-ccw', 'pivotée', s => s.rot -= 90), T('Miroir', 'flip-horizontal-2', 'miroir', s => s.flip *= -1)] },
+    { name: 'Outils', acts: [
+      T('Noir et blanc', 'contrast', 'noir et blanc', s => s.gray = 1), T('Rogner automatiquement', 'scan', 'rognée', s => s.scale *= 1.25),
+      E('Recadrer', 'crop'), E('Annoter', 'pen-line'), E('Flouter / masquer', 'eye-off'), E('Ajuster / redresser', 'sliders-horizontal'),
+      { kind: 'b64', t: 'Copier en Base64', g: 'braces' }, { kind: 'wall', t: 'Mettre en fond d\'écran', g: 'image' }] },
+  ];
+  const TOTAL = PAGES.reduce((n, p) => n + p.acts.length, 0);
+  const desc = a => a.kind === 'convert' ? `Convertir en ${a.t}` : a.t;
+
+  const desk = $('desk'), wpos = $('wpos'), wheel = $('wheel'), secs = $('wsecs'), pill = $('pill'), cap = $('cap'),
+        toast = $('toast'), files = $('files'), orig = $('orig'), nudge = $('nudge'), note = $('note'), turnBtn = $('turn');
+  let page = 0, open = false, busy = false, hinted = null, tried = new Set(), results = [], toastTimer, last = null;
+  const SIZE = '2,4 Mo';
+
+  // ---- Géométrie : secteur annulaire à coins arrondis, comme WheelSegment.cs ----
+  const CX = 170, R1 = 66, R2 = 166, INSET = 4.5, EDGE = 7;
+  const pt = (r, d) => { const a = d * Math.PI / 180; return [+(CX + r * Math.cos(a)).toFixed(2), +(CX + r * Math.sin(a)).toFixed(2)]; };
+  const shift = r => Math.asin(Math.min(1, EDGE / r)) * 180 / Math.PI;
+  function sector(start, sweep) {
+    const end = start + sweep, a1 = R1 + INSET, a2 = R2 - INSET, big = sweep - 2 * shift(a2) > 180 ? 1 : 0;
+    const [p, q] = pt(a2, start + shift(a2)), [r, s] = pt(a2, end - shift(a2)), [u, v] = pt(a1, end - shift(a1)), [w, x] = pt(a1, start + shift(a1));
+    return `M${p} ${q}A${a2} ${a2} 0 ${big} 1 ${r} ${s}L${u} ${v}A${a1} ${a1} 0 ${big} 0 ${w} ${x}Z`;
+  }
+  const icon = n => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
 
   function render() {
-    wheel.textContent = '';
-    PAGES[page].acts.forEach((act, i) => {
-      const g = document.createElementNS(NS, 'g'); g.setAttribute('class', 'sec'); g.setAttribute('role', 'button'); g.setAttribute('tabindex', '0');
-      g.setAttribute('aria-label', `${i + 1}. ${act[0]}`);
-      const p = document.createElementNS(NS, 'path'); p.setAttribute('d', arc(208, 84, i * 45 - 21.5, i * 45 + 21.5)); g.append(p);
-      const [nx, ny] = pol(186, i * 45); const n = document.createElementNS(NS, 'text'); n.setAttribute('class', 'n'); n.setAttribute('x', nx); n.setAttribute('y', ny + 4); n.textContent = i + 1; g.append(n);
-      const [x, y] = pol(140, i * 45); const t = document.createElementNS(NS, 'text'); t.setAttribute('x', x); t.setAttribute('y', y);
-      const words = act[0].split(' '); const lines = act[0].length > 10 && words.length > 1 ? [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')] : [act[0]];
-      lines.forEach((l, k) => { const s = document.createElementNS(NS, 'tspan'); s.setAttribute('x', x); s.setAttribute('dy', k ? 15 : (lines.length > 1 ? -4 : 5)); s.textContent = l; t.append(s); });
-      g.append(t);
-      g.addEventListener('click', () => run(i));
-      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); run(i); } });
-      wheel.append(g);
-    });
-    info.innerHTML = `${PAGES[page].name} · page ${page + 1}/${PAGES.length} · <kbd class="key">Maj</kbd> : page suivante`;
+    const acts = PAGES[page].acts, sweep = 360 / acts.length;
+    secs.innerHTML = acts.map((a, i) => {
+      const start = -90 - sweep / 2 + i * sweep, d = sector(start, sweep), [lx, ly] = pt((R1 + R2) / 2, start + sweep / 2);
+      const body = a.kind === 'convert' ? `<div class="lbl f">${a.t}</div>` : `<div class="lbl${a.t.length > 9 ? ' s' : ''}">${icon(a.g)}<span>${a.t}</span></div>`;
+      return `<g class="sec" role="button" tabindex="0" data-i="${i}" aria-label="${i + 1}. ${desc(a)}"><g class="gl"><path class="tile" d="${d}"/></g><path class="sheen" d="${d}" fill="url(#sh)" stroke="url(#sh)"/><foreignObject x="${lx - 42}" y="${ly - 35}" width="84" height="70">${body}</foreignObject></g>`;
+    }).join('');
+    hint(null);
   }
+  function hint(a) {
+    hinted = a;
+    pill.textContent = a ? a.t : SIZE;
+    cap.textContent = a ? desc(a) : `${PAGES[page].name} · page ${page + 1}/${PAGES.length} · Maj : page suivante`;
+  }
+  secs.addEventListener('mouseover', e => { const g = e.target.closest('.sec'); if (g) hint(PAGES[page].acts[+g.dataset.i]); });
+  secs.addEventListener('mouseout', e => { if (e.target.closest('.sec') && !e.relatedTarget?.closest?.('.sec')) hint(null); });
+  secs.addEventListener('focusin', e => { const g = e.target.closest('.sec'); if (g) hint(PAGES[page].acts[+g.dataset.i]); });
+  secs.addEventListener('focusout', () => hint(null));
+  secs.addEventListener('click', e => { const g = e.target.closest('.sec'); if (g) run(+g.dataset.i); });
+  secs.addEventListener('keydown', e => { const g = e.target.closest('.sec'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); run(+g.dataset.i); } });
+  pill.addEventListener('click', turn);
 
+  // ---- Animations (mêmes durées et courbes que ConverterPanel.xaml.cs) ----
+  const EASE_OUT = 'cubic-bezier(.215,.61,.355,1)', EASE_IN = 'cubic-bezier(.55,.055,.675,.19)', EASE_INOUT = 'cubic-bezier(.645,.045,.355,1)';
+  function openWheel(byKey) {
+    if (open || busy) return;
+    open = true; page = 0; render(); nudge.hidden = true; orig.classList.add('sel');
+    wpos.classList.add('show'); turnBtn.textContent = 'Page suivante'; note.textContent = '';
+    if (!calm) wheel.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 340, easing: EASE_OUT });
+    if (byKey) pill.focus({ preventScroll: true });
+  }
+  // Un petit rebond (il gonfle un peu), puis il rétrécit jusqu'à disparaître.
+  function closeWheel(done) {
+    if (!open) return;
+    open = false; turnBtn.textContent = 'Ouvrir la roue';
+    const finish = () => { wpos.classList.remove('show'); wheel.getAnimations().forEach(x => x.cancel()); done && done(); };
+    if (calm) return finish();
+    wheel.style.pointerEvents = 'none';
+    wheel.animate([
+      { transform: 'scale(1)', opacity: 1, offset: 0, easing: EASE_OUT },
+      { transform: 'scale(1.07)', opacity: 1, offset: 90 / 320, easing: EASE_INOUT },
+      { transform: 'scale(0)', opacity: 1, offset: 230 / 320, easing: EASE_IN },
+      { transform: 'scale(0)', opacity: 0, offset: 1 }], { duration: 320, fill: 'forwards' });
+    setTimeout(() => { wheel.style.pointerEvents = ''; finish(); }, 330);
+  }
   function turn() {
-    if (busy) return; page = (page + 1) % PAGES.length;
-    if (calm) return render();
-    busy = true;
-    wheel.animate([{ transform: 'rotate(0)', opacity: 1 }, { transform: 'rotate(70deg) scale(.92)', opacity: 0 }], { duration: 170, easing: 'ease-in', fill: 'forwards' });
-    setTimeout(() => {
-      render(); busy = false;
-      wheel.getAnimations().forEach(x => x.cancel());
-      wheel.animate([{ transform: 'rotate(-70deg) scale(.92)', opacity: 0 }, { transform: 'rotate(0)', opacity: 1 }], { duration: 230, easing: 'ease-out' });
-    }, 170);
+    if (!open) return openWheel();
+    if (busy) return;
+    page = (page + 1) % PAGES.length; render();
   }
 
-  const apply = () => { fruit.style.transform = `rotate(${state.rot}deg) scaleX(${state.flip}) scale(${state.scale})`; fruit.style.filter = state.gray ? 'grayscale(1)' : 'none'; };
-  function burst() {
-    if (calm) return;
-    for (let k = 0; k < 14; k++) {
-      const d = document.createElement('i'); d.className = 'dot'; d.style.background = ['#ff8a2a', '#fff1a8', '#d6f0e0', '#fff'][k % 4]; box.append(d);
-      const a = k / 14 * 2 * Math.PI, r = 150 + Math.random() * 40;
-      d.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px)) scale(.2)`, opacity: 0 }], { duration: 650, easing: 'ease-out' }).onfinish = () => d.remove();
-    }
+  // ---- Résultat : fichier créé à côté, bulle de fin ----
+  const stateFresh = () => ({ rot: 0, flip: 1, scale: 1, gray: 0, round: 0 });
+  function addFile(name, ext, st) {
+    const el = document.createElement('div');
+    el.className = 'file hl pop';
+    const tf = `rotate(${st.rot}deg) scaleX(${st.flip}) scale(${st.scale})`;
+    el.innerHTML = `<div class="thumb" style="${st.round ? 'border-radius:50%' : ''}"><img src="images/icon.png" alt="" style="transform:${tf};filter:${st.gray ? 'grayscale(1)' : 'none'}"><b>${ext.toUpperCase()}</b></div><span class="n"></span>`;
+    el.querySelector('.n').textContent = name;
+    files.append(el); setTimeout(() => el.classList.remove('hl'), 1400);
+    results.push(el);
+    while (results.length > 3) removeFile(results[0]);
+    return el;
   }
-  function showToast(act, before) {
-    clearTimeout(tTimer); toast.className = 'dtoast';
-    toast.innerHTML = `<span class="ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx">${act[1]}<small>${fname.textContent}</small></span><button class="go" type="button">Ouvrir</button><button type="button">Annuler</button>`;
-    const [open, undo] = toast.querySelectorAll('button');
-    open.onclick = () => { toast.querySelector('.tx small').textContent = 'Démo : dans Mandarine, le fichier s\'ouvre ici.'; };
-    undo.onclick = () => { state = before.state; ext = before.ext; fname.textContent = before.name; apply(); toast.className = 'dtoast idle'; toast.textContent = 'Annulé : le fichier créé est parti à la corbeille.'; badge.classList.remove('on'); };
-    tTimer = setTimeout(() => { toast.className = 'dtoast idle'; toast.textContent = 'Choisis une autre action, ou tourne la page avec Maj.'; }, 9000);
+  function removeFile(el) { results = results.filter(x => x !== el); el.classList.add('out'); setTimeout(() => el.remove(), 260); }
+
+  function showToast(title, sub, { open: onOpen, undo, buttons = true } = {}) {
+    clearTimeout(toastTimer);
+    $('tt').textContent = title; $('ts').textContent = sub;
+    $('tb').style.display = buttons && (onOpen || undo) ? '' : 'none';
+    $('tundo').style.display = undo ? '' : 'none';
+    $('topen').style.display = onOpen ? '' : 'none';
+    $('tundo').onclick = undo || null; $('topen').onclick = onOpen || null;
+    toast.style.display = 'block';
+    if (!calm) toast.animate([{ opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 180, easing: EASE_OUT });
+    toast.style.opacity = 1;
+    armToast(7000);
   }
+  function armToast(ms) { clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, ms); }
+  function hideToast() {
+    clearTimeout(toastTimer);
+    if (calm || toast.style.display === 'none') { toast.style.display = 'none'; return; }
+    toast.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160 }).onfinish = () => { toast.style.display = 'none'; };
+    toast.style.opacity = 0;
+    setTimeout(() => { toast.style.display = 'none'; }, 200);
+  }
+  toast.addEventListener('mouseenter', () => clearTimeout(toastTimer));
+  toast.addEventListener('mouseleave', () => armToast(2500));
+  $('tclose').onclick = hideToast;
+
+  let stem = 'photo';
   function run(i) {
-    if (busy) return; busy = true; const act = PAGES[page].acts[i];
-    const before = { state: { ...state }, ext, name: fname.textContent };
-    badge.classList.remove('on'); ring.style.transition = 'none'; ring.style.strokeDashoffset = C; void ring.getBoundingClientRect();
-    ring.style.transition = `stroke-dashoffset ${calm ? 0 : 600}ms ease-out`; ring.style.strokeDashoffset = 0;
-    setTimeout(() => {
-      if (act[3]) act[3](state); ext = act[2]; fname.textContent = 'photo.' + ext; apply();
-      if (!calm) fruit.animate([{ translate: '0 0' }, { translate: '0 -10px' }, { translate: '0 0' }], { duration: 350 });
-      badge.classList.add('on'); burst(); showToast(act, before);
-      tried.add(page + ':' + i); $('count').textContent = `${tried.size} / 16 actions essayées` + (tried.size === 16 ? ' : bravo, tu as tout vu !' : '');
-      $('pbar').style.width = tried.size / 16 * 100 + '%';
-      ring.style.transition = 'none'; ring.style.strokeDashoffset = C; busy = false;
-    }, calm ? 0 : 620);
+    if (!open || busy) return;
+    const a = PAGES[page].acts[i]; busy = true; last = null;
+    tried.add(page + ':' + i);
+    $('count').textContent = `${tried.size} / ${TOTAL} actions essayées` + (tried.size === TOTAL ? ' : bravo, tu as tout vu !' : '');
+    $('pbar').style.width = tried.size / TOTAL * 100 + '%';
+    closeWheel(() => {});
+    setTimeout(() => { busy = false; outcome(a); }, calm ? 0 : 340);
+  }
+  function outcome(a) {
+    if (a.kind === 'convert' || a.kind === 'tool') {
+      const st = stateFresh(); if (a.fx) a.fx(st);
+      const ext = a.kind === 'convert' ? a.ext : 'png';
+      const name = a.kind === 'convert' ? `${stem}${ext === 'png' ? ' (2)' : ''}.${ext}` : `${stem} - ${a.suffix}.png`;
+      const el = addFile(name, ext, st);
+      const title = a.kind === 'convert' ? `Converti en ${a.t}` : `${a.t} : terminé`;
+      showToast(title, `photo.png → ${name}`, {
+        open: () => { hideToast(); el.classList.add('hl'); note.textContent = 'Dans Mandarine, le fichier s\'ouvre avec ton appli habituelle.'; setTimeout(() => { el.classList.remove('hl'); note.textContent = ''; }, 2600); },
+        undo: () => { removeFile(el); showToast('Conversion annulée', '1 élément placé dans la corbeille.', { buttons: false }); armToast(3000); },
+      });
+    } else if (a.kind === 'editor') {
+      showToast(`${a.t}`, 'Ici, une fenêtre d\'édition s\'ouvre sur ton image.', { buttons: false });
+    } else if (a.kind === 'b64') {
+      showToast('Copié dans le presse-papiers', 'L\'image, en Base64, prête à coller.', { buttons: false });
+    } else {
+      desk.classList.add('walls'); showToast('Mettre en fond d\'écran : terminé', 'Le bureau prend les couleurs de la mandarine.', { buttons: false });
+      setTimeout(() => desk.classList.remove('walls'), 5000);
+    }
+    last = null; hint(null);
   }
 
+  // ---- Interactions globales ----
   const visible = () => { const r = $('essai').getBoundingClientRect(); return r.top < innerHeight * .6 && r.bottom > innerHeight * .4; };
   addEventListener('keydown', e => {
-    if (!visible() || e.repeat || e.ctrlKey || e.metaKey || document.getElementById('warn').open) return;
-    if (e.key === 'Shift' || e.key === 'Alt') { e.preventDefault(); turn(); }
-    else if (/^[1-8]$/.test(e.key) && !e.altKey) run(+e.key - 1);
+    if (!visible() || e.ctrlKey || e.metaKey || document.getElementById('warn').open) return;
+    if ((e.key === 'Shift' || e.key === 'Alt') && !e.repeat) { e.preventDefault(); open ? turn() : openWheel(true); }
+    else if (open && /^[1-8]$/.test(e.key) && !e.altKey) run(+e.key - 1);
+    else if (open && e.key === 'Escape') closeWheel();
   });
-  $('turn').onclick = turn;
+  orig.addEventListener('click', e => { e.stopPropagation(); openWheel(); });
+  turnBtn.addEventListener('click', turn);
+  desk.addEventListener('click', e => { if (open && !wpos.contains(e.target)) closeWheel(); });
+
+  // Le panneau garde sa taille réelle ; sur un petit écran on le réduit.
+  const fit = () => { const w = desk.clientWidth; wpos.style.setProperty('--s', Math.min(1, (w - 24) / 340)); wpos.style.left = w < 520 ? '50%' : '58%'; };
+  new ResizeObserver(fit).observe(desk); fit();
   render();
 })();
 
