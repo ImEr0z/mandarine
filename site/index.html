@@ -901,6 +901,22 @@
       <h2>Tout reste sur ton PC</h2>
       <p>Ni conversion, ni retouche, ni masquage, ni lecture du texte ne passe par Internet. Mandarine ne se connecte que pour chercher une mise à jour.</p>
     </div>
+    <div class="scene" aria-hidden="true">
+      <svg viewBox="0 0 560 210">
+        <circle class="ring" cx="330" cy="105" r="84"/>
+        <g class="orb">
+          <g transform="translate(330 21)"><rect class="file" x="-11" y="-14" width="22" height="28" rx="4"/><path class="fold" d="M3 -14v8h8"/></g>
+          <g transform="translate(403 147)"><rect class="file" x="-11" y="-14" width="22" height="28" rx="4"/><path class="fold" d="M3 -14v8h8"/></g>
+          <g transform="translate(257 147)"><rect class="file" x="-11" y="-14" width="22" height="28" rx="4"/><path class="fold" d="M3 -14v8h8"/></g>
+        </g>
+        <rect class="screen" x="288" y="62" width="84" height="58" rx="8"/>
+        <path class="stand" d="M330 120v14M312 136h36"/>
+        <g class="lock"><rect x="321" y="90" width="18" height="14" rx="3"/><path d="M324 90v-4a6 6 0 0 1 12 0v4"/></g>
+        <g class="cloud"><path d="M52 128a24 24 0 0 1 3-47 32 32 0 0 1 62-5 26 26 0 0 1 6 52z"/><path class="slash" d="M46 58L134 152"/></g>
+        <line class="flow" x1="150" y1="105" x2="226" y2="105"/>
+        <g class="stop"><circle cx="246" cy="105" r="13"/><path d="M241 100l10 10M251 100l-10 10"/></g>
+      </svg>
+    </div>
     <div class="priv">
       <div><svg class="ic" aria-hidden="true"
  
@@ -977,24 +993,25 @@
 
 <section id="faq" class="tight">
   <div class="wrap">
-    <div class="head"><h2>Questions</h2><p class="sub">Une autre question ? Écris à <a href="mailto:xteheroz@gmail.com">xteheroz@gmail.com</a> ou ouvre un ticket sur <a href="https://github.com/ImEr0z/mandarine/issues" rel="noopener noreferrer">GitHub</a>.</p></div>
-    <div class="faq">
+    <div class="head"><h2>Questions</h2><p class="sub">Une autre question ? Ouvre un ticket sur <a href="https://github.com/ImEr0z/mandarine/issues" rel="noopener noreferrer">GitHub</a>.</p></div>
+    <div class="faq" id="faqlist">
       <details><summary>Mandarine est-elle vraiment gratuite ?</summary><p>Oui. Mandarine est open source sous licence MIT : pas d'abonnement, pas de compte, pas de publicité, pas de limite d'usage.</p></details>
       <details><summary>Mes fichiers sont-ils envoyés sur Internet ?</summary><p>Non. Les conversions, les retouches, le masquage, le résumé et la lecture du texte se font sur ton PC. Mandarine ne se connecte à Internet que pour chercher une mise à jour et afficher la page « Nouveautés », via GitHub. Il n'y a aucune télémétrie.</p></details>
       <details><summary>Mes fichiers d'origine sont-ils modifiés ?</summary><p>Non. Chaque résultat est un nouveau fichier à côté de l'original, avec un nom qui dit ce qu'il est, par exemple <i>photo - recadrée.jpg</i> ou <i>contrat - masqué.pdf</i>. Un fichier existant n'est jamais écrasé. Seuls l'éditeur de PDF, qui enregistre dans le fichier ouvert, et le renommage en masse touchent aux fichiers, et le renommage s'annule.</p></details>
       <details><summary>Windows affiche « Windows a protégé votre PC » ou parle de virus</summary><p>C'est un faux positif. L'exécutable n'est pas encore signé numériquement, le certificat arrive bientôt. Clique sur « Informations complémentaires », puis « Exécuter quand même ». Le code est entièrement public sur GitHub.</p></details>
       <details><summary>Comment vérifier mon téléchargement ?</summary><p>Chaque version publie ses empreintes dans le fichier <i>SHA256SUMS.txt</i> sur <a href="https://github.com/ImEr0z/mandarine/releases/latest" rel="noopener noreferrer">la page des versions</a>. Dans PowerShell, la commande <i>Get-FileHash MandarineApp-win-Setup.exe</i> doit afficher la même empreinte.</p></details>
-      <details><summary>Comment annuler une conversion ?</summary><p>Avec le bouton Annuler de la bulle, ou avec « Annuler la dernière conversion » dans le menu de l'icône. Le renommage en masse et le tri de dossier ont leur propre bouton d'annulation. Les fichiers supprimés vont à la corbeille, jamais effacés pour de bon.</p></details>
-      <details><summary>Je ne vois pas « Convertir avec Mandarine » dans le clic droit</summary><p>Sous Windows 11, clique sur « Afficher plus d'options » en bas du menu. Tu peux aussi passer par « Envoyer vers », ou simplement sélectionner un fichier puis appuyer sur <kbd>Maj</kbd>.</p></details>
-      <details><summary>Maj et glisser déplace mes fichiers dans l'Explorateur</summary><p>Dans l'Explorateur, <kbd>Maj</kbd> pendant un glisser veut dire « déplacer ». Mandarine, elle, copie toujours. Si ce réflexe te gêne, choisis dans les réglages « Appuyer sur Maj » (sans glisser) ou « Secouer ».</p></details>
-      <details><summary>Faut-il installer .NET ou autre chose ?</summary><p>Non. L'application est autonome, rien d'autre à installer. Une version zip portable existe aussi, sans installation.</p></details>
-      <details><summary>Comment se met-elle à jour ?</summary><p>La version installée cherche une nouvelle version dix secondes après son lancement, la télécharge et redémarre dessus. La version zip portable ne se met pas à jour toute seule.</p></details>
-      <details><summary>Sur quels systèmes ça marche ?</summary><p>Sous Windows 10 et 11. L'installeur est en 64 bits, et le zip existe aussi pour les PC ARM. Il n'y a pas de version pour Mac ou Linux.</p></details>
-      <details><summary>Y a-t-il des limites de taille ?</summary><p>Mandarine ne fixe pas de taille maximale, c'est la mémoire de ton PC qui compte. Quelques garde-fous : 32 000 pixels par côté et 10 minutes de calcul par image, et une archive dont le contenu décompressé dépasse l'espace libre est refusée. Un PDF protégé par mot de passe doit d'abord être déverrouillé. La compression d'un PDF réduit ses images (scans, photos), pas son texte.</p></details>
-      <details><summary>Le masquage de PDF est-il sûr ?</summary><p>Oui. Les pages touchées sont recréées à partir d'une image où le masque est peint, donc le texte dessous n'existe plus. Seule contrepartie, ces pages deviennent des images. La détection des données personnelles est une aide : relis toujours avant d'enregistrer.</p></details>
-      <details><summary>Et l'audio, la vidéo, Word ?</summary><p>Pas dans cette version. Ils demandent FFmpeg ou LibreOffice, et Mandarine fonctionne volontairement sans rien installer à côté.</p></details>
-      <details><summary>Comment la désinstaller ?</summary><p>Dans le menu de l'icône, choisis « Désinstaller Mandarine », ou passe par « Applications installées » dans les paramètres de Windows. Le clic droit et le démarrage automatique sont retirés avec.</p></details>
+      <details class="extra"><summary>Comment annuler une conversion ?</summary><p>Avec le bouton Annuler de la bulle, ou avec « Annuler la dernière conversion » dans le menu de l'icône. Le renommage en masse et le tri de dossier ont leur propre bouton d'annulation. Les fichiers supprimés vont à la corbeille, jamais effacés pour de bon.</p></details>
+      <details class="extra"><summary>Je ne vois pas « Convertir avec Mandarine » dans le clic droit</summary><p>Sous Windows 11, clique sur « Afficher plus d'options » en bas du menu. Tu peux aussi passer par « Envoyer vers », ou simplement sélectionner un fichier puis appuyer sur <kbd>Maj</kbd>.</p></details>
+      <details class="extra"><summary>Maj et glisser déplace mes fichiers dans l'Explorateur</summary><p>Dans l'Explorateur, <kbd>Maj</kbd> pendant un glisser veut dire « déplacer ». Mandarine, elle, copie toujours. Si ce réflexe te gêne, choisis dans les réglages « Appuyer sur Maj » (sans glisser) ou « Secouer ».</p></details>
+      <details class="extra"><summary>Faut-il installer .NET ou autre chose ?</summary><p>Non. L'application est autonome, rien d'autre à installer. Une version zip portable existe aussi, sans installation.</p></details>
+      <details class="extra"><summary>Comment se met-elle à jour ?</summary><p>La version installée cherche une nouvelle version dix secondes après son lancement, la télécharge et redémarre dessus. La version zip portable ne se met pas à jour toute seule.</p></details>
+      <details class="extra"><summary>Sur quels systèmes ça marche ?</summary><p>Sous Windows 10 et 11. L'installeur est en 64 bits, et le zip existe aussi pour les PC ARM. Il n'y a pas de version pour Mac ou Linux.</p></details>
+      <details class="extra"><summary>Y a-t-il des limites de taille ?</summary><p>Mandarine ne fixe pas de taille maximale, c'est la mémoire de ton PC qui compte. Quelques garde-fous : 32 000 pixels par côté et 10 minutes de calcul par image, et une archive dont le contenu décompressé dépasse l'espace libre est refusée. Un PDF protégé par mot de passe doit d'abord être déverrouillé. La compression d'un PDF réduit ses images (scans, photos), pas son texte.</p></details>
+      <details class="extra"><summary>Le masquage de PDF est-il sûr ?</summary><p>Oui. Les pages touchées sont recréées à partir d'une image où le masque est peint, donc le texte dessous n'existe plus. Seule contrepartie, ces pages deviennent des images. La détection des données personnelles est une aide : relis toujours avant d'enregistrer.</p></details>
+      <details class="extra"><summary>Et l'audio, la vidéo, Word ?</summary><p>Pas dans cette version. Ils demandent FFmpeg ou LibreOffice, et Mandarine fonctionne volontairement sans rien installer à côté.</p></details>
+      <details class="extra"><summary>Comment la désinstaller ?</summary><p>Dans le menu de l'icône, choisis « Désinstaller Mandarine », ou passe par « Applications installées » dans les paramètres de Windows. Le clic droit et le démarrage automatique sont retirés avec.</p></details>
     </div>
+    <div class="faqmore"><button class="btn white" id="faqmore" type="button" aria-expanded="false" aria-controls="faqlist">Voir plus de questions</button></div>
   </div>
 </section>
 
