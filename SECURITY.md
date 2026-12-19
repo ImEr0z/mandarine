@@ -22,5 +22,5 @@ Décris ce que tu as trouvé, comment le reproduire et ce que ça permet de fair
 ## Ce que le site garantit
 
 - Aucun cookie, aucun stockage local, aucun compte, aucun formulaire, aucun traceur.
-- Une seule requête externe : la dernière version publiée, auprès de `api.github.com`.
+- Aucune requête vers un service tiers : polices, images et scripts viennent du site lui-même. Le téléchargement se fait sur GitHub, seulement quand on clique.
 - Une politique de sécurité de contenu stricte (voir `site/vercel.json`).

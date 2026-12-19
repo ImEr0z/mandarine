@@ -6,11 +6,6 @@ console.log('Cette console est faite pour les développeurs. Ne colle jamais ici
 const TT = window.trustedTypes ? window.trustedTypes.createPolicy('mandarine', { createHTML: x => x }) : null;
 const html = x => (TT ? TT.createHTML(x) : x);
 
-// Affiche la dernière version publiée ; en cas d'échec, le texte par défaut reste.
-fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
-  .then(r => r.ok ? r.json() : Promise.reject())
-  .then(j => { document.getElementById('ver').textContent = String(j.tag_name).replace(/^v/, ''); })
-  .catch(() => {});
 // Démo interactive : le panneau de Mandarine, ses animations et sa bulle de fin.
 (() => {
   const ICONS = {"zoom-out":"<circle cx=\"11\" cy=\"11\" r=\"8\" /><line x1=\"21\" x2=\"16.65\" y1=\"21\" y2=\"16.65\" /><line x1=\"8\" x2=\"14\" y1=\"11\" y2=\"11\" />","maximize-2":"<path d=\"M15 3h6v6\" /><path d=\"m21 3-7 7\" /><path d=\"m3 21 7-7\" /><path d=\"M9 21H3v-6\" />","minimize-2":"<path d=\"m14 10 7-7\" /><path d=\"M20 10h-6V4\" /><path d=\"m3 21 7-7\" /><path d=\"M4 14h6v6\" />","circle-user-round":"<path d=\"M17.925 20.056a6 6 0 0 0-11.851.001\" /><circle cx=\"12\" cy=\"11\" r=\"4\" /><circle cx=\"12\" cy=\"12\" r=\"10\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","rotate-cw":"<path d=\"M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8\" /><path d=\"M21 3v5h-5\" />","rotate-ccw":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" />","flip-horizontal-2":"<path d=\"M10 12H8\" /><path d=\"M16 12h-2\" /><path d=\"M22 12h-2\" /><path d=\"M4 12H2\" /><path d=\"M7.298 20.288A1 1 0 0 0 8 22h8a1 1 0 0 0 .703-1.712l-3.991-3.99a1 1 0 0 0-1.424-.001z\" /><path d=\"M7.298 3.712A1 1 0 0 1 8 2h8a1 1 0 0 1 .703 1.712l-3.991 3.99a1 1 0 0 1-1.424.001z\" />","contrast":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 18a6 6 0 0 0 0-12z\" />","scan":"<path d=\"M3 7V5a2 2 0 0 1 2-2h2\" /><path d=\"M17 3h2a2 2 0 0 1 2 2v2\" /><path d=\"M21 17v2a2 2 0 0 1-2 2h-2\" /><path d=\"M7 21H5a2 2 0 0 1-2-2v-2\" />","crop":"<path d=\"M6 2v14a2 2 0 0 0 2 2h14\" /><path d=\"M18 22V8a2 2 0 0 0-2-2H2\" />","pen-line":"<path d=\"M13 21h8\" /><path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />","eye-off":"<path d=\"M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49\" /><path d=\"M14.084 14.158a3 3 0 0 1-4.242-4.242\" /><path d=\"M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143\" /><path d=\"m2 2 20 20\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","braces":"<path d=\"M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1\" /><path d=\"M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1\" />","image":"<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" ry=\"2\" /><circle cx=\"9\" cy=\"9\" r=\"2\" /><path d=\"m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21\" />","check":"<path d=\"M20 6 9 17l-5-5\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />","folder-open":"<path d=\"m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2\" />"};
@@ -273,6 +268,58 @@ fetch('https://api.github.com/repos/ImEr0z/mandarine/releases/latest')
   };
   addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
   if (calm) takeOver();
+})();
+
+// Animation : le noir, puis le flou, appliqués vite sur deux lignes.
+(() => {
+  const root = document.getElementById('rxdemo');
+  if (!root) return;
+  const $ = id => document.getElementById(id);
+  const stage = $('rx-stage'), paper = $('rx-paper'), cur = $('rx-cur'), chip = $('rx-chip'), rip = cur.querySelector('.rip'),
+        tBlack = $('rx-t-black'), tBlur = $('rx-t-blur'), a = $('rx-a'), b = $('rx-b'), l2 = $('rx-l2'), l3 = $('rx-l3');
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const CANCEL = Symbol('cancel');
+  let run = 0, inView = false, playing = false;
+  const sleep = (ms, id) => new Promise((res, rej) => setTimeout(() => (id === run && inView ? res() : rej(CANCEL)), ms));
+  const posIn = (box, el, dx, dy) => { const s = box.getBoundingClientRect(), r = el.getBoundingClientRect(); return [r.left - s.left + r.width * dx, r.top - s.top + r.height * dy]; };
+  const go = (el, dx, dy) => { const [x, y] = posIn(stage, el, dx, dy); cur.style.translate = `${x}px ${y}px`; };
+  function place(rect, line, kind, instant) {
+    const p = paper.getBoundingClientRect(), l = line.getBoundingClientRect();
+    rect.className = 'rx' + (kind ? ' ' + kind : '');
+    rect.style.left = (l.left - p.left) + 'px'; rect.style.top = (l.top - p.top) + 'px'; rect.style.height = l.height + 'px';
+    rect.style.transition = 'none'; rect.style.width = instant ? l.width + 'px' : '0px'; void rect.offsetWidth; rect.style.transition = '';
+    if (!instant) rect.style.width = l.width + 'px';
+  }
+  const reset = () => { a.className = 'rx hide'; b.className = 'rx hide'; tBlack.classList.remove('on'); tBlur.classList.remove('on'); chip.classList.remove('on'); };
+  const tap = async id => { rip.classList.remove('go'); void rip.offsetWidth; rip.classList.add('go'); cur.animate([{ scale: 1 }, { scale: .8 }, { scale: 1 }], { duration: 150 }); await sleep(180, id); };
+
+  async function play() {
+    if (playing || calm) return;
+    playing = true; const id = ++run;
+    try {
+      while (true) {
+        reset();
+        cur.style.transition = 'none'; cur.style.opacity = 1; cur.style.translate = `${stage.clientWidth - 30}px ${stage.clientHeight - 20}px`; void cur.offsetWidth; cur.style.transition = '';
+        await sleep(350, id);
+        go(tBlack, .5, .6); await sleep(520, id); await tap(id); tBlack.classList.add('on');       // outil Noir
+        go(l2, .04, .5); await sleep(520, id);
+        place(a, l2, '', false); go(l2, .96, .5); await sleep(380, id);                            // on trace
+        a.classList.add('black'); await sleep(260, id);                                           // noir posé
+        go(tBlur, .5, .6); await sleep(520, id); await tap(id); tBlack.classList.remove('on'); tBlur.classList.add('on');   // outil Flou
+        go(l3, .04, .5); await sleep(520, id);
+        place(b, l3, '', false); go(l3, .96, .5); await sleep(380, id);
+        b.classList.add('blur'); await sleep(260, id);                                            // flou posé
+        chip.classList.add('on'); await sleep(1700, id);
+      }
+    } catch (e) { if (e !== CANCEL) throw e; }
+    finally { playing = false; cur.style.opacity = 0; reset(); }
+  }
+  const check = () => {
+    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15;
+    if (v !== inView) { inView = v; if (v) play(); }
+  };
+  addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
+  if (calm) { place(a, l2, 'black', true); place(b, l3, 'blur', true); chip.classList.add('on'); }
 })();
 
 // Le reste de la page : apparitions au défilement, barre de progression, nuages qui dérivent.

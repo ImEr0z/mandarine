@@ -333,3 +333,23 @@ section.tight{padding-top:20px}
 .locked body>*{visibility:hidden!important}
 .locked body::before{content:"Outils de développement détectés. Ferme-les pour afficher le site.";position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;background:var(--cream);color:var(--ink);font:700 1.5rem Fredoka,sans-serif;z-index:9999}
 img{-webkit-user-drag:none;user-select:none}
+
+/* animation : noir et flou */
+.ed-bar .tbtn{font:600 12px "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;border-radius:7px;padding:5px 12px;background:rgba(255,255,255,.08);color:#f3f3f4;transition:background .15s,color .15s}
+.ed-bar .tbtn.on{background:#ff9a3d;color:#1d1d1f}
+.rx{position:absolute;left:0;top:0;width:0;height:0;box-sizing:border-box;border:2px solid #ff9a3d;border-radius:3px;background:rgba(255,154,61,.14);transition:width .3s cubic-bezier(.3,.7,.3,1),background .12s,border-color .12s;pointer-events:none;z-index:2}
+.rx.hide{display:none}
+.rx.black{background:#111;border-color:#111}
+.rx.blur{background:rgba(255,255,255,.18);border-color:transparent;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.quick .fcur{transition-duration:.45s}
+
+/* pages légales */
+.lh{padding:20px 0}
+.lh .brand{display:inline-flex}
+.legal{max-width:760px;padding-top:30px;padding-bottom:80px}
+.legal h1{font-size:clamp(2.2rem,5vw,3.2rem);margin-bottom:6px}
+.legal .upd{color:var(--mute);font-size:.95rem;margin-bottom:34px}
+.legal h2{font-size:1.5rem;text-align:left;margin:34px 0 10px}
+.legal p{margin-bottom:14px;color:#3b2d23}
+.legal a{color:var(--o-d);text-decoration:underline;text-underline-offset:3px}
+.legalpage header.lh{position:static}

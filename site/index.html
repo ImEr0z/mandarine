@@ -61,7 +61,7 @@
 </svg>Télécharger pour Windows</a>
       <a class="btn white" href="#comment">Comment ça marche</a>
     </div>
-    <p class="fine">Version <b id="ver">0.8</b>. S'installe sans droits administrateur, rien d'autre à installer.</p>
+    <p class="fine">Version <b>0.8.3</b>. S'installe sans droits administrateur, rien d'autre à installer.</p>
 
     <div class="stage">
       <img class="shot" src="images/wheel.gif" alt="La roue de Mandarine tourne de page en page : formats de conversion, puis outils" width="420" height="420">
@@ -552,7 +552,23 @@
     </div>
 
     <div class="panel pink rev">
-      <div class="pics one"><img src="images/redact.png" alt="Fenêtre Flouter / masquer : des rectangles noirs sur trois passages d'un contrat" loading="lazy"></div>
+      <div class="pics one">
+        <div class="pdfdemo quick" id="rxdemo" role="img" aria-label="Animation : un rectangle noir puis un flou sont appliqués sur deux lignes d'un document">
+          <div class="ed-bar"><span class="ed-title"><img src="images/icon.png" alt="" width="16" height="16">Flouter / masquer</span><span class="tbtn" id="rx-t-black">Noir</span><span class="tbtn" id="rx-t-blur">Flou</span></div>
+          <div class="ed-stage" id="rx-stage">
+            <div class="paper" id="rx-paper">
+              <span class="chip" id="rx-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Définitif</span>
+              <h4>JUSTIFICATIF</h4><div class="rule"></div>
+              <p class="ln" id="rx-l1"><span class="ltx">Nom : Camille Martin</span></p>
+              <p class="ln" id="rx-l2"><span class="ltx">IBAN : FR76 3000 6000 0112 3456</span></p>
+              <p class="ln" id="rx-l3"><span class="ltx">Adresse : 12 rue des Lilas, Lyon</span></p>
+              <p class="ln" id="rx-l4"><span class="ltx">Né le : 14 mars 1992</span></p>
+              <div class="rx hide" id="rx-a"></div><div class="rx hide" id="rx-b"></div>
+            </div>
+            <div class="fcur" id="rx-cur" aria-hidden="true"><span class="rip"></span><svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 3v16.5l4.3-3.9 2.9 6.4 3-1.4-2.9-6.2 5.9-.2z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+          </div>
+        </div>
+      </div>
       <div class="txt">
         <span class="kick"><svg class="ic" aria-hidden="true"
  
@@ -569,9 +585,26 @@
   <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
   <path d="m9 12 2 2 4-4" />
 </svg>Vie privée</span>
-        <h3>Masquer pour de vrai</h3>
-        <p>Trace un rectangle sur un nom, une adresse, un montant. Les pages sont recréées à partir d'une image où le noir est déjà peint. <b>Le texte dessous n'existe plus</b>, impossible de le copier ou de le retrouver.</p>
+        <h3>Masquer ou flouter pour de vrai</h3>
+        <p>Trace un rectangle sur un nom, une adresse, un montant, puis choisis le noir ou le flou. Les pages sont recréées à partir d'une image où le masque est déjà peint. <b>Le texte dessous n'existe plus</b>, impossible de le copier ou de le retrouver.</p>
         <ul>
+          <li><svg class="ic" aria-hidden="true"
+ 
+  xmlns="http://www.w3.org/2000/svg"
+  width="24"
+  height="24"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  <path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" />
+  <path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" />
+  <path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" />
+  <path d="m2 2 20 20" />
+</svg>Noir ou flou, au choix, zone par zone</li>
           <li><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
@@ -606,7 +639,7 @@
   <path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
   <path d="M14 2v5a1 1 0 0 0 1 1h5" />
   <path d="m9 15 2 2 4-4" />
-</svg>Les pages sans zone noire restent intactes</li>
+</svg>Les pages sans masque restent intactes</li>
           <li><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
@@ -905,7 +938,7 @@
 <footer>
   <div class="wrap">
     <span>Mandarine, licence MIT</span>
-    <div class="flinks"><a href="https://github.com/ImEr0z/mandarine" rel="noopener noreferrer">Code source</a><a href="https://github.com/ImEr0z/mandarine/releases" rel="noopener noreferrer">Versions</a><a href="https://github.com/ImEr0z/mandarine/issues" rel="noopener noreferrer">Signaler un problème</a></div>
+    <div class="flinks"><a href="https://github.com/ImEr0z/mandarine" rel="noopener noreferrer">Code source</a><a href="https://github.com/ImEr0z/mandarine/releases" rel="noopener noreferrer">Versions</a><a href="https://github.com/ImEr0z/mandarine/issues" rel="noopener noreferrer">Signaler un problème</a><a href="confidentialite">Confidentialité</a><a href="mentions-legales">Mentions légales</a></div>
   </div>
 </footer>
 
