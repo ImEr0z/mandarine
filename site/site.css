@@ -603,3 +603,9 @@ footer.foot .brand{--bc:#fff}
 @keyframes ringout{0%{opacity:.95;transform:scale(.88)}100%{opacity:0;transform:scale(1.55)}}
 @keyframes thumbbeat{0%,100%{transform:scale(1)}8%{transform:scale(1.1)}22%{transform:scale(1)}}
 @keyframes btnglow{0%,100%{box-shadow:0 7px 0 rgba(38,26,18,.12),0 0 0 0 rgba(255,138,42,.7)}60%{box-shadow:0 7px 0 rgba(38,26,18,.12),0 0 0 16px rgba(255,138,42,0)}}
+
+/* démo : le fichier est au centre du bureau, la roue s'ouvre dessus */
+.files{left:50%;top:46%;translate:-50% -50%;flex-direction:row;flex-wrap:wrap;justify-content:center;gap:10px;width:max-content;max-width:92%}
+.nudge{left:0;right:0;top:calc(46% - 104px);margin-inline:auto;width:max-content}
+.nudge::before{left:50%;top:auto;bottom:-6px;margin:0 0 0 -6px;border:6px solid transparent;border-bottom:0;border-top-color:#2b2b2e}
+.desk.hint .nudge::before{border-right-color:transparent;border-top-color:var(--o)}

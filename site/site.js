@@ -182,7 +182,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
   desk.addEventListener('click', e => { if (open && !wpos.contains(e.target)) closeWheel(); });
 
   // Le panneau garde sa taille réelle ; sur un petit écran on le réduit.
-  const fit = () => { const w = desk.clientWidth; wpos.style.setProperty('--s', Math.min(1, (w - 24) / 340)); wpos.style.left = w < 520 ? '50%' : '58%'; };
+  const fit = () => { const w = desk.clientWidth; wpos.style.setProperty('--s', Math.min(1, (w - 24) / 340)); wpos.style.left = '50%'; };
   new ResizeObserver(fit).observe(desk); fit();
   render();
 })();
