@@ -680,3 +680,6 @@ a[href^="https://"]:not(.btn)::after{content:"";display:inline-block;width:.8em;
 a[href^="https://"]:not(.btn):hover::after{translate:2px -2px}
 
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+@media (max-width:700px){
+  footer.foot .fcol a{font-size:.93rem;white-space:nowrap}
+}
