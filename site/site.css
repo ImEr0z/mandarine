@@ -609,3 +609,19 @@ footer.foot .brand{--bc:#fff}
 .nudge{left:0;right:0;top:calc(46% - 104px);margin-inline:auto;width:max-content}
 .nudge::before{left:50%;top:auto;bottom:-6px;margin:0 0 0 -6px;border:6px solid transparent;border-bottom:0;border-top-color:#2b2b2e}
 .desk.hint .nudge::before{border-right-color:transparent;border-top-color:var(--o)}
+
+/* mobile : les cartes de fonctions se font défiler à l'horizontale */
+.raildots{display:none}
+@media (max-width:700px){
+  .rail{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:4px 18px 14px;overscroll-behavior-x:contain}
+  .rail::-webkit-scrollbar{display:none}
+  .rail>.panel{flex:0 0 88%;scroll-snap-align:center;margin-bottom:0;min-width:0}
+  .raildots{display:flex;justify-content:center;gap:9px;margin:0 0 14px}
+  .raildots button{width:11px;height:11px;border-radius:99px;border:2.5px solid var(--ink);background:#fff;padding:0;cursor:pointer;transition:width .25s,background .25s}
+  .raildots button.on{width:30px;background:var(--o)}
+}
+@media (max-width:700px){
+  .fl{grid-template-columns:1fr 78px;gap:8px}
+  .fr{gap:6px;padding:0 6px;font-size:12px}
+  .fo{padding:8px 2px;font-size:11px}.fo b{font-size:18px}
+}

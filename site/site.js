@@ -263,7 +263,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
   saveB.addEventListener('click', () => { saveB.classList.remove('pulse'); void saveB.offsetWidth; saveB.classList.add('pulse'); saveB.textContent = 'Enregistré'; setTimeout(() => { saveB.textContent = 'Enregistrer'; saveB.classList.remove('pulse'); }, 1500); });
 
   const check = () => {
-    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .8 && r.bottom > innerHeight * .2;
+    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .8 && r.bottom > innerHeight * .2 && r.left < innerWidth && r.right > 0;
     if (v !== inView) { inView = v; if (v) play(); }
   };
   addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
@@ -315,7 +315,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
     finally { playing = false; cur.style.opacity = 0; reset(); }
   }
   const check = () => {
-    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15;
+    const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15 && r.left < innerWidth && r.right > 0;
     if (v !== inView) { inView = v; if (v) play(); }
   };
   addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
@@ -352,7 +352,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
       finally { playing = false; cur.style.opacity = 0; script.reset(); }
     }
     const check = () => {
-      const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15;
+      const r = root.getBoundingClientRect(), v = r.top < innerHeight * .85 && r.bottom > innerHeight * .15 && r.left < innerWidth && r.right > 0;
       if (v !== inView) { inView = v; if (v && !calm) play(); }
     };
     addEventListener('scroll', check, { passive: true }); addEventListener('resize', check); check();
@@ -625,3 +625,21 @@ document.querySelectorAll('.faq details').forEach(d => {
     setTimeout(done, opts.duration + 60);
   });
 });
+
+// Mobile : les cartes de fonctions défilent à l'horizontale, avec des points pour se repérer.
+(() => {
+  const rail = document.getElementById('rail'), box = document.getElementById('raildots');
+  if (!rail || !box) return;
+  const panels = [...rail.children], dots = panels.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Carte ' + (i + 1)); b.addEventListener('click', () => rail.scrollTo({ left: p.offsetLeft - (rail.clientWidth - p.offsetWidth) / 2, behavior: 'smooth' })); box.append(b); return b; });
+  let tick = false;
+  const upd = () => {
+    tick = false;
+    const mid = rail.scrollLeft + rail.clientWidth / 2;
+    let best = 0, gap = Infinity;
+    panels.forEach((p, i) => { const d = Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid); if (d < gap) { gap = d; best = i; } });
+    dots.forEach((d, i) => d.classList.toggle('on', i === best));
+    dispatchEvent(new Event('scroll')); // démarre les animations de la carte qui arrive
+  };
+  rail.addEventListener('scroll', () => { if (!tick) { tick = true; setTimeout(upd, 80); } }, { passive: true });
+  upd();
+})();
