@@ -652,6 +652,6 @@ document.querySelectorAll('.faq details').forEach(d => {
   }
   carousel(document.getElementById('steps'), document.getElementById('stepdots'), 4200);
   carousel(document.getElementById('rail'), document.getElementById('raildots'), 7000);
-  carousel(document.getElementById('priv'), document.getElementById('privdots'), 4800);
+  carousel(document.getElementById('priv'), document.getElementById('privdots'), 2800);
   carousel(document.getElementById('fams'), document.getElementById('famdots'), 5600);
 })();
