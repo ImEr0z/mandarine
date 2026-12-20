@@ -626,20 +626,32 @@ document.querySelectorAll('.faq details').forEach(d => {
   });
 });
 
-// Mobile : les cartes de fonctions défilent à l'horizontale, avec des points pour se repérer.
+// Mobile : cartes qui défilent à l'horizontale (fonctions, étapes), points cliquables, défilement automatique en douceur.
 (() => {
-  const rail = document.getElementById('rail'), box = document.getElementById('raildots');
-  if (!rail || !box) return;
-  const panels = [...rail.children], dots = panels.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Carte ' + (i + 1)); b.addEventListener('click', () => rail.scrollTo({ left: p.offsetLeft - (rail.clientWidth - p.offsetWidth) / 2, behavior: 'smooth' })); box.append(b); return b; });
-  let tick = false;
-  const upd = () => {
-    tick = false;
-    const mid = rail.scrollLeft + rail.clientWidth / 2;
-    let best = 0, gap = Infinity;
-    panels.forEach((p, i) => { const d = Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid); if (d < gap) { gap = d; best = i; } });
-    dots.forEach((d, i) => d.classList.toggle('on', i === best));
-    dispatchEvent(new Event('scroll')); // démarre les animations de la carte qui arrive
-  };
-  rail.addEventListener('scroll', () => { if (!tick) { tick = true; setTimeout(upd, 80); } }, { passive: true });
-  upd();
+  const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function carousel(rail, box, every) {
+    if (!rail || !box) return;
+    const items = [...rail.children];
+    let cur = 0, pausedUntil = 0, tick = false;
+    const mobile = () => getComputedStyle(rail).display === 'flex';
+    const seen = () => { const r = rail.getBoundingClientRect(); return r.top < innerHeight * .9 && r.bottom > innerHeight * .1; };
+    const goto = i => rail.scrollTo({ left: items[i].offsetLeft - (rail.clientWidth - items[i].offsetWidth) / 2, behavior: 'smooth' });
+    const dots = items.map((p, i) => { const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', 'Carte ' + (i + 1)); b.addEventListener('click', () => { pausedUntil = Date.now() + 8000; goto(i); }); box.append(b); return b; });
+    const upd = () => {
+      tick = false;
+      const mid = rail.scrollLeft + rail.clientWidth / 2; let gap = Infinity;
+      items.forEach((p, i) => { const d = Math.abs(p.offsetLeft + p.offsetWidth / 2 - mid); if (d < gap) { gap = d; cur = i; } });
+      dots.forEach((d, i) => d.classList.toggle('on', i === cur));
+      dispatchEvent(new Event('scroll')); // démarre les animations de la carte qui arrive
+    };
+    rail.addEventListener('scroll', () => { if (!tick) { tick = true; setTimeout(upd, 80); } }, { passive: true });
+    // Dès que la personne touche ou défile, on laisse tranquille pendant quelques secondes.
+    ['pointerdown', 'touchstart', 'wheel'].forEach(t => rail.addEventListener(t, () => { pausedUntil = Date.now() + 8000; }, { passive: true }));
+    if (!calm) setInterval(() => { if (document.hidden || Date.now() < pausedUntil || !mobile() || !seen()) return; goto((cur + 1) % items.length); }, every);
+    upd();
+  }
+  carousel(document.getElementById('steps'), document.getElementById('stepdots'), 4200);
+  carousel(document.getElementById('rail'), document.getElementById('raildots'), 7000);
+  carousel(document.getElementById('priv'), document.getElementById('privdots'), 4800);
+  carousel(document.getElementById('fams'), document.getElementById('famdots'), 5600);
 })();

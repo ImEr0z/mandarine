@@ -213,7 +213,8 @@
       <h2>Trois secondes pour t'en servir</h2>
       <p class="sub">Mandarine reste discret dans la zone de notification. La roue apparaît quand tu en as besoin, puis disparaît.</p>
     </div>
-    <div class="steps">
+    <div class="raildots" id="stepdots" aria-hidden="true"></div>
+    <div class="steps" id="steps">
       <div class="step"><small>01</small><h3>Sélectionne</h3><p>Un ou plusieurs fichiers, dans l'Explorateur ou sur le Bureau. Image, PDF, données, archive ou dossier.</p><span class="big"><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
@@ -905,7 +906,8 @@
       <h2>Tout reste sur ton PC</h2>
       <p>Ni conversion, ni retouche, ni masquage, ni lecture du texte ne passe par Internet. Mandarine ne se connecte que pour chercher une mise à jour.</p>
     </div>
-    <div class="priv">
+    <div class="raildots" id="privdots" aria-hidden="true"></div>
+    <div class="priv" id="priv">
       <div><svg class="ic" aria-hidden="true"
  
   xmlns="http://www.w3.org/2000/svg"
@@ -969,13 +971,14 @@
       <h2>Les formats</h2>
       <p class="sub">Tout est intégré à Mandarine, rien d'autre à installer.</p>
     </div>
-    <div class="fams" aria-label="Formats pris en charge">
+    <div class="raildots" id="famdots" aria-hidden="true"></div>
+    <div class="fams" id="fams" aria-label="Formats pris en charge">
       <div class="fam"><h3>Images</h3><div class="chips"><button class="fm" type="button" data-f="PNG">PNG</button><button class="fm" type="button" data-f="JPG">JPG</button><button class="fm" type="button" data-f="WebP">WebP</button><button class="fm" type="button" data-f="AVIF">AVIF</button><button class="fm" type="button" data-f="GIF">GIF</button><button class="fm" type="button" data-f="TIFF">TIFF</button><button class="fm" type="button" data-f="ICO">ICO</button><button class="fm" type="button" data-f="JXL">JXL</button><button class="fm" type="button" data-f="BMP">BMP</button><button class="fm ro" type="button" data-f="HEIC">HEIC</button><button class="fm ro" type="button" data-f="PSD">PSD</button><button class="fm ro" type="button" data-f="SVG">SVG</button><button class="fm ro" type="button" data-f="RAW">RAW</button></div></div>
       <div class="fam"><h3>Documents</h3><div class="chips"><button class="fm" type="button" data-f="PDF">PDF</button><button class="fm" type="button" data-f="TXT">TXT</button><button class="fm" type="button" data-f="Markdown">Markdown</button><button class="fm" type="button" data-f="HTML">HTML</button></div></div>
       <div class="fam"><h3>Données</h3><div class="chips"><button class="fm" type="button" data-f="JSON">JSON</button><button class="fm" type="button" data-f="YAML">YAML</button><button class="fm" type="button" data-f="XML">XML</button><button class="fm" type="button" data-f="CSV">CSV</button><button class="fm" type="button" data-f="TSV">TSV</button></div></div>
       <div class="fam"><h3>Archives</h3><div class="chips"><button class="fm" type="button" data-f="ZIP">ZIP</button><button class="fm" type="button" data-f="TAR">TAR</button><button class="fm" type="button" data-f="GZ">GZ</button><button class="fm" type="button" data-f="7Z">7Z</button><button class="fm" type="button" data-f="RAR">RAR</button></div></div>
     </div>
-    <p class="fmcap" id="fmcap" aria-live="polite">Survole un format pour voir en quoi il se convertit. Les formats en pointillés se lisent seulement.</p>
+    <p class="fmcap" id="fmcap" aria-live="polite">Touche ou survole un format pour voir en quoi il se convertit. Les formats en pointillés se lisent seulement.</p>
   </div>
 </section>
 

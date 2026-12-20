@@ -625,3 +625,21 @@ footer.foot .brand{--bc:#fff}
   .fr{gap:6px;padding:0 6px;font-size:12px}
   .fo{padding:8px 2px;font-size:11px}.fo b{font-size:18px}
 }
+
+/* mobile : « Trois secondes pour t'en servir » défile aussi à l'horizontale */
+@media (max-width:700px){
+  .steps{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -18px;padding:4px 18px 14px;overscroll-behavior-x:contain}
+  .steps::-webkit-scrollbar{display:none}
+  .steps>.step{flex:0 0 80%;scroll-snap-align:center;min-width:0}
+}
+
+/* mobile : « Tout reste sur ton PC » et les formats défilent aussi à l'horizontale */
+@media (max-width:700px){
+  .priv,.fams{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin-left:-18px;margin-right:-18px;padding:4px 18px 16px;overscroll-behavior-x:contain;max-width:none}
+  .priv::-webkit-scrollbar,.fams::-webkit-scrollbar{display:none}
+  .priv{margin-top:14px}
+  .priv>div{flex:0 0 78%;scroll-snap-align:center;min-width:0}
+  .fams>.fam{flex:0 0 84%;scroll-snap-align:center;min-width:0;background:#fff;border:2.5px solid var(--ink);border-radius:24px;padding:18px;box-shadow:5px 5px 0 var(--ink);align-content:start}
+  .orange .raildots{margin-top:26px}
+  .orange .raildots button.on{background:var(--ink)}
+}
