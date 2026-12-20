@@ -1,0 +1,38 @@
+name: Version du site
+
+# À chaque release publiée, le numéro affiché sur le site (accueil et données structurées) est mis à jour.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    if: github.event_name == 'workflow_dispatch' || github.event.release.prerelease == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      # Action épinglée à un commit, comme dans build.yml.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: main
+
+      - name: Mettre à jour le numéro de version
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="${RELEASE_TAG:-$(gh release view --json tagName -q .tagName)}"
+          version="${tag#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Tag inattendu : $tag"; exit 1; }
+          sed -i -E "s#Version <b>[0-9.]+</b>#Version <b>${version}</b>#; s#\"softwareVersion\":\"[0-9.]+\"#\"softwareVersion\":\"${version}\"#" site/index.html
+          if git diff --quiet; then echo "Le site affiche déjà ${version}."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Site: version ${version}"
+          git pull --rebase origin main
+          git push origin HEAD:main
