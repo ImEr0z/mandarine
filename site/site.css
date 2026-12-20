@@ -670,3 +670,7 @@ footer.foot .brand{--bc:#fff}
 .totop:active{box-shadow:0 1px 0 var(--ink);translate:0 4px}
 .totop svg{width:24px;height:24px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media (max-width:700px){.totop{right:14px;bottom:14px;width:50px;height:50px}}
+/* pages courtes : le pied de page reste collé en bas de l'écran */
+body.legalpage{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+body.legalpage .legal{flex:1 0 auto;width:100%}
+body.legalpage footer.foot{margin-top:60px}
