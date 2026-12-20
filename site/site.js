@@ -495,7 +495,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
     spyLinks.forEach(a => { const on = a === cur; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
   };
   let tick = false;
-  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); document.querySelector('header')?.classList.toggle('scrolled', y > 10); spy(); };
+  const upd = () => { tick = false; const y = scrollY, h = document.documentElement.scrollHeight - innerHeight; document.documentElement.style.setProperty('--p', h > 0 ? (y / h).toFixed(4) : 0); document.documentElement.style.setProperty('--sy', y); document.querySelector('header')?.classList.toggle('scrolled', y > 10); spy(); document.querySelector('.totop')?.classList.toggle('show', y > 700); };
   const onScroll = () => { upd(); reveal(); };
   addEventListener('scroll', onScroll, { passive: true }); addEventListener('resize', onScroll); upd(); reveal();
 })();
@@ -655,3 +655,6 @@ document.querySelectorAll('.faq details').forEach(d => {
   carousel(document.getElementById('priv'), document.getElementById('privdots'), 2800);
   carousel(document.getElementById('fams'), document.getElementById('famdots'), 3400);
 })();
+
+// Bouton « remonter » : apparaît après un peu de défilement.
+document.querySelector('.totop')?.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }));

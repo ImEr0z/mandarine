@@ -662,3 +662,11 @@ footer.foot .brand{--bc:#fff}
 @media (max-width:900px){
   .panel .pics{max-width:540px;width:100%;margin-inline:auto}
 }
+
+/* bouton pour remonter */
+.totop{position:fixed;right:18px;bottom:18px;z-index:40;width:54px;height:54px;border-radius:50%;border:3px solid var(--ink);background:var(--o);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 5px 0 var(--ink);opacity:0;visibility:hidden;translate:0 14px;transition:opacity .25s,translate .25s,visibility .25s,box-shadow .15s,background .15s}
+.totop.show{opacity:1;visibility:visible;translate:0 0}
+.totop:hover{background:#ffa655;box-shadow:0 7px 0 var(--ink);translate:0 -2px}
+.totop:active{box-shadow:0 1px 0 var(--ink);translate:0 4px}
+.totop svg{width:24px;height:24px;stroke:currentColor;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
+@media (max-width:700px){.totop{right:14px;bottom:14px;width:50px;height:50px}}
