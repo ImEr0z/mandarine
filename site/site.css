@@ -592,3 +592,14 @@ footer.foot .brand{--bc:#fff}
 @media (forced-colors:active){.brand .bt{color:LinkText;background:none;-webkit-background-clip:border-box;background-clip:border-box}}
 .skip{position:fixed;left:12px;top:-60px;z-index:100;background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-weight:700;text-decoration:none;transition:top .2s}
 .skip:focus{top:12px}
+
+/* démo de la roue : tant qu'on n'a pas essayé, le fichier et le bouton attirent l'œil */
+.desk.hint #orig::before,.desk.hint #orig::after{content:"";position:absolute;inset:-7px;border:3px solid var(--o);border-radius:14px;opacity:0;pointer-events:none;animation:ringout 1.9s ease-out infinite}
+.desk.hint #orig::after{animation-delay:.95s}
+.desk.hint #orig .thumb{animation:thumbbeat 1.9s ease-in-out infinite}
+.desk.hint .nudge{background:var(--o);color:var(--ink);font-size:14px;padding:9px 14px;box-shadow:0 10px 24px -8px rgba(217,106,18,.8)}
+.desk.hint .nudge::before{border-right-color:var(--o)}
+.btn.attn{animation:btnglow 1.9s ease-in-out infinite}
+@keyframes ringout{0%{opacity:.95;transform:scale(.88)}100%{opacity:0;transform:scale(1.55)}}
+@keyframes thumbbeat{0%,100%{transform:scale(1)}8%{transform:scale(1.1)}22%{transform:scale(1)}}
+@keyframes btnglow{0%,100%{box-shadow:0 7px 0 rgba(38,26,18,.12),0 0 0 0 rgba(255,138,42,.7)}60%{box-shadow:0 7px 0 rgba(38,26,18,.12),0 0 0 16px rgba(255,138,42,0)}}

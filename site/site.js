@@ -70,7 +70,7 @@ const html = x => (TT ? TT.createHTML(x) : x);
   const EASE_OUT = 'cubic-bezier(.215,.61,.355,1)', EASE_IN = 'cubic-bezier(.55,.055,.675,.19)', EASE_INOUT = 'cubic-bezier(.645,.045,.355,1)';
   function openWheel(byKey) {
     if (open || busy) return;
-    open = true; page = 0; render(); nudge.hidden = true; orig.classList.add('sel');
+    open = true; page = 0; render(); nudge.hidden = true; desk.classList.remove('hint'); turnBtn.classList.remove('attn'); orig.classList.add('sel');
     wpos.classList.add('show'); turnBtn.textContent = 'Page suivante'; note.textContent = '';
     if (!calm) wheel.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 340, easing: EASE_OUT });
     if (byKey) pill.focus({ preventScroll: true });
