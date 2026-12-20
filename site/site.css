@@ -643,3 +643,22 @@ footer.foot .brand{--bc:#fff}
   .orange .raildots{margin-top:26px}
   .orange .raildots button.on{background:var(--ink)}
 }
+/* responsive : pied de page sur petit écran, zones de toucher plus grandes */
+@media (max-width:700px){
+  footer .wrap.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  footer.foot a:not(.btn):not(.brand){width:auto;padding:7px 0}
+  .fcol{gap:2px}
+  .navcta.btn.sm{padding:12px 16px}
+}
+@media (max-width:360px){
+  footer .wrap.fgrid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:360px){
+  nav{gap:8px}
+  .brand{font-size:1.05rem;gap:5px}.brand img{width:28px;height:28px}
+  .navcta.btn.sm{padding:10px 12px;font-size:.85rem}
+  .burger{width:40px;height:40px}
+}
+@media (max-width:900px){
+  .panel .pics{max-width:540px;width:100%;margin-inline:auto}
+}

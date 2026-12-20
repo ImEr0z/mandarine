@@ -650,8 +650,8 @@ document.querySelectorAll('.faq details').forEach(d => {
     if (!calm) setInterval(() => { if (document.hidden || Date.now() < pausedUntil || !mobile() || !seen()) return; goto((cur + 1) % items.length); }, every);
     upd();
   }
-  carousel(document.getElementById('steps'), document.getElementById('stepdots'), 4200);
-  carousel(document.getElementById('rail'), document.getElementById('raildots'), 7000);
+  carousel(document.getElementById('steps'), document.getElementById('stepdots'), 3000);
+  carousel(document.getElementById('rail'), document.getElementById('raildots'), 4800);
   carousel(document.getElementById('priv'), document.getElementById('privdots'), 2800);
-  carousel(document.getElementById('fams'), document.getElementById('famdots'), 5600);
+  carousel(document.getElementById('fams'), document.getElementById('famdots'), 3400);
 })();
