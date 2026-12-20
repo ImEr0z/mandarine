@@ -502,7 +502,28 @@ const html = x => (TT ? TT.createHTML(x) : x);
 
 // Prévenir de l'avertissement Windows avant le téléchargement.
 const warn = document.getElementById('warn');
-document.querySelectorAll('[data-dl]').forEach(a => a.addEventListener('click', e => { e.preventDefault(); warn.showModal(); }));
+// Le logiciel n'existe que pour Windows : ailleurs (téléphone, Mac, Linux), on explique au lieu de télécharger.
+const isWindows = /Windows/i.test(navigator.userAgentData?.platform || navigator.userAgent);
+const pc = document.getElementById('pc');
+document.querySelectorAll('[data-dl]').forEach(a => {
+  if (!isWindows) {
+    a.setAttribute('href', '#telecharger'); a.removeAttribute('rel');
+    if (a.classList.contains('btn') && !a.classList.contains('sm') && a.lastChild?.nodeType === 3) a.lastChild.textContent = 'Télécharger sur ton PC';
+  }
+  a.addEventListener('click', e => { e.preventDefault(); (isWindows ? warn : pc).showModal(); });
+});
+if (pc) {
+  const send = document.getElementById('pc-send'), url = location.origin + '/';
+  if (navigator.share) send.textContent = 'Envoyer le lien';
+  send.addEventListener('click', async () => {
+    try {
+      if (navigator.share) await navigator.share({ title: 'Mandarine', url });
+      else { await navigator.clipboard.writeText(url); send.textContent = 'Lien copié'; setTimeout(() => { send.textContent = 'Copier le lien'; }, 2200); }
+    } catch (err) { /* partage annulé */ }
+  });
+  document.getElementById('pc-x').onclick = () => pc.close();
+  pc.addEventListener('click', e => { if (e.target === pc) pc.close(); });
+}
 document.getElementById('warn-x').onclick = () => warn.close();
 document.getElementById('warn-go').onclick = () => setTimeout(() => warn.close(), 300);
 warn.addEventListener('click', e => { if (e.target === warn) warn.close(); });
