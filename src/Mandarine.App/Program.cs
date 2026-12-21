@@ -17,6 +17,8 @@ internal static class Program
             .OnBeforeUninstallFastCallback(_ => ShellIntegration.RemoveAll())
             .Run();
 
+        AppInfo.RegisterIdentity();
+
         var app = new App();
         app.InitializeComponent();
         app.Run();
