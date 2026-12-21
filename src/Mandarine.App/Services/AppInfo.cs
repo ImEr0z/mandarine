@@ -19,10 +19,37 @@ internal static class AppInfo
         {
             using var key = Microsoft.Win32.Registry.CurrentUser.CreateSubKey($@"Software\Classes\AppUserModelId\{id}");
             key.SetValue("DisplayName", Name);
+            if (NotificationIcon() is { } icon)
+            {
+                key.SetValue("IconUri", icon);
+            }
         }
         catch (Exception)
         {
             // The name is cosmetic: never stop the app for it.
+        }
+    }
+
+    /// <summary>Windows wants the notification icon as a file, and Mandarine's is only inside the exe: save it once as a PNG.</summary>
+    private static string? NotificationIcon()
+    {
+        try
+        {
+            var exe = Environment.ProcessPath;
+            var png = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Mandarine", "notification-icon.png");
+            if (exe is null || (File.Exists(png) && File.GetLastWriteTimeUtc(png) >= File.GetLastWriteTimeUtc(exe)))
+            {
+                return exe is null ? null : png;
+            }
+
+            Directory.CreateDirectory(Path.GetDirectoryName(png)!);
+            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(exe);
+            icon?.ToBitmap().Save(png, System.Drawing.Imaging.ImageFormat.Png);
+            return File.Exists(png) ? png : null;
+        }
+        catch (Exception)
+        {
+            return null;
         }
     }
 

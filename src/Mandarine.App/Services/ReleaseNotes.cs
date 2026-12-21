@@ -33,7 +33,7 @@ internal static class ReleaseNotes
             new("🩺", "Journal d'erreurs", "Dans les paramètres, « Ouvrir le journal » ouvre le fichier des erreurs, utile pour comprendre ou signaler un problème."),
             new("♿", "Lecteurs d'écran", "Les boutons d'outils et la croix de fermeture ont maintenant un nom lu à voix haute."),
             new("🔄", "Mise à jour au lancement", "Mandarine cherchait les mises à jour pendant 4 secondes seulement, puis abandonnait sans rien dire quand GitHub répondait un peu lentement. Il démarre maintenant tout de suite, cherche en arrière-plan jusqu'à 30 secondes, et affiche la carte de mise à jour s'il y en a une."),
-            new("🔔", "Bon nom dans les notifications", "Les notifications de Mandarine portaient parfois le nom « Mandarine test ». Chaque version a maintenant son nom."),
+            new("🔔", "Bon nom dans les notifications", "Les notifications de Mandarine portaient parfois le nom « Mandarine test ». Chaque version a maintenant son nom et son icône."),
         ]),
         new("0.8.3", "décembre 2026", "Scans, pivots et détection au choix", [
             new("👁️", "Scans lus à nouveau", "Dans Modifier le texte, une page scannée est relue par Windows : les lignes sont justes et le texte garde la vraie couleur de l'encre."),
