@@ -50,7 +50,6 @@ convertir des images, des PDF, des données et des archives · signer, flouter /
 - [Réglages](#réglages) · [Retrouver vos conversions](#retrouver-vos-conversions)
 - [Vos fichiers restent chez vous](#vos-fichiers-restent-chez-vous)
 - [Questions fréquentes](#questions-fréquentes)
-- [Code signing policy](#code-signing-policy)
 - [Développement](#développement)
 - [Feuille de route et licence](#feuille-de-route)
 
@@ -320,12 +319,6 @@ Menu de l'icône › **Désinstaller Mandarine**, ou « Applications installées
 </details>
 
 ---
-
-## Code signing policy
-
-Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
-
-Seuls les exécutables compilés par GitHub Actions à partir de ce dépôt sont signés. Rôles : ImEr0z est auteur, relecteur et approbateur de chaque signature. Mandarine n'envoie aucune donnée à un autre système en réseau, sauf pour chercher une mise à jour sur GitHub (voir [Vos fichiers restent chez vous](#vos-fichiers-restent-chez-vous) et la [politique de confidentialité](https://mandarine-pearl.vercel.app/confidentialite)). Détails : [code-signing-policy](https://mandarine-pearl.vercel.app/code-signing-policy).
 
 ## Développement
 

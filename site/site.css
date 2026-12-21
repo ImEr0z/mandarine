@@ -343,8 +343,6 @@ img{-webkit-user-drag:none;user-select:none}
 .legal .upd{color:var(--mute);font-size:.95rem;margin-bottom:34px}
 .legal h2{font-size:1.5rem;text-align:left;margin:34px 0 10px}
 .legal p{margin-bottom:14px;color:#3b2d23}
-.legal ul{margin:0 0 14px 1.2em;color:#3b2d23}
-.legal li{margin-bottom:8px}
 .legal a{color:#b84f00;text-decoration:underline;text-underline-offset:3px}
 .legalpage header.lh{position:static}
 
