@@ -7,5 +7,5 @@
     if (document.hidden) { return; }
     i = (i + 1) % text.length;
     document.title = text.slice(i) + text.slice(0, i);
-  }, 350);
+  }, 150);
 })();
